@@ -20,7 +20,7 @@ product's repository runs its release workflow, which deploys to the POC. Each d
 |---|---|---|---|
 | Sand | 0.25.0 | `rg-sand` | `sand-control` |
 | Switchboard | 0.12.0 | `rg-switchboard` | `switchboard` |
-| Agent Plane | 0.9.2 | `rg-agentplane` | `agentplane` |
+| Agent Plane | 0.9.3 | `rg-agentplane` | `agentplane` |
 | Footing | 0.2.0 | `rg-footing` | `footing` |
 | Orchestra | 5.2.0 | `rg-orchestra` | `orchestra-control` |
 
