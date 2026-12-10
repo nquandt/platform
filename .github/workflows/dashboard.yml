@@ -65,11 +65,11 @@ jobs:
       - name: Mask the Azure IDs
         working-directory: .
         env:
-          CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-          PLATFORM_CLIENT_ID: ${{ vars.PLATFORM_CLIENT_ID }}
-          DASHBOARD_REGISTRARS: ${{ vars.DASHBOARD_REGISTRARS }}
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+          PLATFORM_CLIENT_ID: ${{ secrets.PLATFORM_CLIENT_ID || vars.PLATFORM_CLIENT_ID }}
+          DASHBOARD_REGISTRARS: ${{ secrets.DASHBOARD_REGISTRARS || vars.DASHBOARD_REGISTRARS }}
         run: |
           for v in "$CLIENT_ID" "$TENANT_ID" "$SUBSCRIPTION_ID" "$PLATFORM_CLIENT_ID"; do
             if [ -n "$v" ]; then echo "::add-mask::$v"; fi
@@ -92,14 +92,14 @@ jobs:
       - name: The registry and the image tag
         id: plan
         env:
-          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
         run: |
           bun -e 'const { imageTag, resourceNames } = await import("./scripts/deploy.ts"); console.log(`registry=${resourceNames(process.env.SUBSCRIPTION, "rg-platform").registry}\nimage_tag=${imageTag(process.env.TAG)}`)' >> "$GITHUB_OUTPUT"
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
       - name: Registry login; is the image there
         id: registry
         env:
@@ -156,11 +156,11 @@ jobs:
       - name: Mask the Azure IDs
         working-directory: .
         env:
-          CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-          PLATFORM_CLIENT_ID: ${{ vars.PLATFORM_CLIENT_ID }}
-          DASHBOARD_REGISTRARS: ${{ vars.DASHBOARD_REGISTRARS }}
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
+          PLATFORM_CLIENT_ID: ${{ secrets.PLATFORM_CLIENT_ID || vars.PLATFORM_CLIENT_ID }}
+          DASHBOARD_REGISTRARS: ${{ secrets.DASHBOARD_REGISTRARS || vars.DASHBOARD_REGISTRARS }}
         run: |
           for v in "$CLIENT_ID" "$TENANT_ID" "$SUBSCRIPTION_ID" "$PLATFORM_CLIENT_ID"; do
             if [ -n "$v" ]; then echo "::add-mask::$v"; fi
@@ -185,9 +185,9 @@ jobs:
         run: az bicep install --only-show-errors
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID || vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
       # Keep the registry in the storage of its SKU (Basic: 10 GB). The newest 10 version tags, the tag being deployed and
       # the image of the live app stay; older tags, other tags and untagged manifests are deleted
       # (scripts/registry-cleanup.ts). After the push of the job "image", before the deploy: the live image is the one
@@ -196,7 +196,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 10
         env:
-          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID || vars.AZURE_SUBSCRIPTION_ID }}
         run: |
           read -r registry image_tag < <(bun -e 'const { imageTag, resourceNames } = await import("./scripts/deploy.ts"); console.log(resourceNames(process.env.SUBSCRIPTION, "rg-platform").registry, imageTag(process.env.TAG))')
           bun scripts/registry-cleanup.ts --registry "$registry" --repository platform-dashboard --tag "$image_tag" --resource-group rg-platform --app platform-dashboard
@@ -204,6 +204,6 @@ jobs:
       # is in the registry (job "image"): the deploy builds nothing.
       - run: bun scripts/deploy.ts --tag "$TAG"
         env:
-          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          PLATFORM_CLIENT_ID: ${{ vars.PLATFORM_CLIENT_ID }}
-          DASHBOARD_REGISTRARS: ${{ vars.DASHBOARD_REGISTRARS }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID || vars.AZURE_TENANT_ID }}
+          PLATFORM_CLIENT_ID: ${{ secrets.PLATFORM_CLIENT_ID || vars.PLATFORM_CLIENT_ID }}
+          DASHBOARD_REGISTRARS: ${{ secrets.DASHBOARD_REGISTRARS || vars.DASHBOARD_REGISTRARS }}
