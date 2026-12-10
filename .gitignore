@@ -1,0 +1,18 @@
+# Local clones of the product repositories. Run scripts/clone.ps1 or scripts/clone.sh.
+/repos/
+.deploy-parameters-*.json
+node_modules/
+.dev.db*
+dashboard.db*
+
+# Secrets and deploy profiles: never commit them. Profiles live outside the repository.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.profile.json
+deploy-profile*.json
+dashboard/registrars.json

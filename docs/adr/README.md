@@ -1,0 +1,32 @@
+# Architecture decision records
+
+An ADR here records a decision that binds more than one product. A decision inside one product goes in that
+product's repository.
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-cross-product-docs-live-here.md) | Cross-product docs live in this repository | Accepted; tracking part replaced by 0002 |
+| [0002](0002-work-items-in-azure-boards.md) | Work items in Azure Boards, code in GitHub | Accepted |
+| [0003](0003-switchboard-standalone-product.md) | Switchboard is a standalone product | Accepted |
+| [0004](0004-github-from-sandboxes-through-the-gateway.md) | GitHub from sandboxes goes through the gateway; the owner selects the identity | Accepted |
+| [0005](0005-one-bot-for-each-team.md) | Agents are co-workers: one bot for each team and environment | Accepted |
+| [0006](0006-private-work-is-the-person-shared-work-is-the-agent.md) | Private work uses the person's identity; shared work uses the agent's identity | Proposed |
+| [0007](0007-agent-plane-owns-agents.md) | Agent Plane owns agents; Sand is compute; Orchestra calls Agent Plane | Proposed |
+| [0008](0008-each-product-deploys-alone.md) | Each product deploys alone: its own resource group, registry, identities and release workflow | Accepted |
+| [0009](0009-platform-dashboard.md) | A platform dashboard: products register their deploys and answer for their status over iroh | Proposed |
+| [0010](0010-one-deploy-shape.md) | One deploy shape: Bicep for the resources, a Bun script that drives it | Accepted |
+| [0011](0011-sand-is-for-sandboxes.md) | Sand is for sandboxes; a name is a label, grouping is opaque labels | Accepted |
+| [0012](0012-connections-are-grants.md) | A connection to a sandbox is a grant; programs connect through a relay in a VNet, people through Entra ports | Accepted |
+| [0013](0013-agent-runs-typed-invoke-api.md) | Typed runs: one contract; Agent Plane runs an agent's work, Sand runs a person's work | Accepted, with amendments |
+| [0014](0014-package-feeds-are-credentialed-routes.md) | Package feeds and registries are credentialed routes; the credential stays in the control plane | Proposed |
+
+## Format
+
+File name: `NNNN-short-title.md`. Sections:
+
+- **Status**: Proposed, Accepted, Replaced by NNNN, or Withdrawn. Give the date.
+- **Context**: the facts that make a decision necessary, with pinned citations.
+- **Decision**: what we do. Use the imperative.
+- **Consequences**: what changes in each product, and what becomes harder.
+
+Do not change an accepted ADR to reverse it. Write a new ADR that replaces it.

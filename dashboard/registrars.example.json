@@ -1,0 +1,7 @@
+{
+  "_": "The deploy app of each product: product -> its Entra app ID (az ad app list --display-name <product>-deploy --query [0].appId -o tsv). Empty: the product cannot register yet. Copy to registrars.json (Git ignores it) or put the JSON in the variable DASHBOARD_REGISTRARS.",
+  "sand": "",
+  "switchboard": "",
+  "agentplane": "",
+  "orchestra": ""
+}

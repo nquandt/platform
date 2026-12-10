@@ -1,0 +1,6 @@
+# The product repositories of the platform. One GitHub "owner/name" on each line.
+nquandt/sand
+nquandt/switchboard
+nquandt/orchestra
+nquandt/agentplane
+nquandt/footing

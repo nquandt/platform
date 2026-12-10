@@ -1,0 +1,209 @@
+name: dashboard
+# The platform dashboard (ADR 0009). CI on changes to dashboard/; a tag dashboard-v<version> tests, builds and
+# deploys it to the POC (as the products do, ADR 0008). A manual run redeploys a tag that exists.
+# The job "image" builds the image with GitHub Actions and pushes it to the registry; the registry only stores it (no
+# ACR Task: its build time is billed). The deploy only checks that the image is there.
+# Every job runs on a GitHub-hosted runner.
+on:
+  push:
+    branches: [main]
+    paths: ["dashboard/**", ".github/workflows/dashboard.yml"]
+    tags: ["dashboard-v*"]
+  pull_request:
+    paths: ["dashboard/**", ".github/workflows/dashboard.yml"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to deploy, for example dashboard-v0.1.0
+        required: true
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: dashboard
+jobs:
+  test:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+
+  # The image platform-dashboard:<version tag> (dashboard-v0.2.0 -> v0.2.0). GitHub Actions builds it and pushes it to
+  # the registry of rg-platform; the layers are cached in the GitHub Actions cache. A tag that is in the registry is not
+  # built again. A tag builds after the tests pass; a manual run (a redeploy) has no test job, so "skipped" is fine too.
+  image:
+    needs: [test]
+    if: >-
+      always() && (needs.test.result == 'success' || needs.test.result == 'skipped') &&
+      (startsWith(github.ref, 'refs/tags/dashboard-v') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    environment: poc
+    timeout-minutes: 30
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      # The tag comes from the input or the ref, through env only, and must be a release tag.
+      - name: The tag
+        working-directory: .
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag="${INPUT_TAG:-$REF_NAME}"
+          if ! [[ "$tag" =~ ^dashboard-v[0-9.]+$ ]]; then echo "::error::not a release tag: dashboard-v<version>" >&2; exit 1; fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      # The Azure IDs and the registrars are variables, and variables are not masked: mask them before any step prints them.
+      - name: Mask the Azure IDs
+        working-directory: .
+        env:
+          CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          PLATFORM_CLIENT_ID: ${{ vars.PLATFORM_CLIENT_ID }}
+          DASHBOARD_REGISTRARS: ${{ vars.DASHBOARD_REGISTRARS }}
+        run: |
+          for v in "$CLIENT_ID" "$TENANT_ID" "$SUBSCRIPTION_ID" "$PLATFORM_CLIENT_ID"; do
+            if [ -n "$v" ]; then echo "::add-mask::$v"; fi
+          done
+          # Each app ID of the registrars too (the JSON is product -> app ID).
+          printf '%s' "$DASHBOARD_REGISTRARS" | jq -r 'if type == "object" then to_entries[] | select(.key != "_" and .value != "") | .value else empty end' |
+            while read -r id; do echo "::add-mask::$id"; done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+          no-cache: true
+      - name: The tag is the version in package.json
+        run: |
+          version=$(bun -e 'console.log((await Bun.file("package.json").json()).version)')
+          if [ "$TAG" != "dashboard-v$version" ]; then echo "the tag $TAG is not dashboard-v$version" >&2; exit 1; fi
+      - name: The registry and the image tag
+        id: plan
+        env:
+          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          bun -e 'const { imageTag, resourceNames } = await import("./scripts/deploy.ts"); console.log(`registry=${resourceNames(process.env.SUBSCRIPTION, "rg-platform").registry}\nimage_tag=${imageTag(process.env.TAG)}`)' >> "$GITHUB_OUTPUT"
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Registry login; is the image there
+        id: registry
+        env:
+          REGISTRY: ${{ steps.plan.outputs.registry }}
+          IMAGE_TAG: ${{ steps.plan.outputs.image_tag }}
+        run: |
+          az acr login --name "$REGISTRY"
+          if az acr repository show-tags --name "$REGISTRY" --repository platform-dashboard -o tsv 2>/dev/null | awk -v tag="$IMAGE_TAG" '$0 == tag { found = 1 } END { exit !found }'; then
+            echo "platform-dashboard:$IMAGE_TAG is in the registry: not built again"; echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "platform-dashboard:$IMAGE_TAG: build"; echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: steps.registry.outputs.build == 'true'
+      # One image manifest for linux/amd64: no provenance or SBOM attestation, thus no image index
+      # (scripts/registry-cleanup.ts deletes untagged manifests).
+      - name: Build and push
+        if: steps.registry.outputs.build == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: dashboard
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ steps.plan.outputs.registry }}.azurecr.io/platform-dashboard:${{ steps.plan.outputs.image_tag }}
+          cache-from: type=gha,scope=platform-dashboard
+          cache-to: type=gha,mode=max,scope=platform-dashboard
+
+  deploy:
+    # After the job "image": the image is in the registry, so the deploy builds nothing.
+    needs: [image]
+    if: always() && needs.image.result == 'success'
+    runs-on: ubuntu-24.04
+    environment: poc
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: deploy-platform
+      cancel-in-progress: false
+    steps:
+      # The tag comes from the input or the ref, through env only, and must be a release tag.
+      - name: The tag
+        working-directory: .
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag="${INPUT_TAG:-$REF_NAME}"
+          if ! [[ "$tag" =~ ^dashboard-v[0-9.]+$ ]]; then echo "::error::not a release tag: dashboard-v<version>" >&2; exit 1; fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      # The Azure IDs and the registrars are variables, and variables are not masked: mask them before any step prints them.
+      - name: Mask the Azure IDs
+        working-directory: .
+        env:
+          CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          PLATFORM_CLIENT_ID: ${{ vars.PLATFORM_CLIENT_ID }}
+          DASHBOARD_REGISTRARS: ${{ vars.DASHBOARD_REGISTRARS }}
+        run: |
+          for v in "$CLIENT_ID" "$TENANT_ID" "$SUBSCRIPTION_ID" "$PLATFORM_CLIENT_ID"; do
+            if [ -n "$v" ]; then echo "::add-mask::$v"; fi
+          done
+          # Each app ID of the registrars too (the JSON is product -> app ID).
+          printf '%s' "$DASHBOARD_REGISTRARS" | jq -r 'if type == "object" then to_entries[] | select(.key != "_" and .value != "") | .value else empty end' |
+            while read -r id; do echo "::add-mask::$id"; done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+          no-cache: true
+      - name: The tag is the version in package.json
+        run: |
+          version=$(bun -e 'console.log((await Bun.file("package.json").json()).version)')
+          if [ "$TAG" != "dashboard-v$version" ]; then echo "the tag $TAG is not dashboard-v$version" >&2; exit 1; fi
+      # The GitHub-hosted image has the Azure CLI; the deploy needs Bicep too.
+      - name: Azure CLI
+        run: az bicep install --only-show-errors
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      # Keep the registry in the storage of its SKU (Basic: 10 GB). The newest 10 version tags, the tag being deployed and
+      # the image of the live app stay; older tags, other tags and untagged manifests are deleted
+      # (scripts/registry-cleanup.ts). After the push of the job "image", before the deploy: the live image is the one
+      # that runs now. It never fails the release.
+      - name: Registry cleanup
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          read -r registry image_tag < <(bun -e 'const { imageTag, resourceNames } = await import("./scripts/deploy.ts"); console.log(resourceNames(process.env.SUBSCRIPTION, "rg-platform").registry, imageTag(process.env.TAG))')
+          bun scripts/registry-cleanup.ts --registry "$registry" --repository platform-dashboard --tag "$image_tag" --resource-group rg-platform --app platform-dashboard
+      # infra/main.bicep, driven by scripts/deploy.ts (ADR 0010). Only the app: the deploy app is Contributor. The image
+      # is in the registry (job "image"): the deploy builds nothing.
+      - run: bun scripts/deploy.ts --tag "$TAG"
+        env:
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          PLATFORM_CLIENT_ID: ${{ vars.PLATFORM_CLIENT_ID }}
+          DASHBOARD_REGISTRARS: ${{ vars.DASHBOARD_REGISTRARS }}

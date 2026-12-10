@@ -1,0 +1,23 @@
+{
+  "name": "platform-dashboard",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "description": "The platform dashboard: deployments, versions, links, compatibility and live status of the products (ADR 0009)",
+  "scripts": {
+    "start": "bun src/main.ts",
+    "dev": "PLATFORM_DEV_AUTH=1 PLATFORM_DB=.dev.db bun --watch src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "jose": "^6.1.0"
+  },
+  "optionalDependencies": {
+    "@number0/iroh": "1.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.9.0"
+  }
+}
