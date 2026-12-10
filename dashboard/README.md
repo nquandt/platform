@@ -106,7 +106,7 @@ or shows without live status.
 
 6. **Let the deploy app register**: give the product's deploy app the app role `Platform.Register` on the
    dashboard's Entra app, and add its app ID to the registrars: product -> app ID, in the shape of
-   [`registrars.example.json`](registrars.example.json). The release reads the `poc` variable `DASHBOARD_REGISTRARS`
+   [`registrars.example.json`](registrars.example.json). The release reads the `poc` secret `DASHBOARD_REGISTRARS`
    (that JSON); a local deploy reads it from the environment or from `dashboard/registrars.json` (Git ignores it).
    Then redeploy the dashboard.
 
@@ -122,9 +122,10 @@ or shows without live status.
    makes the base resources once (and after a change to them) with `bun scripts/deploy.ts --base-only` from
    `dashboard/`: that also assigns AcrPull on the registry to the app's identity, so it needs Owner of `rg-platform`
    (or of the subscription, when the group does not exist yet).
-3. **Repository variables** in the `poc` environment: `AZURE_CLIENT_ID` (of `platform-deploy`), `AZURE_TENANT_ID`,
+3. **Environment secrets** in the `poc` environment: `AZURE_CLIENT_ID` (of `platform-deploy`), `AZURE_TENANT_ID`,
    `AZURE_SUBSCRIPTION_ID`, `PLATFORM_CLIENT_ID` (of the dashboard's app) and `DASHBOARD_REGISTRARS` (step 6 of
-   "Register a product"). The workflow masks them in the log.
+   "Register a product"). Make them secrets, not variables: a variable prints in the step header before the
+   workflow can mask it. The workflow still reads a variable of the same name when there is no secret.
 4. **Deploy**: tag `dashboard-v0.1.0` (the version in `package.json`). The workflow `dashboard.yml` tests the tag,
    builds the image `platform-dashboard:v0.1.0` with GitHub Actions (job `image`, docker buildx with the GitHub Actions
    cache) and pushes it to the registry, deletes old images (the newest 10 version tags and the live one stay,
