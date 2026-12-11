@@ -18,8 +18,7 @@ When we track our work the same way, we use those paths every day and find their
 
 ## Decision
 
-- Keep all work items in Azure Boards: organization `nquandt`, project **Platform**. This project was `demo`; it was
-  renamed on 2026-12-03 and keeps its ID, permissions and repositories.
+- Keep all work items in one Azure Boards project of the owner (private).
 - Keep code, pull requests and CI in GitHub. Keep cross-product docs in `nquandt/platform`.
 - Do not open GitHub issues for planned work. The 14 Stage 1 issues moved to Boards and are closed in GitHub with a
   link to their work item.

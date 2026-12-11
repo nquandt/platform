@@ -20,11 +20,11 @@ register is the backlog of that product.
 
 - Until the Epic exists, this page is the list. Change it with a pull request.
 - ADR 0003 is accepted (2026-12-03). The next step is to make the Epic "Switchboard: gateway research and
-  decisions" in Azure Boards (area `Platform\Switchboard`, tags `switchboard` and `research`). Make one Issue for
+  decisions" in Azure Boards (area `<project>\Switchboard`, tags `switchboard` and `research`). Make one Issue for
   each open item, with the ID in the title (`SG-07: ...`), and link the Issue here.
 - A decision that binds only Switchboard goes in the Switchboard repository. A decision that binds Sand or Orchestra
   too goes in [docs/adr/](adr/). Then set the item to its outcome and link the record.
-- Items that are already Stage 1 work keep their work item. They are listed here only as "see AB#".
+- Items that are already Stage 1 work keep their work item. They are listed here only as "see roadmap item <n>".
 
 ## 1. Identity and sign-in
 
@@ -83,12 +83,12 @@ removes `sand-github`.
 | SG-27 | The client in the audit (MCP client info, OAuth client ID) and the size of the result | **Absent.** The audit record has owner, person, interface, attributes, profile, upstream, tool, tier, outcome, time and detail (`src/audit.ts:8-26`). | D | Add `client` and `bytes`? Note that client info is set by the client, so it is not proof. |
 | SG-28 | Export to the SIEM | **Partial.** The audit goes to SQLite and as JSON lines to the log (`src/audit.ts:32-38`). [INFERENCE] The JSON lines reach Log Analytics through Container Apps logs. | R | Which SIEM? What schema and retention does it need? |
 | SG-29 | A credential inventory for admins: connections by person, scopes, last use, expiry | **Partial.** A person sees their own (`/api/me/connections`). An admin sets the credentials of agent identities. There is no view of everyone's connections. | D | What may an admin see about a person's connections? |
-| SG-30 | Automatic removal of stale grants (90 days without use) | **Absent.** The 90 days in Switchboard are the audit retention (`SWITCHBOARD_AUDIT_DAYS`). Grants with an expiry are [AB#11](https://dev.azure.com/nquandt/Platform/_workitems/edit/11). | D | Do we remove a stored connection after N days without use? |
+| SG-30 | Automatic removal of stale grants (90 days without use) | **Absent.** The 90 days in Switchboard are the audit retention (`SWITCHBOARD_AUDIT_DAYS`). Grants with an expiry are roadmap item 11. | D | Do we remove a stored connection after N days without use? |
 | SG-31 | Policy by Entra groups | **Differs.** Rules match caller attributes: interface, owner, Sand session and labels (`docs/design.md:37, 96-97`). | R+D | Groups claim or app roles? What happens with group overage? How does this meet the outside policy authority ([factory-identity.md](factory-identity.md) §8)? |
 | SG-32 | Global blocks: switch off a tool, an upstream, a client ID or a person's whole vault, in one action | **Partial.** A configuration change takes effect without a restart (`docs/design.md:268-270`): an admin can remove an upstream or add `denyTools`. There is no block by client, and no action that removes all of one person's connections. | D | Which blocks need their own action, apart from a configuration change? |
 | SG-33 | Kill switch per upstream: revoke all stored tokens and force a new consent | **Absent.** | D | Delete only, or also revoke the tokens at the upstream where it supports revocation? |
 | SG-34 | Data controls: response size caps, PII redaction per upstream | **Absent.** Argument filters exist on the way in ([docs/rules.md](https://github.com/nquandt/switchboard/blob/v0.7.0/docs/rules.md)). | R+D | Do caps and redaction belong in the gateway? What do they cost in latency and in correctness of results? |
-| SG-35 | Audit of credential and configuration changes for agent identities | See [AB#13](https://dev.azure.com/nquandt/Platform/_workitems/edit/13). | — | — |
+| SG-35 | Audit of credential and configuration changes for agent identities | See roadmap item 13. | — | — |
 
 ## 6. Operations
 

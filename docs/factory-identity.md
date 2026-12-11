@@ -353,7 +353,7 @@ channel need serialized delivery and verification on pinned clients.
 - `docs/service-callers.md`: a service acts for a person (`via`). `src/control/service.ts:2494-2496` refuses an
   agent identity, `env` and `egress` from a service. `src/control/sessions/api.ts:650` makes the calling person the
   owner. Do not go around these limits to simulate team ownership.
-- `docs/next-version-topics.md` §8 (owner decisions, 2026-11-30): a session has one owner, a person or a bot; a
+- `docs/next-version-topics.md` §8 (decisions of 2026-11-30): a session has one owner, a person or a bot; a
   person session is never shared; multiplayer uses bot sessions with project inference; actor apart from owner;
   `basedOn` input versions. Decided, not built.
 - `docs/mcp.md`, "Gateways" (0.11.0–0.13.0): `SAND_GATEWAYS`, `x-sand-principal`, `tokenResources`, `?load=`

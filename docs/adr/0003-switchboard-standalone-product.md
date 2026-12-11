@@ -63,7 +63,7 @@ is done (see "Decision record").
   - What happens to `bundled` is decision SD-3.
   - Sand's own skills may move to the gateway (SG-20). That needs its own ADR.
 - **Orchestra.** No change now. Orchestra does not call Switchboard: its sessions reach it through Sand's relay
-  ([ADR 0005](0005-one-bot-for-each-team.md)). Orchestra can become an upstream of Switchboard (AB#10).
+  ([ADR 0005](0005-one-bot-for-each-team.md)). Orchestra can become an upstream of Switchboard (roadmap item 10).
 - **Platform.** [contracts.md](../contracts.md) changes its "Deploy" line when Sand moves over. The roadmap has a
   Switchboard product track.
 - **What becomes harder.**
@@ -86,7 +86,7 @@ as of 2026-12-04. The steps and the log are in nquandt/switchboard `docs/standal
 | ID | Outcome |
 | --- | --- |
 | SD-1 | Resource group `rg-switchboard-poc`, in the same subscription as Sand (`<subscription-id>`), region `centralus`, tag `product=switchboard`. |
-| SD-2 | The images and the Bicep module stay in Sand's registry `sandnquandt` for now. An own or a platform registry is open. |
+| SD-2 | The images and the Bicep module stay in Sand's registry `<sand-registry>` for now. An own or a platform registry is open. |
 | SD-3 | Changed by [ADR 0008](0008-each-product-deploys-alone.md): Sand 0.19.0 removes `gateway: "bundled"`. Before that, Sand kept it as an option. The POC uses a gateway object: `gateway: { url, auth: { kind: "entra", audience: "api://<switchboard-api-app-id>" }, tokenResources }`. |
 | SD-4 | Keep the existing Switchboard API app registration (`<switchboard-api-app-id>`). The move added the new redirect URIs and an on-behalf-of federated credential for the new managed identity. |
 | SD-5 | Open. Not changed by the move. |
@@ -99,11 +99,11 @@ as of 2026-12-04. The steps and the log are in nquandt/switchboard `docs/standal
 
 - App registration `switchboard-deploy` (appId `<switchboard-deploy-app-id>`).
 - GitHub OIDC on the environment `poc` of nquandt/switchboard. The OIDC subject of this repository uses the ID form
-  `repo:nquandt@57432850/switchboard@1478665930:environment:poc`. So the federated credential has both forms: the
+  `repo:<owner>@<owner-id>/switchboard@<repo-id>:environment:poc`. So the federated credential has both forms: the
   name form and the ID form.
 - Roles:
   - Owner on `rg-switchboard-poc`.
-  - On the registry `sandnquandt`: AcrPush, Contributor (for `az acr build`) and Role Based Access Control
+  - On the registry `<sand-registry>`: AcrPush, Contributor (for `az acr build`) and Role Based Access Control
     Administrator.
   - On `rg-sand`: the custom role "Switchboard deployment writer" (`Microsoft.Resources/deployments/*` only). The
     deploy needs it for the nested deployment that gives AcrPull.
@@ -111,12 +111,12 @@ as of 2026-12-04. The steps and the log are in nquandt/switchboard `docs/standal
 
 ### The move
 
-- An Azure resource move kept the Key Vault `sandswitchboakvkfamg5qa` and the storage account
-  `sandswitcstkfamg5qaaydwo`. The storage account holds the Litestream replica and the seal key. So the configuration
+- An Azure resource move kept the Key Vault (`<key-vault>`) and the storage account
+  (`<storage-account>`). The storage account holds the Litestream replica and the seal key. So the configuration
   (version 9) and the sealed secrets stay valid. No copy of the seal key was necessary.
 - A user-assigned managed identity cannot move. The move made a new identity `switchboard-id`. The identity
   `sand-ado-mcp-id` stays in `rg-sand` (changed by [ADR 0008](0008-each-product-deploys-alone.md): Switchboard gets its own `switchboard-ado-id`), and Switchboard uses it by its resource ID.
-- Sand's own vault `sand-kv-ighclsbdhzom4` did not move.
+- Sand's own vault (`<sand-key-vault>`) did not move.
 
 ### Release and deploy
 
@@ -125,7 +125,7 @@ as of 2026-12-04. The steps and the log are in nquandt/switchboard `docs/standal
 - To deploy, run `gh workflow run deploy.yml -f tag=v0.8.0` in nquandt/switchboard. The deploy profile is in the
   GitHub variable `SWITCHBOARD_DEPLOY_PROFILE`.
 - Later (not part of this decision): [ADR 0008](0008-each-product-deploys-alone.md) gave Switchboard its own
-  registry and resource group `rg-switchboard`, so the roles on `sandnquandt` and `rg-sand` above are gone, and
+  registry and resource group `rg-switchboard`, so the roles on `<sand-registry>` and `rg-sand` above are gone, and
   `az acr build` is no longer used: the images are built in GitHub Actions. A tag `v<version>` deploys with
   `release.yml`; since 0.13.0 every job runs on a GitHub-hosted runner, OIDC uses a federated credential of the
   public repository's `poc` environment, and every setting (the deploy profile too) is an environment secret

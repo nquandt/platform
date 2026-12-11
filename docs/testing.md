@@ -103,7 +103,6 @@ Do these with a second account that is in the tenant but is **not** in the agent
 
 ## Known issues
 
-The open items are in Azure Boards:
-[nquandt / Platform, Issues](https://dev.azure.com/nquandt/Platform/_boards/board/t/Platform%20Team/Issues).
+The open items are in the owner's Azure Boards project (Issues).
 The open decisions of Switchboard are in [switchboard-gaps.md](switchboard-gaps.md). A step that fails gets an
 Issue there, with the product version and the time.

@@ -97,15 +97,15 @@ agentplane agent new <id> --registry <agents repo> --description <text> --team <
 
 Each question is an Issue in Azure Boards, with the tag `decision`.
 
-1. **Per-agent grants.** (AB#17) Replace the `agent:*` rules in Switchboard with one rule set for each agent, generated from
+1. **Per-agent grants.** Replace the `agent:*` rules in Switchboard with one rule set for each agent, generated from
    its `grants`? Until then every agent has the tools of every other agent.
-2. **Azure DevOps.** (AB#18) One shared `switchboard-ado-id` for all agents. Is that acceptable, or one managed identity
+2. **Azure DevOps.** One shared `switchboard-ado-id` for all agents. Is that acceptable, or one managed identity
    (and Azure DevOps group) for each team, as ADR 0005 does for GitHub?
-3. **Model login account.** (AB#19) Which service account signs in `github-copilot` for each agent (one for all, or one for
+3. **Model login account.** Which service account signs in `github-copilot` for each agent (one for all, or one for
    each team), and who holds it? AP-5 is still open.
-4. **Who may make identities.** (AB#20) Is the sponsor's approval in the registry PR enough to run step 1, or must the
+4. **Who may make identities.** Is the sponsor's approval in the registry PR enough to run step 1, or must the
    platform owner approve each identity?
-5. **Registry check.** (AB#21) Make "one identity for one agent" a rule of `agentplane check` (today only `agent new` checks
+5. **Registry check.** Make "one identity for one agent" a rule of `agentplane check` (today only `agent new` checks
    it)?
-6. **Sand config source.** (AB#22) Keep the identities file and profile on the owner's computer, or move them into a repo
+6. **Sand config source.** Keep the identities file and profile on the owner's computer, or move them into a repo
    so that step 2 is a PR?

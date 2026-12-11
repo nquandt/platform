@@ -13,7 +13,7 @@
   `users` list.
 - [ADR 0005](0005-one-bot-for-each-team.md) says that an agent gets the access of a person in the same role, and no
   more. Nothing checks this.
-- Sand's owner decisions (sand `docs/next-version-topics.md` §8): a session has one owner, a person or a bot. A
+- Sand's decisions (sand `docs/next-version-topics.md` §8): a session has one owner, a person or a bot. A
   person's session is never shared. Work by more than one person uses bot sessions.
 - A persona that a person applies to their own sandbox looks like the agent, but it is not the agent. People then
   say "I work with the supply agent" about a private sandbox with their own credentials, and the results are mixed.

@@ -36,7 +36,7 @@ We could not read Footing's repository when we wrote this, so section 5 maps the
 | Does every Agent Plane run happen in a Sand sandbox? | Yes. Agent Plane creates agent-owned Sand sessions (owner `agent:<identity>`) with the app role `Sand.AgentHost`. Only Agent Plane may create agent-owned sessions (ADR 0007). | Shipped | sand@0.19.7 `docs/agent-host.md` §11, §13 |
 | Maturity and users | An owner POC, deployed in Central US (`rg-sand`, `rg-agentplane`, `rg-switchboard`). Clients today: Orchestra (on Sand) and Agent Plane's own web UI. Admission of other users is not defined; the POC "is not a production deployment". | POC | sand@0.19.7 `docs/poc-rollout.md`; platform `docs/releases.md` |
 | When other users can onboard | No date, gating or quotas are defined. | Unknown | — |
-| Owner, support, onboarding | One owner (the `nquandt` GitHub account). Work items are in Azure Boards, project Platform. Request access by contacting the owner; there is no formal channel. Adding an agent is a pull request to the registry repository `nquandt/agents` plus manual Entra and Sand steps (platform `docs/agent-onboarding.md`). | Shipped (manual) | platform `README.md`; platform `docs/agent-onboarding.md` |
+| Owner, support, onboarding | One owner (the `nquandt` GitHub account). Work items are in a private Azure Boards project. Request access by contacting the owner; there is no formal channel. Adding an agent is a pull request to the registry repository `nquandt/agents` plus manual Entra and Sand steps (platform `docs/agent-onboarding.md`). | Shipped (manual) | platform `README.md`; platform `docs/agent-onboarding.md` |
 
 **Architecture.**
 

@@ -39,9 +39,9 @@
   Branch protection can require a check without giving the bot approval power. Does sand-agents-dev get Checks: Write?
 - **Which repositories.** Is the reviewer on for every repository where the App is installed, or only for a list in
   Orchestra?
-- **Who pays.** The session runs with no person. Inference funding for a bot owner is AB#3.
+- **Who pays.** The session runs with no person. Inference funding for a bot owner is roadmap item 3.
 - **Attribution.** GitHub shows one bot for every agent identity. If reviews need their own name
   (`code-reviewer[bot]`), that needs one App for each persona
   ([factory-identity.md](../factory-identity.md)). Not now.
 - **Who asked.** A review from a trigger has no person. A review that a person asks for in Orchestra could name the
-  person in the body. Switchboard's audit has the owner; GitHub does not (AB#5).
+  person in the body. Switchboard's audit has the owner; GitHub does not (roadmap item 5).

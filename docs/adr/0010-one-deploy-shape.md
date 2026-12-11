@@ -26,8 +26,8 @@ full, Orchestra for the driver). Problems with the other shapes:
 - A person who knows one deploy cannot read the next one.
 
 Bicep cannot do all of a deploy. Entra app registrations, federated credentials, Graph permissions, Key Vault secret
-values and image builds stay in the driver. (The Microsoft Graph Bicep extension exists, but the owner signs in as an
-external Microsoft account, and a script step is easier to check.)
+values and image builds stay in the driver. (The Microsoft Graph Bicep extension exists, but it does not fit every sign-in, and a
+script step is easier to check.)
 
 ## Decision
 

@@ -302,7 +302,7 @@ LiteLLM and OpenRouter.
 | --- | --- | --- | --- | --- |
 | 1 | Platform | The shared `InferenceEndpoint` shape below, in [contracts.md](../contracts.md) as **proposed** | S | No |
 | 2 | Sand | A provider type "endpoint": OpenAI- or Anthropic-shaped, a base URL, a model list, and auth `key` (sealed like a login) | M | **Yes**: the "custom endpoint" provider of the inference gateway direction (owner, 2026-12-08). Open, not scheduled |
-| 3 | Sand | Auth `entra` for that provider: the agent identity's token (as for the gateway agent tokens) for an agent sandbox; a person's OBO token for a person's sandbox | S–M | Partly: AB#3 and sand `docs/agent-host.md` §7, option 1 |
+| 3 | Sand | Auth `entra` for that provider: the agent identity's token (as for the gateway agent tokens) for an agent sandbox; a person's OBO token for a person's sandbox | S–M | Partly: roadmap item 3 and sand `docs/agent-host.md` §7, option 1 |
 | 4 | Agent Plane | An `inference` field for each agent environment in the definition (an endpoint name and a model), passed to Sand on session create; replaces the deployment-wide `AGENTPLANE_SAND_MODEL` for that agent | M | Partly: [ADR 0013](../adr/0013-agent-runs-typed-invoke-api.md) notes that the harness and model are one setting for the whole deployment |
 | 5 | Switchboard | A preset and a test for an AI Gateway MCP server as an upstream: `credential.kind: "entra"`, `resource: "https://ai.gateway.azure.com"` | S | No; the `entra` kind exists (switchboard@0.11.1 `src/config.ts:70-82`) |
 | 6 | Switchboard | AI Gateway in front of Switchboard: accept the OBO token that AI Gateway sends for `Switchboard.Use`, and document what is lost | M (mostly testing) | No |
@@ -446,7 +446,7 @@ What it adds to the Learn pages, or where it differs:
   and 3. Make its auth kinds `key` and `entra` from the start.
 - If the owner wants rows 2–4, propose an ADR: "Company-paid inference is an endpoint: one shape, Entra or key, used
   by Sand and Agent Plane". It would decide that Foundry, AI Gateway, LiteLLM and OpenRouter are configuration, not
-  code, and it would answer AB#3 (inference funding from a bot owner).
+  code, and it would answer roadmap item 3 (inference funding from a bot owner).
 - Before any ADR, test question 1 on a free gateway in a sandbox subscription. This note created no Azure resources.
 
 ## 10. Sources

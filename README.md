@@ -58,36 +58,33 @@ To read or change the products next to these docs, clone them into `repos/`. Git
 | --- | --- |
 | Code, pull requests, CI | GitHub: `nquandt/sand`, `nquandt/switchboard`, `nquandt/orchestra`, `nquandt/agentplane`, `nquandt/footing`, `nquandt/agents`, this repository. All are public; every CI and deploy job runs on a GitHub-hosted runner |
 | Releases | A tag `v<version>` in a product's repository (`dashboard-v<version>` here) deploys to the POC; see [docs/releases.md](docs/releases.md) |
-| Work items and boards | Azure DevOps: [nquandt / Platform](https://dev.azure.com/nquandt/Platform/_boards/board/t/Platform%20Team/Issues) ([ADR 0002](docs/adr/0002-work-items-in-azure-boards.md)) |
+| Work items and boards | Azure DevOps (Azure Boards), in a private project of the owner ([ADR 0002](docs/adr/0002-work-items-in-azure-boards.md)) |
 | Cross-product docs and decisions | This repository |
 
-The ADO project **Platform** (it was `demo` until 2026-12-03):
+The Azure DevOps project:
 
 - Process: Basic. Use Epic → Issue → Task. An Epic is one delivery stage.
-- Area paths: `Platform\Sand`, `Platform\Switchboard`, `Platform\Orchestra`. Put an item in the area of the product
-  whose code changes. A cross-product decision stays at `Platform`.
+- Area paths: `<project>\Sand`, `<project>\Switchboard`, `<project>\Orchestra`. Put an item in the area of the
+  product whose code changes. A cross-product decision stays at the project root.
 - Tags: the stage (`stage-1`) and the repository (`sand`, `switchboard`, `orchestra`).
 - Links: Parent for the Epic, Predecessor for "depends on", Related for pair items in two products.
 - From GitHub, refer to an item as `AB#<id>` in commit messages and pull request descriptions.
-- Repositories: `demo-repo` (the test repository of Sand's Azure DevOps Git proxy; default branch `test/sand`) and
-  an empty `demo`. Do not move product code here.
+- Repositories: a test repository of Sand's Azure DevOps Git proxy. Do not move product code there.
 
-Switchboard's `ado` upstream is the Azure DevOps MCP server as a sidecar of Switchboard (preset `azure-devops-local`,
-since 2026-12-03; the remote server `https://mcp.dev.azure.com/nquandt` was removed). It serves the whole
-organization, with no filter by project. People get `ado` tools up to the write tier, with their own Azure DevOps
-rights: Switchboard's app has only the delegated permission Azure DevOps `user_impersonation`, which has no tool
-scopes. Agent identities get them through the managed identity `switchboard-ado-id` (in `rg-switchboard`; it replaced
-`sand-ado-mcp-id`, ADR 0008), with `ado__wit_work_item_write`,
+Switchboard's `ado` upstream is the Azure DevOps MCP server as a sidecar of Switchboard (preset `azure-devops-local`;
+it replaced the remote server `https://mcp.dev.azure.com/<organization>`). It serves the whole organization, with no
+filter by project. People get `ado` tools up to the write tier, with their own Azure DevOps rights: Switchboard's app
+has only the delegated permission Azure DevOps `user_impersonation`, which has no tool scopes. Agent identities get
+them through Switchboard's Azure DevOps managed identity (ADR 0008), with `ado__wit_work_item_write`,
 `ado__work_capacity_write`, `ado__work_iteration_write`, `ado__repo_create_branch`, `ado__wiki_upsert_page` and
 `ado__repo_file_write` denied.
 
-Command line: the owner signs in with a Microsoft account, which is an external user in the tenant. The `az devops`
-and `az boards` commands fail for that sign-in with TF400813, and we do not use a PAT. Call the REST API with an
-Entra token instead:
+Command line: when `az devops` and `az boards` fail for a sign-in (for example TF400813 for a guest account), call
+the REST API with an Entra token instead of a PAT:
 
 ```sh
 T=$(az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv)
-curl -H "Authorization: Bearer $T" "https://dev.azure.com/nquandt/Platform/_apis/wit/workitems/1?api-version=7.1"
+curl -H "Authorization: Bearer $T" "https://dev.azure.com/<organization>/<project>/_apis/wit/workitems/1?api-version=7.1"
 ```
 
 The Azure Boards app for GitHub connects the repositories to the project, so `AB#<id>` in a commit message or a pull
