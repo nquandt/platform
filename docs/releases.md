@@ -14,7 +14,7 @@ manual redeploy names the tag twice: `gh workflow run <workflow> -R <repo> --ref
 | Consumer | Needs | Lowest version | API version |
 |---|---|---|---|
 | Agent Plane 0.9.x | Sand (agent host API, the relay of run tools, session limits, the session Git policy) | 0.23.0 | 1 |
-| Footing 0.4.x | Agent Plane (typed runs, `POST /v1/runs`), only when `agent.client.kind` is `http` | 0.8.0 | 1 |
+| Footing 0.5.x | Agent Plane (typed runs, `POST /v1/runs`), only when `agent.client.kind` is `http` | 0.8.0 | 1 |
 | Orchestra 5.3.x | Sand (session API, service relay; `GET /healthz` wake pings) | 0.18.0 | 1 |
 | Sand 0.31.x | Switchboard (gateway), only when the profile has a gateway | 0.7.0 | 1 |
 | Switchboard 0.13.x | nothing | | |
@@ -26,7 +26,7 @@ manual redeploy names the tag twice: `gh workflow run <workflow> -R <repo> --ref
 | Sand | 0.31.0 | `rg-sand` | `sand-control` |
 | Switchboard | 0.13.0 | `rg-switchboard` | `switchboard` |
 | Agent Plane | 0.9.3 | `rg-agentplane` | `agentplane` |
-| Footing | 0.4.0 | `rg-footing` | `footing` |
+| Footing | 0.5.0 | `rg-footing` | `footing` |
 | Orchestra | 5.3.0 | `rg-orchestra` | `orchestra-control` |
 
 The platform dashboard itself is `dashboard-v0.1.2` (`rg-platform`, `platform-dashboard`). Each of these versions
