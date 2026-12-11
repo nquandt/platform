@@ -1,6 +1,6 @@
 {
   "name": "platform-dashboard",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "The platform dashboard: deployments, versions, links, compatibility and live status of the products (ADR 0009)",
