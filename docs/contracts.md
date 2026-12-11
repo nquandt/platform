@@ -3,7 +3,7 @@
 Status as of 2026-12-09. Versions: Sand 0.23.1, Switchboard 0.11.1, Agent Plane 0.9.0, Footing 0.1.3, Orchestra
 5.2.0. Checked again 2026-12-11 against the POC of [releases.md](releases.md) (Sand 0.30.0, Switchboard 0.13.0,
 Agent Plane 0.9.3, Footing 0.3.0, Orchestra 5.2.1): the releases between name no change to these boundaries, except
-that Footing does not yet register with the platform dashboard (last row). The Orchestra → Sand section was written at Sand 0.16.3; its code
+that Footing registers with the platform dashboard only from 0.4.0 (last row). The Orchestra → Sand section was written at Sand 0.16.3; its code
 references are of that version.
 
 **Exists**: shipped and documented in the product. **Partial**: shipped, with a known gap. **Proposed**: not built.
@@ -29,7 +29,7 @@ references are of that version.
 | Sand: an agent identity that is also a service of Agent Plane (one shared identity) | Exists as a POC choice; the deny list `tokenAudienceDeny` (Sand 0.23.0) closes the token risk | sand `docs/agent-identity.md`, "A managed identity as an agent identity" |
 | Services → Sand: runs owned by a person (service caller) | Partial: the session path exists (preview); S1 to S8 of ADR 0013 are proposed | sand `docs/service-callers.md`; [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md) |
 | Agent Plane → Switchboard: agents as tools | Proposed | [agent-plane.md](agent-plane.md) §7 |
-| Each product → platform dashboard: deploys (`POST /v1/deployments`) and status (iroh `platform/status/1`) | Exists for Sand, Switchboard, Agent Plane and Orchestra (each version in [releases.md](releases.md)); Footing: not yet | [ADR 0009](adr/0009-platform-dashboard.md), [dashboard/README.md](../dashboard/README.md) |
+| Each product → platform dashboard: deploys (`POST /v1/deployments`) and status (iroh `platform/status/1`) | Exists for Sand, Switchboard, Agent Plane and Orchestra (each version in [releases.md](releases.md)); Footing: from 0.4.0 (with `GET /v1/version`) | [ADR 0009](adr/0009-platform-dashboard.md), [dashboard/README.md](../dashboard/README.md) |
 
 ## Orchestra → Sand
 

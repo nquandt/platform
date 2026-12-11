@@ -12,7 +12,7 @@ The deploys, versions, links, health and compatibility of the products, in one p
 | Exists | The app, the status file for the products, tests, the deploy script, the workflow |
 | Deployed | The POC in `rg-platform` (`platform-dashboard`, `dashboard-v0.1.2`), with the setup of "First setup" done |
 | Exists | The product side in Sand, Switchboard, Orchestra and Agent Plane: each release registers its deploy, and each answers the live status ([releases](../docs/releases.md) has the versions) |
-| Not yet | Footing: it does not register or answer the live status |
+| Exists, not released | Footing, from 0.4.0: `GET /v1/version`, the register step of `deploy.yml` and the live status (footing `docs/deploy.md`, "The platform dashboard"); its `poc` secrets and the registrar entry `footing` are not set yet |
 
 ## Run it locally
 
