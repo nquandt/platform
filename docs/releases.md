@@ -9,7 +9,7 @@ product's repository runs its release workflow, which deploys to the POC. Each d
 | Consumer | Needs | Lowest version | API version |
 |---|---|---|---|
 | Agent Plane 0.9.x | Sand (agent host API, the relay of run tools, session limits, the session Git policy) | 0.23.0 | 1 |
-| Footing 0.2.x | Agent Plane (typed runs, `POST /v1/runs`), only when `agent.client.kind` is `http` | 0.8.0 | 1 |
+| Footing 0.3.x | Agent Plane (typed runs, `POST /v1/runs`), only when `agent.client.kind` is `http` | 0.8.0 | 1 |
 | Orchestra 5.2.x | Sand (session API, service relay; `GET /healthz` wake pings) | 0.18.0 | 1 |
 | Sand 0.27.x | Switchboard (gateway), only when the profile has a gateway | 0.7.0 | 1 |
 | Switchboard 0.12.x | nothing | | |
@@ -21,7 +21,7 @@ product's repository runs its release workflow, which deploys to the POC. Each d
 | Sand | 0.27.0 | `rg-sand` | `sand-control` |
 | Switchboard | 0.12.0 | `rg-switchboard` | `switchboard` |
 | Agent Plane | 0.9.3 | `rg-agentplane` | `agentplane` |
-| Footing | 0.2.0 | `rg-footing` | `footing` |
+| Footing | 0.3.0 | `rg-footing` | `footing` |
 | Orchestra | 5.2.0 | `rg-orchestra` | `orchestra-control` |
 
 Each of these versions registers its deploy with the platform dashboard and answers its live status over iroh
