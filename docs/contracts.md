@@ -93,7 +93,7 @@ Reference for the other contracts (switchboard@0.7.0; the argument filters: swit
 - **Profiles.** A caller can name a profile. A profile can only narrow the grants. An unknown profile gives nothing.
 - **Argument filters.** Allow or deny the values of one argument of a tool. A filter limits only its own rule. Up to
   0.11.1, a second matching rule with no filter makes it useless (the linter warns `filter_bypassed`). From 0.12.0
-  (switchboard #56, AB#12; in the POC since 2026-12-09), Switchboard refuses a configuration in which rules
+  (switchboard #56, roadmap item 12; in the POC since 2026-12-09), Switchboard refuses a configuration in which rules
   with overlapping callers open the same upstream with different argument filters.
 - **Fail closed.** No rule: no tools. No credential for the owner: `credential_missing`. A denial has a reason code.
 - **Audit.** `tool.call` with owner, person, interface, sandbox, session, labels, profile, tool, tier and outcome.

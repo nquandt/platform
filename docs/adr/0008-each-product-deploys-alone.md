@@ -10,7 +10,7 @@ depend on each other only through their APIs. Their Azure resources did not show
 
 - Agent Plane ran in Sand's Container Apps environment (`sand-env`, `rg-sand`), with its identity and storage in
   `rg-sand`.
-- All four products pulled images from Sand's registry `sandnquandt`.
+- All four products pulled images from Sand's registry `<sand-registry>`.
 - Switchboard used a managed identity in `rg-sand` (`sand-ado-mcp-id`), and its deploy app had roles in `rg-sand`
   (AcrPush, "Switchboard deployment writer", Managed Identity Operator).
 - Sand's deploy app trusted the Switchboard repository.
@@ -52,7 +52,7 @@ Downtime of the POC is acceptable during a move or a breaking release.
 
 | Product | Group | Registry | Identities | Deploy app | Data to move |
 |---|---|---|---|---|---|
-| Sand | `rg-sand` (stays) | `sandnquandt` (stays) | `sand-control-id`, `sand-ado-git-id` | `sand-deploy` (was `sand-poc-deploy`) | none |
+| Sand | `rg-sand` (stays) | `<sand-registry>` (stays) | `sand-control-id`, `sand-ado-git-id` | `sand-deploy` (was `sand-poc-deploy`) | none |
 | Switchboard | `rg-switchboard` (new; was `rg-switchboard-poc`) | new | `switchboard-id`, `switchboard-ado-id` (new; replaces `sand-ado-mcp-id`) | `switchboard-deploy` | SQLite blobs, vault secrets and keys (backup and restore) |
 | Agent Plane | `rg-agentplane` (new) | new | `agentplane-id` (new) | `agentplane-deploy` (new) | none (test chats only) |
 | Orchestra | `rg-orchestra` (stays) | new | `orchestra-id` | `orchestra-deploy` (new) | none |

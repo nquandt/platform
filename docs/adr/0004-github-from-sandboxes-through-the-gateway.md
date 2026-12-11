@@ -44,7 +44,7 @@ Sand reaches Switchboard as an external gateway; the relay and `x-sand-principal
   | A person's session | `user:<object ID>` | The person's OAuth connection | The person |
   | An autonomous agent session | `agent:<identity>` | `github-app`: the App **sand-agents-dev** | The App's bot |
 
-- Use one GitHub App, **sand-agents-dev** (id 5908635), for all agent identities for now. Sand already uses it for
+- Use one GitHub App, **sand-agents-dev**, for all agent identities for now. Sand already uses it for
   Git: the device-flow login of the Git proxy and the installation tokens of agent identities. Use the same App for
   the GitHub API in Switchboard, so that the Git pushes and the API calls of one agent show one bot. Do not make one
   App for each persona yet.
@@ -63,7 +63,7 @@ Sand reaches Switchboard as an external gateway; the relay and `x-sand-principal
   tools, the agent pushes the branch and gives the person the pull request URL. The table `github_operations` stays
   but is not used. The removal is a breaking change with an upgrade note.
 - **Switchboard, found on 2026-12-03:** the `github` upstream already has OAuth for `user:*` and a `github-app`
-  credential for `agent:*`, but with another App, `switchboard-sand-poc` (id 6033527). Move that credential to
+  credential for `agent:*`, but with another App, `switchboard-sand-poc`. Move that credential to
   sand-agents-dev, then delete switchboard-sand-poc. The `agent:*` rule has `maxTier: write`, so an agent cannot use
   `pull_request_review_write` (tier `destructive`). That denies approvals, and also a review of type COMMENT; plain
   comments work.
@@ -79,7 +79,7 @@ Sand reaches Switchboard as an external gateway; the relay and `x-sand-principal
   [docs/ideas/pr-review-agent.md](../ideas/pr-review-agent.md).
 - **Harder:** GitHub sees one shared bot for all agent identities. It cannot show which agent or which person asked
   for the work. Switchboard's audit has the owner, but GitHub does not (`docs/factory-identity.md`, section on
-  attribution; AB#5).
+  attribution; roadmap item 5).
 - **Lost:** these features of `sand-github` have no replacement yet:
   - the "requested through Sand" footer;
   - idempotency keys for writes;

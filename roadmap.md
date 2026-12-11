@@ -1,43 +1,42 @@
 # Roadmap
 
 The delivery stages of [docs/factory-identity.md](docs/factory-identity.md#10-delivery-stages). The work items are in
-Azure Boards, project [Platform](https://dev.azure.com/nquandt/Platform/_boards/board/t/Platform%20Team/Issues)
-(see [ADR 0002](docs/adr/0002-work-items-in-azure-boards.md)). This page is the overview; Boards is the source for
+a private Azure Boards project (see [ADR 0002](docs/adr/0002-work-items-in-azure-boards.md)). This page is the overview; Boards is the source for
 the state of each item.
 
-## Stage 1: shared identity contracts ([AB#1](https://dev.azure.com/nquandt/Platform/_workitems/edit/1))
+## Stage 1: shared identity contracts (item 1)
 
 Exit condition: two authorized actors contribute to one bot-owned session with no personal credentials; an
 unauthorized actor is refused; Switchboard refuses a principal that the session does not prove.
 
-### Sand (area `Platform\Sand`)
+### Sand (area `<project>\Sand`)
 
 | Item | Work | Depends on |
 | --- | --- | --- |
-| [AB#2](https://dev.azure.com/nquandt/Platform/_workitems/edit/2) | Bot session owner, with actors apart from the owner | — |
-| [AB#3](https://dev.azure.com/nquandt/Platform/_workitems/edit/3) | Inference funding from a bot owner | AB#2 |
-| [AB#4](https://dev.azure.com/nquandt/Platform/_workitems/edit/4) | Input version and `basedOn` check on session commands | — |
-| [AB#5](https://dev.azure.com/nquandt/Platform/_workitems/edit/5) | Bot attribution for Git and GitHub work | AB#2 |
-| [AB#6](https://dev.azure.com/nquandt/Platform/_workitems/edit/6) | Gateway relay: proof of session provenance | — (pair: AB#8) |
-| [AB#7](https://dev.azure.com/nquandt/Platform/_workitems/edit/7) | Bind the Switchboard profile (persona) to the session | AB#6 (pair: AB#9) |
+| 2 | Bot session owner, with actors apart from the owner | — |
+| 3 | Inference funding from a bot owner | item 2 |
+| 4 | Input version and `basedOn` check on session commands | — |
+| 5 | Bot attribution for Git and GitHub work | item 2 |
+| 6 | Gateway relay: proof of session provenance | — (pair: item 8) |
+| 7 | Bind the Switchboard profile (persona) to the session | item 6 (pair: item 9) |
 
-### Switchboard (area `Platform\Switchboard`)
-
-| Item | Work | Depends on |
-| --- | --- | --- |
-| [AB#8](https://dev.azure.com/nquandt/Platform/_workitems/edit/8) | Verify session provenance from Sand | AB#6 |
-| [AB#9](https://dev.azure.com/nquandt/Platform/_workitems/edit/9) | Sand interface: take the profile from Sand, not the path | AB#8, AB#7 |
-| [AB#10](https://dev.azure.com/nquandt/Platform/_workitems/edit/10) | Caller facts to upstreams (`x-switchboard-*`) | — |
-| [AB#11](https://dev.azure.com/nquandt/Platform/_workitems/edit/11) | Grants with an expiry | — |
-| [AB#12](https://dev.azure.com/nquandt/Platform/_workitems/edit/12) | Close the argument filter bypass | — |
-| [AB#13](https://dev.azure.com/nquandt/Platform/_workitems/edit/13) | Audit records for agent credential and configuration changes | — |
-
-### Orchestra (area `Platform\Orchestra`)
+### Switchboard (area `<project>\Switchboard`)
 
 | Item | Work | Depends on |
 | --- | --- | --- |
-| [AB#14](https://dev.azure.com/nquandt/Platform/_workitems/edit/14) | Shared project leads with a bot owner | AB#2, AB#3 |
-| [AB#15](https://dev.azure.com/nquandt/Platform/_workitems/edit/15) | Decide where the agent registry lives (ADR here) | — |
+| 8 | Verify session provenance from Sand | item 6 |
+| 9 | Sand interface: take the profile from Sand, not the path | items 8, 7 |
+| 10 | Caller facts to upstreams (`x-switchboard-*`) | — |
+| 11 | Grants with an expiry | — |
+| 12 | Close the argument filter bypass | — |
+| 13 | Audit records for agent credential and configuration changes | — |
+
+### Orchestra (area `<project>\Orchestra`)
+
+| Item | Work | Depends on |
+| --- | --- | --- |
+| 14 | Shared project leads with a bot owner | items 2, 3 |
+| 15 | Decide where the agent registry lives (ADR here) | — |
 
 The GitHub issues sand#151–156, switchboard#23–28 and orchestra#255–256 are closed, each with a link to its item.
 
@@ -50,7 +49,7 @@ table in [docs/factory-identity.md](docs/factory-identity.md#10-delivery-stages)
 
 A long-term track apart from the stages. It is not split into work items yet. ADR 0003 is accepted and the
 standalone deployment is done (Switchboard 0.13.0 runs alone in `rg-switchboard`); make the two Epics in area
-`Platform\Switchboard` when the remaining items are planned. Stage 1 items for Switchboard (AB#8 to AB#13) stay where they are.
+`<project>\Switchboard` when the remaining items are planned. Stage 1 items for Switchboard (items 8 to 13) stay where they are.
 
 | Epic (to make) | Work | Source |
 | --- | --- | --- |
@@ -87,14 +86,14 @@ Propose needs most; then the rest.
 
 The phases of [docs/agent-plane.md](docs/agent-plane.md#11-phases). ADR 0006 and ADR 0007 are still proposed, but
 Agent Plane is built and deployed (0.9.3 in the POC, [releases.md](docs/releases.md)). Not split into work items
-yet. When the ADRs are accepted, make one Epic for each phase. Agent Plane items go in a new area `Platform\AgentPlane`; Sand, Switchboard
+yet. When the ADRs are accepted, make one Epic for each phase. Agent Plane items go in a new area `<project>\AgentPlane`; Sand, Switchboard
 and Orchestra items go in their own areas.
 
 | Epic (to make) | Work | Relation to Stage 1 |
 | --- | --- | --- |
-| Agent Plane 0: scaffold | Registry schema, `agentplane check`, invoke and A2A decisions, read API (started 2026-12-03) | Answers AB#15 |
-| Agent Plane 1: agent sessions on Sand | `Sand.AgentHost`, owner `agent:`, actor apart, deprecate `--identity`; conversation store and relay | Builds on AB#2, AB#3 |
-| Agent Plane 2: agents as tools | MCP endpoint, `<agent>__ask`, Switchboard `group` attribute, rules from definitions | Uses AB#10 |
+| Agent Plane 0: scaffold | Registry schema, `agentplane check`, invoke and A2A decisions, read API (started 2026-12-03) | Answers item 15 |
+| Agent Plane 1: agent sessions on Sand | `Sand.AgentHost`, owner `agent:`, actor apart, deprecate `--identity`; conversation store and relay | Builds on items 2, 3 |
+| Agent Plane 2: agents as tools | MCP endpoint, `<agent>__ask`, Switchboard `group` attribute, rules from definitions | Uses item 10 |
 | Agent Plane 3: Teams and M365 Copilot | Teams SDK connector | Replaces Stage 2 "Orchestra (Teams adapter)" |
-| Agent Plane 4: runs | The run contract for services and Orchestra ([ADR 0013](docs/adr/0013-agent-runs-typed-invoke-api.md), accepted): A1 to A5 above; Orchestra invokes agents through it | Changes AB#14 |
+| Agent Plane 4: runs | The run contract for services and Orchestra ([ADR 0013](docs/adr/0013-agent-runs-typed-invoke-api.md), accepted): A1 to A5 above; Orchestra invokes agents through it | Changes item 14 |
 | Agent Plane 5: pools, retention, governance | Sand pools, retention contract, elevation check, break-glass, embedded chat | — |

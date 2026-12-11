@@ -75,10 +75,10 @@ The outcomes are in ADR 0003, "Decision record".
 | ID | Decision | Starting position | Status (2026-12-04) |
 | --- | --- | --- | --- |
 | SD-1 | The subscription and the names of the resource groups, for each environment | `rg-switchboard-<env>`, in the same subscription as Sand until a reason to split appears | **Done.** `rg-switchboard-poc`, same subscription as Sand, `centralus`, tag `product=switchboard` |
-| SD-2 | The container registry: Switchboard's own, or one platform registry for Sand, Switchboard and Orchestra in its own resource group | One platform registry in its own resource group. Each product's deploy then pulls from a registry that no other product's deploy owns. Switchboard already releases into the registry of the Sand deployment (switchboard@0.7.0 `docs/deploy.md:30`) | **Partly done.** For now, the images and the Bicep module stay in Sand's registry `sandnquandt`. The long-term registry is open |
+| SD-2 | The container registry: Switchboard's own, or one platform registry for Sand, Switchboard and Orchestra in its own resource group | One platform registry in its own resource group. Each product's deploy then pulls from a registry that no other product's deploy owns. Switchboard already releases into the registry of the Sand deployment (switchboard@0.7.0 `docs/deploy.md:30`) | **Partly done.** For now, the images and the Bicep module stay in Sand's registry `<sand-registry>`. The long-term registry is open |
 | SD-3 | Sand's `gateway: "bundled"`: keep it as the default, keep it as an option, or remove it | Keep it as an option for a trial in one resource group. The default becomes "a gateway object", or none | **Changed (2026-12-04, [ADR 0008](adr/0008-each-product-deploys-alone.md)):** Sand 0.19.0 removes `bundled`. Switchboard deploys only from its own repository; Sand calls it by URL |
 | SD-4 | Who owns the API app registration | Switchboard's deploy. It makes or checks the registration, the scope `Switchboard.Use`, the roles `Switchboard.Relay`, `Switchboard.Agent` and `Switchboard.Admin`, the federated credential for on-behalf-of, and the SPA redirect URI. Sand only needs the audience and one role assignment | **Done.** The existing registration (`<switchboard-api-app-id>`) stays. The move added the new redirect URIs and an on-behalf-of federated credential for the new managed identity |
-| SD-5 | Where Switchboard gets the list of agent identities | Open. Its own setting, or the registry of [AB#15](https://dev.azure.com/nquandt/Platform/_workitems/edit/15). Not Sand's deploy | **Open** |
+| SD-5 | Where Switchboard gets the list of agent identities | Open. Its own setting, or the registry of roadmap item 15. Not Sand's deploy | **Open** |
 | SD-6 | The address: a custom domain, and its name | A custom domain before stage 2 of the gateway proposal (distribution) | **Open.** The POC uses the Container Apps host name |
 | SD-7 | The SLO, and HA ([SG-36](switchboard-gaps.md#6-operations)) | Not a precondition of the move, but a precondition of "every harness depends on it" | **Open** |
 | SD-8 | Compatibility with Sand: what Switchboard promises about the sand interface (`x-sand-*` headers, `Switchboard.Relay`, `x-switchboard-upstream-token`) | A change that breaks the sand interface needs a new ADR here and a release note in both products | **Done.** As the starting position |
@@ -115,7 +115,7 @@ the record. Order:
    is final.
 3. **Not needed.** Copy the seal key EXACTLY, and each static secret, as in "Migrate from 0.2.x" (switchboard@0.7.0
    `docs/deploy.md:194-247`). A new seal key makes every stored connection unreadable. The resource move kept the
-   Key Vault `sandswitchboakvkfamg5qa` and the storage account `sandswitcstkfamg5qaaydwo`, with the seal key.
+   Key Vault (`<key-vault>`) and the storage account (`<storage-account>`), with the seal key.
 4. **Not needed.** Import each GitHub App key again from its `.pem`. Key Vault does not export a private key
    (switchboard@0.7.0 `docs/deploy.md:231-240`). The vault moved with its keys.
 5. **Not needed.** Restore the SQLite file into the new storage account. The storage account moved with the
@@ -136,7 +136,7 @@ the record. Order:
   settings in sandboxes do not change.
 - **Done (2026-12-04).** The bundled Switchboard resources in Sand's resource group are removed.
   The Key Vault and the storage account moved, so they are not in this step. Sand's own vault
-  `sand-kv-ighclsbdhzom4` stays in `rg-sand`.
+  (`<sand-key-vault>`) stays in `rg-sand`.
 - **Open.** Sand's docs (`docs/mcp.md`, "The bundled gateway") and [contracts.md](contracts.md) ("Deploy") change in
   the same week.
 

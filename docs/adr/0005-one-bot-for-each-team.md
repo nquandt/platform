@@ -8,7 +8,7 @@
   ([factory-identity.md](../factory-identity.md), section 2, "Terms in the products").
 - [ADR 0004](0004-github-from-sandboxes-through-the-gateway.md) lets the owner of a session select the GitHub
   identity. An `agent:*` session acts as a GitHub App through Switchboard.
-- Today one App, `sand-agents-dev` (id 5908635), serves all agent identities (**exists**, Switchboard config version
+- Today one App, `sand-agents-dev`, serves all agent identities (**exists**, Switchboard config version
   9, 2026-12-03). Its installation has all repositories of the account. Switchboard's `agent:*` credential has no list
   of repositories, so each agent identity can reach each repository of the installation.
 - Sand's Git proxy already supports more than one App for a host. The Git policy of an identity names its App
@@ -17,7 +17,7 @@
   docs/mcp-credentials.md`).
 - The Teams SDK integration (factory-identity.md, sections 1 and 9, "Evidence") needs a bot name that people can mention in
   Teams. People should see the same name in GitHub and in Teams.
-- Where the agent registry lives is open ([AB#15](https://dev.azure.com/nquandt/Platform/_workitems/edit/15)).
+- Where the agent registry lives is open (roadmap item 15).
 
 ## Decision
 
@@ -56,10 +56,10 @@
 - **Orchestra.** A mention of a team bot in GitHub (`issue_comment` webhook of that team's App) or in Teams routes to
   that team's agent identity. The App that got the event selects the team. A2A requests between team bots need a
   design (not started).
-- **AB#10.** Drop its `service:` adapter part. Keep the other part: Switchboard passes the caller facts
+- **Roadmap item 10.** Drop its `service:` adapter part. Keep the other part: Switchboard passes the caller facts
   (`x-switchboard-*`) to an upstream, so that the upstream can attribute the person or the agent.
 - **Registry.** Something must keep the mapping: team → Entra agent identity → GitHub App and installation → Teams
-  bot. This is the "agent definition" of factory-identity.md and the question of AB#15.
+  bot. This is the "agent definition" of factory-identity.md and the question of roadmap item 15.
 - **Now.** Set the installation of `sand-agents-dev` to "Only select repositories": the repositories of the platform
   team.
 - **Harder.**

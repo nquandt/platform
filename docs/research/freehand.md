@@ -6,7 +6,6 @@ Revisit it before any work starts.
 | | |
 | --- | --- |
 | Written | 2026-12-03 |
-| Backlog | [AB#16](https://dev.azure.com/nquandt/Platform/_workitems/edit/16) |
 | Against | Sand 0.16.0 (`aac7ca2`, branch `feat/switchboard-ado-sidecar`). Switchboard and Orchestra were not inspected. |
 | Sources | Paper [arXiv 2612.02442](https://arxiv.org/abs/2612.02442) (v1, 1 Dec 2026), repo [microsoft/FreeHand](https://github.com/microsoft/FreeHand) (`README.md`, `docs/security.md`, `docs/container.md`, `docs/gateway.md`), [project page](https://microsoft.github.io/FreeHand/) |
 
@@ -78,7 +77,7 @@ Sand already supplies most of the boundary that Freehand leaves to the host. Sta
 | Egress limits | `open`, `deny`, `allow-list`. Default `open`. Azure has no `allow-list` (`src/backends/azure.ts:123`) | partial |
 | Agent identity | GitHub App installation tokens scoped by a `git` policy; Entra Agent IDs (`SAND_IDENTITIES`) | partial: Git and Azure only |
 | Audit | `relay.call`, `git.push`, `identity.token` and others (`src/control/service.ts`) | exists |
-| Harness | `src/harness/registry.ts`: `omp` only; `claude` disabled by owner decision 2026-11-30 | Freehand: proposed |
+| Harness | `src/harness/registry.ts`: `omp` only; `claude` disabled (decided 2026-11-30) | Freehand: proposed |
 
 **Inference does not need `claude -p`.** Freehand's `gateway` block can point at the Sand gateway, with
 `api_key_env` set to a variable that holds the `outside` placeholder. Open points:
