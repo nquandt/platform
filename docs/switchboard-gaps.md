@@ -3,7 +3,8 @@
 Status as of 2026-12-03, against Switchboard 0.7.0 (`ca1a128`) and Sand 0.16.3 (`6ff4de8`). Updated 2026-12-04:
 ADR 0003 is accepted, Switchboard v0.8.0 runs in its own resource group `rg-switchboard-poc`, and §7 (MCP hosts) is
 new. The move closes no gap of §1 to §6: it changes where Switchboard runs, not what it does. SD-7 and SG-36 (HA)
-are still open.
+are still open. The POC group is now `rg-switchboard` ([ADR 0008](adr/0008-each-product-deploys-alone.md)); the
+POC runs Switchboard 0.13.0 ([releases.md](releases.md)).
 
 This register compares Switchboard with a reference design of a central MCP gateway for an organization (called
 "the proposal" below; the design itself is not in this repository) and lists what is missing or different. Each

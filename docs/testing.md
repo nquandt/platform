@@ -1,7 +1,8 @@
 # Testing the POC after a deploy
 
-An end-to-end check of the four products after a deploy. Each step has the result to expect. The URLs and the
-deployed versions are in [releases.md](releases.md#deployed-in-the-poc-2026-12-09); below, `<sand>`,
+An end-to-end check of Sand, Switchboard, Agent Plane and Orchestra after a deploy (Footing has its own checks in
+footing `docs/deploy.md`). Each step has the result to expect. The URLs and the
+deployed versions are in [releases.md](releases.md#deployed-in-the-poc-2026-12-11); below, `<sand>`,
 `<switchboard>` and `<agentplane>` stand for them.
 
 Do the products in this order: Sand and Switchboard first, because Agent Plane and Orchestra call them.

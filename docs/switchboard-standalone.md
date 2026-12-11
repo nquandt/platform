@@ -6,6 +6,12 @@ accepted (2026-12-03, "move now, downtime OK"). Switchboard v0.8.0 runs in its o
 ADR 0003, "Decision record". The steps and the log of the move are in nquandt/switchboard `docs/standalone-move.md`.
 §5 and §6 give the status of each decision and step: **Done**, **Partly done**, **Not needed** or **Open**.
 
+Since then ([ADR 0008](adr/0008-each-product-deploys-alone.md), 2026-12-04): Switchboard has its own registry and
+deploy app, the POC group is `rg-switchboard`, and a tag `v<version>` deploys it with `release.yml`. Since 0.13.0
+(2026-12-09, the first release from the public repository) every job runs on a GitHub-hosted runner, the images are
+built in GitHub Actions, and every `poc` setting is an environment secret (switchboard `docs/deploy.md`). The text
+below that names a self-hosted runner, Sand's registry or `rg-switchboard-poc` is the state of its date.
+
 Written 2026-12-03, against Switchboard 0.7.0 (`ca1a128`) and Sand 0.16.3 (`6ff4de8`). §2 to §4 describe the state
 before the move.
 

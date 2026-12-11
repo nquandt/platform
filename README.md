@@ -1,6 +1,7 @@
 # platform
 
-Cross-product docs, decisions and the roadmap for Sand, Switchboard and Orchestra, and the platform dashboard.
+Cross-product docs, decisions and the roadmap for Sand, Switchboard, Orchestra, Agent Plane and Footing, and the
+platform dashboard.
 
 Each product keeps its own design in its own repository. This repository holds only what crosses a product
 boundary: the contracts between the products, the decisions that bind more than one product, and the plan of the
@@ -9,15 +10,16 @@ work that needs more than one product.
 | Product | Repository | What it owns |
 | --- | --- | --- |
 | Sand | [nquandt/sand](https://github.com/nquandt/sand) | Sandboxes, sessions, harnesses, inference, Git and identity proxies, the relays to gateways |
-| Switchboard | [nquandt/switchboard](https://github.com/nquandt/switchboard) | The MCP gateway: tool discovery, rules, upstream credentials, audit. Proposed: a standalone MCP and skills gateway for people and agents ([ADR 0003](docs/adr/0003-switchboard-standalone-product.md)) |
+| Switchboard | [nquandt/switchboard](https://github.com/nquandt/switchboard) | The MCP gateway: tool discovery, rules, upstream credentials, audit. A standalone product with its own deploy since 0.8.0 ([ADR 0003](docs/adr/0003-switchboard-standalone-product.md)) |
 | Orchestra | [nquandt/orchestra](https://github.com/nquandt/orchestra) | Projects, work items, dispatch, leads and delegation, project memory |
-| Agent Plane | [nquandt/agentplane](https://github.com/nquandt/agentplane) | Proposed ([ADR 0007](docs/adr/0007-agent-plane-owns-agents.md)): agent definitions, identity bindings, who may invoke an agent, invocation channels, conversations |
-| Footing | [nquandt/footing](https://github.com/nquandt/footing) | Design phase: a repo health platform. It lists the repos and their owners, assesses health and agent readiness against versioned rule packs, and suggests improvements as reviewed pull requests |
+| Agent Plane | [nquandt/agentplane](https://github.com/nquandt/agentplane) | Agent definitions, identity bindings, who may invoke an agent, invocation channels, conversations, typed runs ([ADR 0007](docs/adr/0007-agent-plane-owns-agents.md), [ADR 0013](docs/adr/0013-agent-runs-typed-invoke-api.md)). Its agent registry is [nquandt/agents](https://github.com/nquandt/agents) |
+| Footing | [nquandt/footing](https://github.com/nquandt/footing) | A repo health platform. It lists the repos and their owners, assesses health and agent readiness against versioned rule packs (its judge runs through Agent Plane), and suggests improvements as reviewed pull requests |
 
 ## Contents
 
 | Path | What it is |
 | --- | --- |
+| [docs/releases.md](docs/releases.md) | The versions deployed in the POC, the compatibility matrix, and how a breaking change is released |
 | [docs/testing.md](docs/testing.md) | Playbook: the end-to-end test of the POC after a deploy, step by step with the expected results |
 | [docs/contracts.md](docs/contracts.md) | Each boundary between the products, with its status (exists, partial, proposed) and the version that has it |
 | [docs/factory-identity.md](docs/factory-identity.md) | Proposal: agent identity, personas, factories and the Teams SDK |
@@ -28,7 +30,7 @@ work that needs more than one product.
 | [docs/switchboard-standalone.md](docs/switchboard-standalone.md) | Plan: Switchboard in its own deployment and resource group (proposed) |
 | [docs/ideas/](docs/ideas/) | Ideas that are not planned, kept so that they are not lost: [an agent that reviews pull requests](docs/ideas/pr-review-agent.md), [agents as code](docs/ideas/agents-as-code.md) |
 | [docs/research/](docs/research/) | Research notes, not decisions: [Freehand and a bash-only agent in Sand](docs/research/freehand.md), [Azure AI Gateway as an optional backend](docs/research/azure-ai-gateway.md), [Typed, reliable results from agents](docs/research/typed-agent-runs.md) |
-| [dashboard/](dashboard/) | Proposed ([ADR 0009](docs/adr/0009-platform-dashboard.md)): the platform dashboard: deploys, versions, links, live status over iroh, compatibility; and the file each product copies to appear on it |
+| [dashboard/](dashboard/) | The platform dashboard ([ADR 0009](docs/adr/0009-platform-dashboard.md); deployed, `dashboard-v0.1.2`): deploys, versions, links, live status over iroh, compatibility; and the file each product copies to appear on it |
 | [roadmap.md](roadmap.md) | The delivery stages, with their work items in Azure Boards |
 | [scripts/](scripts/) | `clone.ps1` and `clone.sh` clone or update the repositories in `scripts/repos.txt` into `repos/` (Git ignores it) |
 
@@ -54,7 +56,8 @@ To read or change the products next to these docs, clone them into `repos/`. Git
 
 | What | Where |
 | --- | --- |
-| Code, pull requests, CI | GitHub: `nquandt/sand`, `nquandt/switchboard`, `nquandt/orchestra`, this repository |
+| Code, pull requests, CI | GitHub: `nquandt/sand`, `nquandt/switchboard`, `nquandt/orchestra`, `nquandt/agentplane`, `nquandt/footing`, `nquandt/agents`, this repository. All are public; every CI and deploy job runs on a GitHub-hosted runner |
+| Releases | A tag `v<version>` in a product's repository (`dashboard-v<version>` here) deploys to the POC; see [docs/releases.md](docs/releases.md) |
 | Work items and boards | Azure DevOps: [nquandt / Platform](https://dev.azure.com/nquandt/Platform/_boards/board/t/Platform%20Team/Issues) ([ADR 0002](docs/adr/0002-work-items-in-azure-boards.md)) |
 | Cross-product docs and decisions | This repository |
 

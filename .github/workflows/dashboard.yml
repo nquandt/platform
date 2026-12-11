@@ -1,6 +1,7 @@
 name: dashboard
 # The platform dashboard (ADR 0009). CI on changes to dashboard/; a tag dashboard-v<version> tests, builds and
-# deploys it to the POC (as the products do, ADR 0008). A manual run redeploys a tag that exists.
+# deploys it to the POC (as the products do, ADR 0008). A manual run redeploys a tag that exists; run it on the tag
+# (the poc environment accepts only tag refs): gh workflow run dashboard.yml --ref dashboard-v<version> -f tag=dashboard-v<version>
 # The job "image" builds the image with GitHub Actions and pushes it to the registry; the registry only stores it (no
 # ACR Task: its build time is billed). The deploy only checks that the image is there.
 # Every job runs on a GitHub-hosted runner.
@@ -61,7 +62,8 @@ jobs:
           tag="${INPUT_TAG:-$REF_NAME}"
           if ! [[ "$tag" =~ ^dashboard-v[0-9.]+$ ]]; then echo "::error::not a release tag: dashboard-v<version>" >&2; exit 1; fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
-      # The Azure IDs and the registrars are variables, and variables are not masked: mask them before any step prints them.
+      # The Azure IDs and the registrars are secrets (a variable of the same name is still read when there is no secret, and
+      # variables are not masked): mask them before any step prints them.
       - name: Mask the Azure IDs
         working-directory: .
         env:
@@ -152,7 +154,8 @@ jobs:
           tag="${INPUT_TAG:-$REF_NAME}"
           if ! [[ "$tag" =~ ^dashboard-v[0-9.]+$ ]]; then echo "::error::not a release tag: dashboard-v<version>" >&2; exit 1; fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
-      # The Azure IDs and the registrars are variables, and variables are not masked: mask them before any step prints them.
+      # The Azure IDs and the registrars are secrets (a variable of the same name is still read when there is no secret, and
+      # variables are not masked): mask them before any step prints them.
       - name: Mask the Azure IDs
         working-directory: .
         env:
