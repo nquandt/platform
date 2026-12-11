@@ -192,6 +192,27 @@ calls), as Sand's `docs/inference-gateway.md` §10.2 plans.
 - No code fixes the owner of a job. Configuration selects it (footing `agent.propose.owner`,
   `packages/config/src/index.ts:279`).
 
+### 8. Registrars (later)
+
+Today Agent Plane reads every definition from one registry folder (agentplane `src/main.ts:102`,
+`src/registry/load.ts:68`), and its API only reads agents (`src/api.ts:930`, `:936`). Later a product may keep its own
+agent definition in its own repository and register it when it deploys, as products register with the platform
+dashboard (platform `dashboard/src/auth.ts:62-76`: role `Platform.Register`, an app in `PLATFORM_REGISTRARS`, which
+the deploy fills from `DASHBOARD_REGISTRARS`; `dashboard/src/app.ts:104-108` refuses another product's name).
+
+- **A registrar is a service principal:** the deploy identity of the product (`service:<appId>`), with an app role
+  of Agent Plane for it. It registers with `PUT /v1/agents/<name>` and a version, for example `footing@<version>`.
+- **A registrar owns only its names.** An administrator maps each registrar to its names (`footing`, `footing/*`).
+  A `PUT` of another name is refused (403), as on the dashboard.
+- **An administrator sets a capability maximum for each registrar** (Git, pull requests, MCP servers, identities,
+  model endpoints). It sits between the deployment and the agent definition in decision 4. A definition can only
+  narrow it; one that asks for more is refused, not cut down.
+- **Each definition records its source and version:** the registrar, the version, the repository and commit, and the
+  time. A run records the version of the definition that it used. A registration is an audit record (decision 6)
+  with the registrar as the actor.
+- Definitions in the registry folder keep their pull-request review. A name is in the folder or with a registrar,
+  never both.
+
 ## Gaps
 
 | # | Product | Today | Fix | Slice |
@@ -209,6 +230,7 @@ calls), as Sand's `docs/inference-gateway.md` §10.2 plans.
 | 11 | Sand | `sessions.payer` has no reader or writer (`src/control/sessions/schema.ts:16`); a service cannot use the gateway (`src/control/service.ts:1536`, `:2522`) | Drop `payer`; Sand ADR 0001 slices for service and host callers | ID-6 |
 | 12 | Switchboard | Sends only the credential to an upstream (`src/credentials.ts:59`) | Send `x-owner`, `x-actor`, `x-via`, `x-correlation-id` to upstreams marked as ours | ID-7 |
 | 13 | Agent Plane | Registry `grants` are tool access (`src/registry/schema.ts:47`) | Rename to `upstreams` | ID-7 |
+| 14 | Agent Plane | Definitions only from the registry folder (`src/main.ts:102`, `src/registry/load.ts:68`); no write API for agents (`src/api.ts:930`, `:936`) | Registrars (decision 8): `PUT /v1/agents/<name>` by a deploy identity, its names only, under its capability maximum, with source and version recorded | ID-8 (later) |
 
 **Order.** Each slice is small and ships alone:
 
@@ -222,6 +244,7 @@ calls), as Sand's `docs/inference-gateway.md` §10.2 plans.
 8. **ID-5** one audit shape (all).
 9. **ID-6** the owner pays: drop `payer`, usage with run and correlation (sand, with Sand ADR 0001).
 10. **ID-7** caller facts to our own upstreams, and the rename of agent `grants` (switchboard, agentplane).
+11. **ID-8** registrars (agentplane, decision 8). Later: not part of R-7 or S7.
 
 ## Consequences
 
