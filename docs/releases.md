@@ -18,7 +18,7 @@ product's repository runs its release workflow, which deploys to the POC. Each d
 
 | Product | Version | Group | Container app |
 |---|---|---|---|
-| Sand | 0.27.0 | `rg-sand` | `sand-control` |
+| Sand | 0.27.1 | `rg-sand` | `sand-control` |
 | Switchboard | 0.13.0 | `rg-switchboard` | `switchboard` |
 | Agent Plane | 0.9.3 | `rg-agentplane` | `agentplane` |
 | Footing | 0.3.0 | `rg-footing` | `footing` |
