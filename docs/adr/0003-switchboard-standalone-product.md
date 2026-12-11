@@ -124,6 +124,12 @@ as of 2026-12-04. The steps and the log are in nquandt/switchboard `docs/standal
   `deploy.yml`. It also has the MCP hosts.
 - To deploy, run `gh workflow run deploy.yml -f tag=v0.8.0` in nquandt/switchboard. The deploy profile is in the
   GitHub variable `SWITCHBOARD_DEPLOY_PROFILE`.
+- Later (not part of this decision): [ADR 0008](0008-each-product-deploys-alone.md) gave Switchboard its own
+  registry and resource group `rg-switchboard`, so the roles on `sandnquandt` and `rg-sand` above are gone, and
+  `az acr build` is no longer used: the images are built in GitHub Actions. A tag `v<version>` deploys with
+  `release.yml`; since 0.13.0 every job runs on a GitHub-hosted runner, OIDC uses a federated credential of the
+  public repository's `poc` environment, and every setting (the deploy profile too) is an environment secret
+  (switchboard `docs/deploy.md`, "The release workflow").
 
 ### Still open
 

@@ -1,8 +1,10 @@
 # Agent Plane: architecture and plan
 
-Status: proposal, 2026-12-03. Decisions: [ADR 0006](adr/0006-private-work-is-the-person-shared-work-is-the-agent.md)
-(identity rule) and [ADR 0007](adr/0007-agent-plane-owns-agents.md) (product boundaries). Code:
-`nquandt/agentplane` (scaffold only). This page refines [factory-identity.md](factory-identity.md) §3 and §8; where
+Status: proposal, 2026-12-03; phases 0, 1 and the agent-owned runs of phase 4 are built (Agent Plane 0.9.3 runs in
+the POC, [releases.md](releases.md); the state of each boundary is in [contracts.md](contracts.md)). Decisions:
+[ADR 0006](adr/0006-private-work-is-the-person-shared-work-is-the-agent.md) (identity rule) and
+[ADR 0007](adr/0007-agent-plane-owns-agents.md) (product boundaries). Code: `nquandt/agentplane`; the registry is
+`nquandt/agents`. This page refines [factory-identity.md](factory-identity.md) §3 and §8; where
 they disagree, this page applies.
 
 ## 1. Products and clients
@@ -178,9 +180,9 @@ External (public) agents are out of scope. Agent Plane is for internal use only.
 
 | Boundary | Contract | Status |
 | --- | --- | --- |
-| Registry → Agent Plane | YAML files, schema in `nquandt/agentplane`, checked by `agentplane check` | Scaffold |
-| Agent Plane → Sand | App role `Sand.AgentHost`; create a sandbox and session with owner `agent:<name>`; `x-sand-actor` on each command; read logs and events of owned sessions | Proposed |
-| Services and Orchestra → Agent Plane | The run contract of [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md): `POST /v1/runs` with input, actor, correlation ID → status; result; artifacts; log | Accepted |
+| Registry → Agent Plane | YAML files, schema in `nquandt/agentplane`, checked by `agentplane check` | Exists (`nquandt/agents` publishes to Agent Plane's file share on a push to `main`) |
+| Agent Plane → Sand | App role `Sand.AgentHost`; create a sandbox and session with owner `agent:<name>`; `x-sand-actor` on each command; read logs and events of owned sessions | Exists (Sand 0.19.1, [contracts.md](contracts.md)) |
+| Services and Orchestra → Agent Plane | The run contract of [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md): `POST /v1/runs` with input, actor, correlation ID → status; result; artifacts; log | Exists for agent-owned runs (Agent Plane 0.8.0); Orchestra does not use it yet |
 | Agent Plane → Switchboard | Agent Plane as an MCP upstream; tools `<agent>__ask`; rules from definitions | Proposed |
 | Switchboard → Agent Plane callers | Caller facts (`x-switchboard-*`, AB#10); the callee checks invoke again | Proposed |
 | Teams SDK → Agent Plane | Authenticated activities, channel bindings, threads, cards | Proposed |

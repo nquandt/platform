@@ -46,20 +46,22 @@ The GitHub issues sand#151–156, switchboard#23–28 and orchestra#255–256 ar
 Not split into work items yet. Make an Epic for each stage when Stage 1 is near its exit condition. See the stage
 table in [docs/factory-identity.md](docs/factory-identity.md#10-delivery-stages).
 
-## Switchboard as a product (proposed, [ADR 0003](docs/adr/0003-switchboard-standalone-product.md))
+## Switchboard as a product ([ADR 0003](docs/adr/0003-switchboard-standalone-product.md), accepted)
 
-A long-term track apart from the stages. It is not split into work items yet. When ADR 0003 is accepted, make two
-Epics in area `Platform\Switchboard`. Stage 1 items for Switchboard (AB#8 to AB#13) stay where they are.
+A long-term track apart from the stages. It is not split into work items yet. ADR 0003 is accepted and the
+standalone deployment is done (Switchboard 0.13.0 runs alone in `rg-switchboard`); make the two Epics in area
+`Platform\Switchboard` when the remaining items are planned. Stage 1 items for Switchboard (AB#8 to AB#13) stay where they are.
 
 | Epic (to make) | Work | Source |
 | --- | --- | --- |
 | Switchboard: standalone deployment | Decisions SD-1 to SD-9, then phases 1 to 4: Switchboard deploys itself in full, stands up in its own resource group with its state moved, Sand moves to a gateway object, and the bundled mode is settled | [docs/switchboard-standalone.md](docs/switchboard-standalone.md) |
 | Switchboard: gateway research and decisions | One Issue for each open item SG-01 to SG-38 (identity and sign-in, tool exposure, skills, clients and distribution, governance, operations) | [docs/switchboard-gaps.md](docs/switchboard-gaps.md) |
 
-## Typed runs (proposed, [ADR 0013](docs/adr/0013-agent-runs-typed-invoke-api.md))
+## Typed runs ([ADR 0013](docs/adr/0013-agent-runs-typed-invoke-api.md), accepted with amendments)
 
 The foundation for services that call agents with typed input and output (first consumer: Footing). Not split into
-work items yet. When ADR 0013 is accepted, make one Epic in each product area. The IDs are those of the ADR.
+work items yet. The agent-owned runs are built (Agent Plane 0.8.0 and later; Footing's judge uses them, see
+[contracts.md](docs/contracts.md)); make one Epic in each product area for the rest. The IDs are those of the ADR.
 
 | Product | Item | Work | Needed by |
 | --- | --- | --- | --- |
@@ -81,10 +83,11 @@ work items yet. When ADR 0013 is accepted, make one Epic in each product area. T
 Order: A1 to A4 first with what Sand has (default branch, output in the transcript); then S7 and S6, which Footing's
 Propose needs most; then the rest.
 
-## Agent Plane (proposed, [ADR 0006](docs/adr/0006-private-work-is-the-person-shared-work-is-the-agent.md) and [ADR 0007](docs/adr/0007-agent-plane-owns-agents.md))
+## Agent Plane ([ADR 0006](docs/adr/0006-private-work-is-the-person-shared-work-is-the-agent.md) and [ADR 0007](docs/adr/0007-agent-plane-owns-agents.md))
 
-The phases of [docs/agent-plane.md](docs/agent-plane.md#11-phases). Not split into work items yet. When the ADRs are
-accepted, make one Epic for each phase. Agent Plane items go in a new area `Platform\AgentPlane`; Sand, Switchboard
+The phases of [docs/agent-plane.md](docs/agent-plane.md#11-phases). ADR 0006 and ADR 0007 are still proposed, but
+Agent Plane is built and deployed (0.9.3 in the POC, [releases.md](docs/releases.md)). Not split into work items
+yet. When the ADRs are accepted, make one Epic for each phase. Agent Plane items go in a new area `Platform\AgentPlane`; Sand, Switchboard
 and Orchestra items go in their own areas.
 
 | Epic (to make) | Work | Relation to Stage 1 |
@@ -93,5 +96,5 @@ and Orchestra items go in their own areas.
 | Agent Plane 1: agent sessions on Sand | `Sand.AgentHost`, owner `agent:`, actor apart, deprecate `--identity`; conversation store and relay | Builds on AB#2, AB#3 |
 | Agent Plane 2: agents as tools | MCP endpoint, `<agent>__ask`, Switchboard `group` attribute, rules from definitions | Uses AB#10 |
 | Agent Plane 3: Teams and M365 Copilot | Teams SDK connector | Replaces Stage 2 "Orchestra (Teams adapter)" |
-| Agent Plane 4: runs | The run contract for services and Orchestra ([ADR 0013](docs/adr/0013-agent-runs-typed-invoke-api.md), proposed): A1 to A5 below; Orchestra invokes agents through it | Changes AB#14 |
+| Agent Plane 4: runs | The run contract for services and Orchestra ([ADR 0013](docs/adr/0013-agent-runs-typed-invoke-api.md), accepted): A1 to A5 above; Orchestra invokes agents through it | Changes AB#14 |
 | Agent Plane 5: pools, retention, governance | Sand pools, retention contract, elevation check, break-glass, embedded chat | — |

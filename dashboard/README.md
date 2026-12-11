@@ -10,8 +10,9 @@ The deploys, versions, links, health and compatibility of the products, in one p
 | Status | What |
 | --- | --- |
 | Exists | The app, the status file for the products, tests, the deploy script, the workflow |
-| Deployed | The POC in `rg-platform` (`platform-dashboard`), with the setup of "First setup" done |
+| Deployed | The POC in `rg-platform` (`platform-dashboard`, `dashboard-v0.1.2`), with the setup of "First setup" done |
 | Exists | The product side in Sand, Switchboard, Orchestra and Agent Plane: each release registers its deploy, and each answers the live status ([releases](../docs/releases.md) has the versions) |
+| Not yet | Footing: it does not register or answer the live status |
 
 ## Run it locally
 
@@ -77,23 +78,24 @@ or shows without live status.
    // On SIGTERM: await status.close();
    ```
 
-4. **Give it a key and the dashboard's ID.** In the product repository's `poc` environment, add the secret
-   `PLATFORM_STATUS_KEY` (`openssl rand -hex 32`; keep it, so the endpoint ID does not change) and the variable
+4. **Give it a key and the dashboard's ID.** In the product repository's `poc` environment, add the secrets
+   `PLATFORM_STATUS_KEY` (`openssl rand -hex 32`; keep it, so the endpoint ID does not change) and
    `PLATFORM_DASHBOARD_IDS` (the `endpointId` of the dashboard's `GET /v1/version`). The deploy gives them to the
    app (the key as a Container Apps secret) only when both are set.
 
-5. **Register from the release workflow**, after the deploy:
+5. **Register from the release workflow**, after the deploy. Keep every setting a secret: in a public repository
+   a variable shows in the log, a secret is masked (a step `if` cannot read a secret, so test it in the script):
 
    ```yaml
    - name: Register with the platform dashboard (optional)
-     if: vars.PLATFORM_DASHBOARD_URL != ''
      continue-on-error: true
      timeout-minutes: 3
      env:
-       PLATFORM_DASHBOARD_URL: ${{ vars.PLATFORM_DASHBOARD_URL }}
-       PLATFORM_DASHBOARD_AUDIENCE: ${{ vars.PLATFORM_DASHBOARD_AUDIENCE }}
+       PLATFORM_DASHBOARD_URL: ${{ secrets.PLATFORM_DASHBOARD_URL }}
+       PLATFORM_DASHBOARD_AUDIENCE: ${{ secrets.PLATFORM_DASHBOARD_AUDIENCE }}
        PLATFORM_STATUS_KEY: ${{ secrets.PLATFORM_STATUS_KEY }}   # gives the endpoint ID; empty: none
      run: |
+       if [ -z "$PLATFORM_DASHBOARD_URL" ]; then echo "not registered"; exit 0; fi
        bun src/vendor/platform-status.ts register --product agentplane --url "$APP_URL" \
          --link "Repo=https://github.com/${{ github.repository }}" \
          --link "Logs=https://portal.azure.com/#@/resource/..."
@@ -102,7 +104,7 @@ or shows without live status.
    The command takes a token with `az account get-access-token` for `PLATFORM_DASHBOARD_AUDIENCE` (the workflow is
    already signed in as the deploy app). It reads `api` and `requires` from `<url>/v1/version`. It warns and
    exits 0 when the dashboard cannot be reached. `bun platform-status.ts endpoint-id <key>` prints the endpoint ID
-   of a key, if you want it in a variable.
+   of a key, if you want it in a secret.
 
 6. **Let the deploy app register**: give the product's deploy app the app role `Platform.Register` on the
    dashboard's Entra app, and add its app ID to the registrars: product -> app ID, in the shape of
@@ -117,7 +119,7 @@ or shows without live status.
    look; ID tokens on, with the redirect URI `https://<FQDN>/.auth/login/aad/callback` (the FQDN is known after the
    first deploy).
 2. **Deploy app** `platform-deploy`, as for the products (ADR 0008): a federated credential for this repository and
-   its `poc` environment. Contributor of `rg-platform` is enough for it: a release pushes the image to the registry,
+   its `poc` environment (subject `repo:nquandt/platform:environment:poc`; the POC's is named `platform-poc-public`). Contributor of `rg-platform` is enough for it: a release pushes the image to the registry,
    deletes old images and deploys only the app. The owner
    makes the base resources once (and after a change to them) with `bun scripts/deploy.ts --base-only` from
    `dashboard/`: that also assigns AcrPull on the registry to the app's identity, so it needs Owner of `rg-platform`
@@ -126,10 +128,12 @@ or shows without live status.
    `AZURE_SUBSCRIPTION_ID`, `PLATFORM_CLIENT_ID` (of the dashboard's app) and `DASHBOARD_REGISTRARS` (step 6 of
    "Register a product"). Make them secrets, not variables: a variable prints in the step header before the
    workflow can mask it. The workflow still reads a variable of the same name when there is no secret.
-4. **Deploy**: tag `dashboard-v0.1.0` (the version in `package.json`). The workflow `dashboard.yml` tests the tag,
-   builds the image `platform-dashboard:v0.1.0` with GitHub Actions (job `image`, docker buildx with the GitHub Actions
+4. **Deploy**: tag `dashboard-v<version>` (the version in `package.json`; the POC runs `dashboard-v0.1.2`). The workflow `dashboard.yml` tests the tag,
+   builds the image `platform-dashboard:v<version>` with GitHub Actions (job `image`, docker buildx with the GitHub Actions
    cache) and pushes it to the registry, deletes old images (the newest 10 version tags and the live one stay,
-   `scripts/registry-cleanup.ts`), then deploys. A manual run of the workflow redeploys a tag that exists. No image is
+   `scripts/registry-cleanup.ts`), then deploys. A manual run of the workflow redeploys a tag that exists; the `poc` environment accepts only tag refs, so run it
+   on the tag: `gh workflow run dashboard.yml -R nquandt/platform --ref dashboard-v<version> -f tag=dashboard-v<version>`.
+   Every job runs on a GitHub-hosted runner. No image is
    built in Azure (no `az acr build`, no ACR Task: its build time is billed); the registry only stores images.
    By hand: `AZURE_TENANT_ID=<tenant> PLATFORM_CLIENT_ID=<id> bun scripts/deploy.ts --tag dashboard-v<version>` in
    `dashboard/`, signed in with `az` (or put `tenantId` and `clientId` in a profile outside the repository,
@@ -137,9 +141,9 @@ or shows without live status.
    local docker buildx and push it. The Azure resources are in `infra/main.bicep` (ADR 0010);
    `bun scripts/deploy.ts --dry-run --tag dashboard-v<version>` shows the changes (`az deployment group what-if`) and
    changes nothing.
-5. In each product's repository (`poc` environment), set the variables `PLATFORM_DASHBOARD_URL`,
-   `PLATFORM_DASHBOARD_AUDIENCE` (`api://<client ID>`) and `PLATFORM_DASHBOARD_IDS`, and the secret
-   `PLATFORM_STATUS_KEY` (step 4 of "Register a product").
+5. In each product's repository (`poc` environment), set the secrets `PLATFORM_DASHBOARD_URL`,
+   `PLATFORM_DASHBOARD_AUDIENCE` (`api://<client ID>`), `PLATFORM_DASHBOARD_IDS` and `PLATFORM_STATUS_KEY` (step 4
+   of "Register a product"). Some product workflows still read a variable of the same name when there is no secret.
 
 The dashboard's iroh key is made on its first start, on its file share (`/data/dashboard.key`), so its endpoint ID
 stays the same across deploys. If you delete the file, set the new ID in each product's `PLATFORM_DASHBOARD_IDS`.

@@ -2,7 +2,12 @@
 
 Each product releases alone ([ADR 0008](adr/0008-each-product-deploys-alone.md)). A tag `v<version>` in the
 product's repository runs its release workflow, which deploys to the POC. Each deployed product answers
-`GET /v1/version` with its version and its API version.
+`GET /v1/version` with its version and its API version, except Footing, whose `GET /healthz` gives its version.
+
+Every workflow runs on a GitHub-hosted runner and signs in to Azure with OIDC (a federated credential of the
+repository's `poc` environment). The images are built in GitHub Actions with docker buildx and pushed to the
+product's registry; no image is built in Azure (no `az acr build`). The `poc` environment accepts only tag refs, so a
+manual redeploy names the tag twice: `gh workflow run <workflow> -R <repo> --ref v<version> -f tag=v<version>`.
 
 ## Matrix
 
@@ -24,8 +29,10 @@ product's repository runs its release workflow, which deploys to the POC. Each d
 | Footing | 0.3.0 | `rg-footing` | `footing` |
 | Orchestra | 5.2.1 | `rg-orchestra` | `orchestra-control` |
 
-Each of these versions registers its deploy with the platform dashboard and answers its live status over iroh
-([ADR 0009](adr/0009-platform-dashboard.md), `dashboard/README.md`).
+The platform dashboard itself is `dashboard-v0.1.2` (`rg-platform`, `platform-dashboard`). Each of these versions
+but Footing registers its deploy with it and answers its live status over iroh
+([ADR 0009](adr/0009-platform-dashboard.md), `dashboard/README.md`); Footing does not register yet (footing
+`docs/deploy.md`, "Not yet").
 
 The README of each product has a "Compatibility" section. This table is the summary; the README is the source.
 
