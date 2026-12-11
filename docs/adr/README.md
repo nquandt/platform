@@ -19,6 +19,7 @@ product's repository.
 | [0012](0012-connections-are-grants.md) | A connection to a sandbox is a grant; programs connect through a relay in a VNet, people through Entra ports | Accepted |
 | [0013](0013-agent-runs-typed-invoke-api.md) | Typed runs: one contract; Agent Plane runs an agent's work, Sand runs a person's work | Accepted, with amendments |
 | [0014](0014-package-feeds-are-credentialed-routes.md) | Package feeds and registries are credentialed routes; the credential stays in the control plane | Proposed; Sand 0.24.0 and 0.25.0 ship its first slices |
+| [0015](0015-one-identity-model.md) | One identity model for people, agents and services | Proposed |
 
 ## Format
 
