@@ -118,26 +118,24 @@ or shows without live status.
    look; ID tokens on, with the redirect URI `https://<FQDN>/.auth/login/aad/callback` (the FQDN is known after the
    first deploy).
 2. **Deploy app** `platform-deploy`, as for the products (ADR 0008): a federated credential for this repository and
-   its `poc` environment (subject `repo:nquandt/platform:environment:poc`; the POC's is named `platform-poc-public`). Contributor of `rg-platform` is enough for it: a release pushes the image to the registry,
-   deletes old images and deploys only the app. The owner
+   its `poc` environment (subject `repo:nquandt/platform:environment:poc`; the POC's is named `platform-poc-public`). Contributor of `rg-platform` is enough for it: a release deploys only the app.
+   The image is in GHCR (ADR 0016), pushed with the workflow's own token. The owner
    makes the base resources once (and after a change to them) with `bun scripts/deploy.ts --base-only` from
-   `dashboard/`: that also assigns AcrPull on the registry to the app's identity, so it needs Owner of `rg-platform`
-   (or of the subscription, when the group does not exist yet).
+   `dashboard/`, so it needs Owner or Contributor of `rg-platform` (or of the subscription, when the group does not exist yet).
+   The image package `ghcr.io/nquandt/platform-dashboard` must be public: the app pulls it with no credential.
 3. **Environment secrets** in the `poc` environment: `AZURE_CLIENT_ID` (of `platform-deploy`), `AZURE_TENANT_ID`,
    `AZURE_SUBSCRIPTION_ID`, `PLATFORM_CLIENT_ID` (of the dashboard's app) and `DASHBOARD_REGISTRARS` (step 6 of
    "Register a product"). Make them secrets, not variables: a variable prints in the step header before the
    workflow can mask it. The workflow still reads a variable of the same name when there is no secret.
 4. **Deploy**: tag `dashboard-v<version>` (the version in `package.json`; the POC runs `dashboard-v0.1.2`). The workflow `dashboard.yml` tests the tag,
-   builds the image `platform-dashboard:v<version>` with GitHub Actions (job `image`, docker buildx with the GitHub Actions
-   cache) and pushes it to the registry, deletes old images (the newest 10 version tags and the live one stay,
-   `scripts/registry-cleanup.ts`), then deploys. A manual run of the workflow redeploys a tag that exists; the `poc` environment accepts only tag refs, so run it
+   builds the image `ghcr.io/nquandt/platform-dashboard:v<version>` with GitHub Actions (job `image`, docker buildx with the
+   GitHub Actions cache) and pushes it to GHCR, then deploys. A manual run of the workflow redeploys a tag that exists; the `poc` environment accepts only tag refs, so run it
    on the tag: `gh workflow run dashboard.yml -R nquandt/platform --ref dashboard-v<version> -f tag=dashboard-v<version>`.
-   Every job runs on a GitHub-hosted runner. No image is
-   built in Azure (no `az acr build`, no ACR Task: its build time is billed); the registry only stores images.
+   Every job runs on a GitHub-hosted runner. No image is built in Azure, and no Azure Container Registry is used.
    By hand: `AZURE_TENANT_ID=<tenant> PLATFORM_CLIENT_ID=<id> bun scripts/deploy.ts --tag dashboard-v<version>` in
    `dashboard/`, signed in with `az` (or put `tenantId` and `clientId` in a profile outside the repository,
-   `--config <file>`). The deploy stops if the image is not in the registry; add `--build local` to build it with the
-   local docker buildx and push it. The Azure resources are in `infra/main.bicep` (ADR 0010);
+   `--config <file>`). The deploy stops if the image is not in GHCR; add `--build local` to build it with the
+   local docker buildx and push it (run `docker login ghcr.io` first). The Azure resources are in `infra/main.bicep` (ADR 0010);
    `bun scripts/deploy.ts --dry-run --tag dashboard-v<version>` shows the changes (`az deployment group what-if`) and
    changes nothing.
 5. In each product's repository (`poc` environment), set the secrets `PLATFORM_DASHBOARD_URL`,

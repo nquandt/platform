@@ -12,14 +12,14 @@
  *
  * Needs PLATFORM_CLIENT_ID (or "clientId" in the profile): the Entra app "Platform dashboard (POC)" (dashboard/README.md,
  * "First setup"); AZURE_TENANT_ID (or "tenantId" in the profile): its tenant; and the registrars (registrarsSource
- * below): DASHBOARD_REGISTRARS or a local registrars.json. Needs: az (signed in), bun, git. The app deploy needs Contributor of the resource group. --base-only
- * also makes the AcrPull role assignment of the identity, so it needs Owner (or User Access Administrator).
+ * below): DASHBOARD_REGISTRARS or a local registrars.json. Needs: az (signed in), bun, git. The app deploy needs Contributor
+ * of the resource group.
  *
- * The deploy builds no image in Azure (no ACR Task: its build time is billed). The workflow dashboard.yml builds and
- * pushes `platform-dashboard:<tag>` with GitHub Actions (job "image"); without CI, `--build local` builds it here
- * (Docker with buildx). A missing image stops the deploy before any change, with these two ways to get it.
+ * The deploy builds no image. The workflow dashboard.yml builds and pushes `ghcr.io/nquandt/platform-dashboard:<tag>`
+ * with GitHub Actions (job "image"); without CI, `--build local` builds it here (Docker with buildx, after
+ * `docker login ghcr.io`). A missing image stops the deploy before any change, with these two ways to get it.
  *
- * Everything is in rg-platform: the registry "platform<suffix>", the environment "platform-env", the identity
+ * Everything is in rg-platform: the environment "platform-env", the identity
  * "platform-id", the log workspace "platform-logs" and the storage account "platformst<suffix>" with the file share
  * "dashboard", mounted at /data: the SQLite file and the iroh key. The app scales to zero. Container Apps
  * authentication (Entra) signs people in; /healthz, /v1/version and /v1/deployments are excluded from it.
@@ -98,10 +98,30 @@ export function registrarsSource(env: string | undefined, file: string | undefin
   return parsed as Record<string, string>;
 }
 
-/** The names with a suffix: the first 8 hex of sha256("<subscription>/<group>") (as the old deploy-poc.sh). */
+/** The storage account name with a suffix: the first 8 hex of sha256("<subscription>/<group>") (as the old deploy-poc.sh). */
 export function resourceNames(subscription: string, resourceGroup: string) {
   const suffix = createHash("sha256").update(`${subscription}/${resourceGroup}`).digest("hex").slice(0, 8);
-  return { registry: `platform${suffix}`, storage: `platformst${suffix}` };
+  return { storage: `platformst${suffix}` };
+}
+
+/** The image repository in the GitHub Container Registry. The same as imageRepository in infra/main.bicep. */
+export const IMAGE_REPOSITORY = "ghcr.io/nquandt/platform-dashboard";
+
+/**
+ * True when GHCR has the tag. The image is public, so an anonymous token reads it; a private image answers no token
+ * and counts as missing (the deploy then stops with the message below).
+ */
+export async function imageInRegistry(tag: string): Promise<boolean> {
+  const repository = IMAGE_REPOSITORY.slice("ghcr.io/".length);
+  const token = await fetch(`https://ghcr.io/token?scope=repository:${repository}:pull`).then(
+    (response) => (response.ok ? (response.json() as Promise<{ token?: string }>) : null),
+    () => null,
+  );
+  if (!token?.token) return false;
+  return fetch(`https://ghcr.io/v2/${repository}/manifests/${tag}`, {
+    method: "HEAD",
+    headers: { Authorization: `Bearer ${token.token}`, Accept: "application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.index.v1+json" },
+  }).then((response) => response.status === 200, () => false);
 }
 
 /** registrars.json is product -> app ID; the app wants app ID -> product, without the empty ones and "_". */
@@ -111,7 +131,7 @@ export function registrarsByApp(registrars: Record<string, string>): string {
 
 /**
  * The command of a local build and push (`--build local`): `docker buildx` for linux/amd64, one image manifest (no
- * provenance or SBOM attestation, thus no image index: scripts/registry-cleanup.ts deletes untagged manifests).
+ * provenance or SBOM attestation, so the image is one manifest with one tag).
  */
 export function localBuildCommand(image: string): string[] {
   return ["docker", "buildx", "build", "--platform", "linux/amd64", "--provenance=false", "--sbom=false", "--tag", image, "--push", "."];
@@ -120,9 +140,9 @@ export function localBuildCommand(image: string): string[] {
 /** The text of a missing image: how to get it. */
 export function missingImageMessage(image: string): string {
   return (
-    `the image ${image} is not in the registry. The deploy does not build images. Get it one of two ways:\n` +
+    `the image ${image} is not in the GitHub Container Registry (or it is private). The deploy does not build images. Get it one of two ways:\n` +
     `  - GitHub Actions: the workflow dashboard.yml (a tag push dashboard-v<version>, or a manual run for the tag) builds and pushes it (job "image");\n` +
-    `  - this computer, with Docker and buildx: run the deploy again with --build local.`
+    `  - this computer, with Docker and buildx: run docker login ghcr.io, then the deploy again with --build local.`
   );
 }
 
@@ -132,20 +152,17 @@ export const imageTag = (tag: string) => tag.replace(/^dashboard-/, "");
 /** The parameters of infra/main.bicep, as an ARM parameters file. */
 export function templateParameters(input: {
   profile: Profile;
-  names: { registry: string; storage: string };
+  names: { storage: string };
   baseOnly: boolean;
   tag: string;
-  acrPullAssignmentName: string;
   registrars: string;
 }): Record<string, { value: string | boolean }> {
   const { profile, names } = input;
   const parameters: Record<string, string | boolean> = {
     location: profile.location,
-    registryName: names.registry,
     storageName: names.storage,
     deployBase: input.baseOnly,
     deployApp: !input.baseOnly,
-    acrPullAssignmentName: input.acrPullAssignmentName,
     imageTag: input.tag,
     tenantId: profile.tenantId,
     clientId: profile.clientId,
@@ -180,25 +197,16 @@ async function main(argv: string[]): Promise<number> {
   const registrarsFile = Bun.file("registrars.json");
   const registrars = registrarsByApp(registrarsSource(process.env.DASHBOARD_REGISTRARS, (await registrarsFile.exists()) ? await registrarsFile.text() : undefined));
 
-  console.log(`deploy: ${options.baseOnly ? "base resources" : `app ${tag}`} in ${profile.resourceGroup} (registry ${names.registry}, storage ${names.storage})`);
+  console.log(`deploy: ${options.baseOnly ? "base resources" : `app ${tag}`} in ${profile.resourceGroup} (storage ${names.storage})`);
 
-  // The live AcrPull assignment has a random name (the old deploy-poc.sh made it); a new name for the same role is refused.
-  let acrPullAssignmentName = "";
   if (options.baseOnly) {
     if (!options.dryRun) await az(["group", "create", "-n", profile.resourceGroup, "-l", profile.location, "--tags", "product=platform", "-o", "none"]);
-    const registryId = await az(["acr", "show", "-n", names.registry, "--query", "id", "-o", "tsv"], { allowFailure: true });
-    const principal = await az(["identity", "show", ...rg, "-n", "platform-id", "--query", "principalId", "-o", "tsv"], { allowFailure: true });
-    if (registryId && principal) {
-      acrPullAssignmentName = await az(["role", "assignment", "list", "--assignee", principal, "--scope", registryId, "--role", "AcrPull", "--query", "[0].name", "-o", "tsv"]);
-    }
   } else if (!options.dryRun) {
-    const image = `${names.registry}.azurecr.io/platform-dashboard:${tag}`;
-    const tags = await az(["acr", "repository", "show-tags", "-n", names.registry, "--repository", "platform-dashboard", "-o", "tsv"], { allowFailure: true });
-    if (tags.split(/\s+/).includes(tag)) {
+    const image = `${IMAGE_REPOSITORY}:${tag}`;
+    if (await imageInRegistry(tag)) {
       console.log(`deploy: the image ${image} is in the registry`);
     } else if (options.build === "local") {
-      console.log(`deploy: --build local: build ${image} with docker buildx and push it`);
-      await az(["acr", "login", "-n", names.registry]);
+      console.log(`deploy: --build local: build ${image} with docker buildx and push it (docker login ghcr.io first)`);
       const child = Bun.spawn(localBuildCommand(image), { stdin: "ignore", stdout: "inherit", stderr: "inherit" });
       if ((await child.exited) !== 0) throw new Error(`the local build of ${image} failed (docker buildx)`);
     } else {
@@ -208,7 +216,7 @@ async function main(argv: string[]): Promise<number> {
 
   // A relative path: az on Windows does not read a POSIX path.
   const parametersFile = `.deploy-parameters-${crypto.randomUUID()}.json`;
-  const parameters = templateParameters({ profile, names, baseOnly: options.baseOnly, tag, acrPullAssignmentName, registrars });
+  const parameters = templateParameters({ profile, names, baseOnly: options.baseOnly, tag, registrars });
   await Bun.write(parametersFile, JSON.stringify({ $schema: "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#", contentVersion: "1.0.0.0", parameters }));
   try {
     const deployment = [...rg, "--name", options.baseOnly ? "dashboard-base" : "dashboard-app", "--template-file", "infra/main.bicep", "--parameters", `@${parametersFile}`];

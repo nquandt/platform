@@ -6,7 +6,7 @@ product's repository runs its release workflow, which deploys to the POC. Each d
 
 Every workflow runs on a GitHub-hosted runner and signs in to Azure with OIDC (a federated credential of the
 repository's `poc` environment). The images are built in GitHub Actions with docker buildx and pushed to the
-product's registry; no image is built in Azure (no `az acr build`). The `poc` environment accepts only tag refs, so a
+product's image registry (the platform dashboard uses GHCR, ADR 0016); no image is built in Azure, and no Azure Container Registry is used. The `poc` environment accepts only tag refs, so a
 manual redeploy names the tag twice: `gh workflow run <workflow> -R <repo> --ref v<version> -f tag=v<version>`.
 
 ## Matrix

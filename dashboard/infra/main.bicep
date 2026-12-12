@@ -2,17 +2,14 @@
 // template declares the Azure resources, and dashboard/scripts/deploy.ts drives it (the image, the names).
 //
 // Two modes, because the deploy app of the release workflow is only Contributor of the group:
-// - deployBase=true (the owner, `bun scripts/deploy.ts --base-only`): the registry, the identity and its AcrPull, the
-//   log workspace, the Container Apps environment, the storage account, its file share and the environment storage.
-//   The role assignment needs Owner (or User Access Administrator) of the group.
+// - deployBase=true (the owner, `bun scripts/deploy.ts --base-only`): the identity, the log workspace, the Container
+//   Apps environment, the storage account, its file share and the environment storage.
 // - deployApp=true (each release): only the container app. The base resources are read as `existing`.
 //
 // The storage account allows a shared key: an SMB mount of Azure Files needs the account key. The file share has the
 // SQLite file and the iroh key (made on the first start, so the dashboard's endpoint ID does not change).
 
 param location string = resourceGroup().location
-@description('The registry name: "platform<suffix>", where the suffix is the first 8 hex of sha256("<subscription>/<group>").')
-param registryName string
 @description('The storage account name: "platformst<suffix>".')
 param storageName string
 param identityName string = 'platform-id'
@@ -23,8 +20,6 @@ param appName string = 'platform-dashboard'
 
 param deployBase bool = false
 param deployApp bool = true
-@description('The name of the AcrPull role assignment. Give the name of the live one (it was made by the old script with a random name); empty: a new guid.')
-param acrPullAssignmentName string = ''
 
 @description('The image tag: the release tag without "dashboard-", for example v0.1.1.')
 param imageTag string = ''
@@ -35,30 +30,14 @@ param clientId string
 param registrars string
 
 var tags = { product: 'platform' }
-var roleAcrPull = '7f951dda-4ed3-4680-a7ca-43fe172d538d'
+// The image is in the GitHub Container Registry (ADR 0016): public, so the app pulls it with no credential.
+var imageRepository = 'ghcr.io/nquandt/platform-dashboard'
 
 // == Base resources
-
-resource registryNew 'Microsoft.ContainerRegistry/registries@2023-07-01' = if (deployBase) {
-  name: registryName
-  location: location
-  sku: { name: 'Basic' }
-  properties: { adminUserEnabled: false }
-}
 
 resource identityNew 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = if (deployBase) {
   name: identityName
   location: location
-}
-
-resource acrPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (deployBase) {
-  name: empty(acrPullAssignmentName) ? guid(registryNew.id, identityName, roleAcrPull) : acrPullAssignmentName
-  scope: registryNew
-  properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roleAcrPull)
-    principalId: identityNew!.properties.principalId
-    principalType: 'ServicePrincipal'
-  }
 }
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = if (deployBase) {
@@ -126,10 +105,6 @@ resource environmentStorage 'Microsoft.App/managedEnvironments/storages@2024-03-
 
 // == The app (each release)
 
-resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
-  name: registryName
-}
-
 resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
   name: identityName
 }
@@ -156,7 +131,6 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
         targetPort: 8080
         transport: 'auto'
       }
-      registries: [{ server: registry.properties.loginServer, identity: identity.id }]
     }
     template: {
       // Scale to zero, at most one replica: SQLite on the file share has one writer.
@@ -172,7 +146,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
       containers: [
         {
           name: 'dashboard'
-          image: '${registry.properties.loginServer}/${appName}:${imageTag}'
+          image: '${imageRepository}:${imageTag}'
           resources: { cpu: json('0.25'), memory: '0.5Gi' }
           volumeMounts: [{ volumeName: 'data', mountPath: '/data' }]
           env: [
@@ -190,7 +164,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
     }
   }
   // Only when the same run also deploys the base resources.
-  dependsOn: [acrPull, environmentStorage]
+  dependsOn: [environmentStorage]
 }
 
 // Sign-in for people (Container Apps authentication, Entra). The app checks the deploy apps' tokens itself on
