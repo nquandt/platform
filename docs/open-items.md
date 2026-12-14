@@ -80,7 +80,7 @@ The check: does a product look only at the outer tool name of a call, as Sand 0.
   - sand #80 (merged, not released): an opt-in `enforce: true` on an MCP entry. Sand's relay then refuses a
     `tools/call` outside the patterns, also the inner tool of `call_tool`. `GET /v1/version` gives
     `features: ["mcp-tool-enforcement"]`.
-  - agentplane #30: a run with `tools.mcp` sets `enforce: true` and needs that Sand feature (else
+  - agentplane #30 (merged, not released): a run with `tools.mcp` sets `enforce: true` and needs that Sand feature (else
     `unsupported_feature`). Agent Plane must release after Sand.
 
 ### The two restart risks, fixed with the handoff library
@@ -138,7 +138,8 @@ Merged on 2026-12-14 (second session), each reviewed and merged on green CI; not
   sand #82 (Dependabot).
 - orchestra #32 (draft pull requests only), orchestra #33 (Dependabot), orchestra #34 (submit a held dispatch for
   review).
-- agentplane #29 (the handoff library; real Blob test above).
+- agentplane #29 (the handoff library; real Blob test above), agentplane #30 (a run with `tools.mcp` needs Sand's
+  `mcp-tool-enforcement`).
 - agents #8 (CODEOWNERS for `/agents/footing*`), agents #9 (Dependabot for the GitHub Actions).
 - platform #36 (an update section in ADR 0014: the feed selection since sand 0.25.0), platform #37 (Biome for the
   dashboard, with a lint step in CI), platform #38 (a docs check on each pull request: the relative links and anchors
