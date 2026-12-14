@@ -1,7 +1,7 @@
 # Agent Plane: architecture and plan
 
 Status: proposal, 2026-12-03. Status of the build (2026-12-13): phases 0, 1 and 4 are built; phases 2, 3 and 5 are
-not (§11). The current release is Agent Plane 0.10.1 ([releases.md](releases.md); the state of each boundary is in
+not (§11). The current release is Agent Plane 0.11.0 ([releases.md](releases.md); the state of each boundary is in
 [contracts.md](contracts.md)). Decisions:
 [ADR 0006](adr/0006-private-work-is-the-person-shared-work-is-the-agent.md) (identity rule) and
 [ADR 0007](adr/0007-agent-plane-owns-agents.md) (product boundaries). Code: `nquandt/agentplane`; the registry is
@@ -88,15 +88,15 @@ Rules that `agentplane check` enforces:
 - An A2A edge is valid only when both sides declare it: `a.mayCall` has `b`, and `b.acceptsFrom` has `a`.
 - An environment names at least one pool. A pool of one person cannot host an agent (§6).
 - An elevation names a grant in `grants` and has a reason.
-- One identity belongs to one agent: a Sand identity or an Entra agent ID of two agents is an error (on `main`, not
-  released; see below).
+- One identity belongs to one agent: a Sand identity or an Entra agent ID of two agents is an error (Agent Plane
+  0.11.0; see below).
 
 **Exists** (2026-12-13): `agentplane@0.10.1 src/registry/schema.ts` and `src/registry/check.ts` enforce these rules;
 an elevation also needs `approvedBy`, a sponsor. The schema has more fields than the example above: `sandIdentity`
 for each environment, `invoke.services`, `capabilities`, and `runPersonas` with `repositories` (agentplane
 `docs/runs.md`). `check` also refuses an agent identity that is an invoking service. agentplane@0.10.1 does not check
-that one identity belongs to one agent; only `agentplane agent new` checks that. On agentplane `main` (agentplane #17,
-not released) `check` does: a Sand identity (`sandIdentity`, default `<agent>-<environment>`) or an Entra agent ID of
+that one identity belongs to one agent; only `agentplane agent new` checks that. From agentplane@0.11.0 (agentplane
+#17) `check` does: a Sand identity (`sandIdentity`, default `<agent>-<environment>`) or an Entra agent ID of
 two agents is an error; one agent can use one identity in two environments (`src/registry/check.ts`;
 [agent-onboarding.md](agent-onboarding.md) §5, question 5).
 
@@ -229,9 +229,9 @@ Status of the build (2026-12-13), Sand 0.34.0:
 | --- | --- | --- |
 | Registry → Agent Plane | YAML files, schema in `nquandt/agentplane`, checked by `agentplane check` | Exists (`nquandt/agents` publishes to Agent Plane's file share on a push to `main`) |
 | Agent Plane → Sand | App role `Sand.AgentHost`; create a sandbox and session with owner `agent:<name>`; `x-sand-actor` on each command; read logs and events of owned sessions | Exists (Sand 0.19.1, [contracts.md](contracts.md)) |
-| Services and Orchestra → Agent Plane | The run contract of [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md): `POST /v1/runs` with input, actor, correlation ID → status; result; artifacts; log | Exists for agent-owned runs (Agent Plane 0.8.0) and for runs for a person (R-7, Agent Plane 0.10.0 with Sand 0.33.0). Orchestra does not use it (orchestra 5.4.0); Footing does (`footing@0.7.1 packages/adapters/agent-run-http`) |
+| Services and Orchestra → Agent Plane | The run contract of [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md): `POST /v1/runs` with input, actor, correlation ID → status; result; artifacts; log | Exists for agent-owned runs (Agent Plane 0.8.0) and for runs for a person (R-7, Agent Plane 0.10.0 with Sand 0.33.0). Orchestra does not use it (orchestra 5.5.0); Footing does (`footing@0.7.1 packages/adapters/agent-run-http`) |
 | Agent Plane → Switchboard | Agent Plane as an MCP upstream; tools `<agent>__ask`; rules from definitions | Proposed |
-| Switchboard → Agent Plane callers | Caller facts (`x-switchboard-*`, roadmap item 10); the callee checks invoke again | Proposed. Switchboard's `main` (not released) sends the caller facts to an upstream that opts in (`callerHeaders`); Agent Plane reads none (no `x-switchboard-` in agentplane `src/`) |
+| Switchboard → Agent Plane callers | Caller facts (`x-switchboard-*`, roadmap item 10); the callee checks invoke again | Proposed. Switchboard 0.15.0 sends the caller facts to an upstream that opts in (`callerHeaders`); Agent Plane reads none (no `x-switchboard-` in agentplane@0.11.0 `src/`) |
 | Teams SDK → Agent Plane | Authenticated activities, channel bindings, threads, cards | Proposed |
 
 ## 11. Phases

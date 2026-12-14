@@ -1,7 +1,7 @@
 # Testing the POC after a deploy
 
 An end-to-end check of Sand, Switchboard, Agent Plane, Orchestra and the platform dashboard after a deploy (Footing
-has its own checks in footing@0.7.1 `docs/deploy.md`, "After the first deploy, check"). Each step has the result to
+has its own checks in footing@0.8.0 `docs/deploy.md`, "After the first deploy, check"). Each step has the result to
 expect. The deployed versions are in [releases.md](releases.md), "Deployed in the POC"; below, `<sand>`,
 `<switchboard>`, `<agentplane>`, `<orchestra>` and `<dashboard>` stand for the URLs of the apps.
 
@@ -10,8 +10,8 @@ Do the products in this order: Sand and Switchboard first, because Agent Plane a
 ## Before you start: the images
 
 Every product pulls its images from the GitHub Container Registry, not from an Azure Container Registry
-([ADR 0016](adr/0016-images-in-ghcr.md); sand 0.34.0, switchboard 0.14.1, agentplane 0.10.1, orchestra 5.4.0,
-footing 0.7.1, the platform dashboard 0.1.3).
+([ADR 0016](adr/0016-images-in-ghcr.md); since sand 0.34.0, switchboard 0.14.1, agentplane 0.10.1, orchestra 5.4.0,
+footing 0.7.1 and the platform dashboard 0.1.3).
 
 1. For each container app: `az containerapp show -g <resource group> -n <app> --query "properties.template.containers[].image" -o tsv`
    Expect: each image is `ghcr.io/nquandt/<image>:<tag>`, with the tag of the deployed version: `sand-control`
@@ -116,8 +116,8 @@ Do these with a second account that is in the tenant but is **not** in the agent
 ## Orchestra
 
 1. `curl https://<orchestra>/v1/version`
-   Expect: `version` is the version in releases.md, `api` is `1`, and `requires` names Sand `>=0.18.0`. The next
-   Orchestra release names Sand `>=0.32.0` (on orchestra `main`, not released; releases.md, "Unreleased on main").
+   Expect: `version` is the version in releases.md, `api` is `1`, and `requires` names Sand `>=0.32.0` (Orchestra
+   5.5.0; Orchestra 5.4.x and older name `>=0.18.0`).
 2. Open `https://<orchestra>/app/` and sign in.
    Expect: the **Home** page, with **Sessions**, **Sandboxes** and **Projects** in the navigation.
 3. **New session**: choose a project, write one small prompt (for example a question about a repository of the

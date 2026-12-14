@@ -2,7 +2,7 @@
 
 **Status (2026-12-13): done.** Switchboard deploys alone, in its own resource group, from its own repository since
 0.10.0 (switchboard@0.10.0 `CHANGELOG.md`: "Switchboard deploys alone (platform ADR 0008)"). Sand removed the bundled
-mode in 0.19.0 (sand@0.19.0 `CHANGELOG.md`). The POC runs switchboard 0.14.1, with its images in the GitHub Container
+mode in 0.19.0 (sand@0.19.0 `CHANGELOG.md`). The POC runs switchboard 0.15.0 (2026-12-14), with its images in the GitHub Container
 Registry (switchboard@0.14.0 `CHANGELOG.md`, [ADR 0016](adr/0016-images-in-ghcr.md)). Still open, and not part of the
 move: SD-6 (a custom domain), SD-7 (HA and an SLO) and the source of the list of agent identities (SD-5). §5 and §6
 give the status of each decision and phase, with the evidence.
