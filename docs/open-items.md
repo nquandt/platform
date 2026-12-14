@@ -127,7 +127,7 @@ handoff library now covers each product. Footing is not migrated. Decides: the o
 - A held dispatch that a person continued in Sand could not go to review. Fixed: orchestra #34 (merged,
   `POST .../dispatch/submit`).
 - The GitHub App of the agent sandboxes has no `workflows` permission: an agent cannot push a change in
-  `.github/workflows/`. The coordinator pushed those commits (platform #37, #38).
+  `.github/workflows/`. The coordinator pushed those commits (platform #37, #38, agentplane #31).
 - The browser walk of Agent Plane and Footing in the POC did not run: no browser was connected to the coordinator, and
   both apps need an interactive sign-in. It stays an Orchestra work item.
 
@@ -140,7 +140,7 @@ Merged on 2026-12-14 (second session), each reviewed and merged on green CI; not
 - orchestra #32 (draft pull requests only), orchestra #33 (Dependabot), orchestra #34 (submit a held dispatch for
   review).
 - agentplane #29 (the handoff library; real Blob test above), agentplane #30 (a run with `tools.mcp` needs Sand's
-  `mcp-tool-enforcement`).
+  `mcp-tool-enforcement`), agentplane #31 (CI runs the Playwright test of the run form).
 - agents #8 (CODEOWNERS for `/agents/footing*`), agents #9 (Dependabot for the GitHub Actions).
 - platform #36 (an update section in ADR 0014: the feed selection since sand 0.25.0), platform #37 (Biome for the
   dashboard, with a lint step in CI), platform #38 (a docs check on each pull request: the relative links and anchors
@@ -230,7 +230,7 @@ the pull request is on `main`; Orchestra marks the item done when the release is
 | 50 | platform: a docs check workflow that runs on every pull request | merged, not released |
 | 45 | [owner] turn on the Orchestra agent tools in the POC | open |
 | 45 | agentplane: questions and the park of a session against a real Sand; Playwright in CI | open |
-| 45 | agentplane: run the Playwright test of the run form in CI | with an agent |
+| 45 | agentplane: run the Playwright test of the run form in CI | merged, not released |
 | 45 | footing: re-check apps/cli/test/local.test.ts under six parallel runs on Windows | open |
 | 45 | sand: ADR 0013 items S2, S3, S4 (tool profile) and S6 (export of files and the diff) | open |
 | 45 | sand: deploy to a new tenant, the steps still open | open |
