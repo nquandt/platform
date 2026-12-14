@@ -16,6 +16,40 @@ How to use this list:
 - Do not write subscription or tenant IDs, names of the owner's Azure resources or work item links here: the
   repository is public.
 
+## Found in the POC on 2026-12-14
+
+After the deploys of Sand 0.36.0, Agent Plane 0.11.1 and Orchestra 5.6.0 ([releases.md](releases.md), "The releases
+after the batch"). The versions in the status line above are the versions before these deploys.
+
+Verified in the POC:
+
+- Sand 0.36.0: a new cloud sandbox ran a prompt to its answer.
+- Orchestra 5.6.0: one restart of the revision on real Azure Blob Storage gave a full handover (write gate, last sync,
+  handover record, release of the lease; the next copy was the writer 1.5 seconds later, with the mark of the record).
+- Orchestra 5.6.0: a work item went from create to an open pull request in about 90 seconds.
+
+Defects found, fixed on `main`, not deployed (the tags of Sand 0.36.1 and Orchestra 5.6.1 need the owner):
+
+- **The stop signal of Container Apps also ends Litestream.** The last sync of Sand 0.36.0 failed at the restart: the
+  old copy kept the lease, recorded no handover, and the next copy waited about 35 seconds. No lost write was found; a
+  write in the 0.7 seconds between the signal and the write gate is not excluded. Orchestra has the same defect and
+  passed only because the new copy asked for the writer role first. Fix: the library starts Litestream again for the
+  last sync (Sand 0.36.1, Orchestra 5.6.1). Tested with real Litestream and Azurite in Docker; not verified on Azure.
+- **The session policy of Sand did not see a call through `call_tool`.** Through the meta-tool `call_tool` of
+  Switchboard a session with a policy could merge a pull request, open one that is not a draft, and use a Git write
+  tool outside its branch prefix. The same gap left `pullRequests` of the session empty, so Orchestra showed no pull
+  request link. Fix: Sand 0.36.1. Not verified against the live gateway.
+
+Open:
+
+- After the deploy of Sand 0.36.1 and Orchestra 5.6.1: restart each revision one time and read the log for
+  `it starts again for the last sync` and `released the lease`; run one Orchestra work item and check the pull request
+  link of the item.
+- Footing runs Litestream 0.3.13 as a separate container with no last sync; Agent Plane keeps SQLite on an Azure Files
+  share. Both are different risks from the one above, and neither is changed.
+- A trial of Orchestra on a `sqliteless` instance exists as a draft pull request. It works, with a latency cost for
+  each query. No decision.
+
 ## Done
 
 Verified on 2026-12-14:

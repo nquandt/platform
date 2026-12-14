@@ -55,6 +55,24 @@ registers its deploy with it and answers its live status over iroh
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
 
+## The releases after the batch (2026-12-14)
+
+Deployed to the POC later on 2026-12-14, each with a successful release workflow and a live `GET /v1/version`:
+Sand 0.36.0 (`bd0083c`), Agent Plane 0.11.1 (`835fa0a`) and Orchestra 5.6.0 (`ee2b72e8`). Switchboard stays 0.15.0 and
+Footing stays 0.8.0.
+
+| Release | What changed for the other products |
+|---|---|
+| Sand 0.36.0 | New: `pullRequests` of a session and the event `pull_request.opened` (`GET /v1/events?include=pull_requests`). Security fix of the session policy for Azure DevOps `repo_pull_request_write`. Store handoff: write gate, last sync as `litestream sync -wait`, the handover record. Engineers run `sand update`. Image recipe 40, `requires` unchanged |
+| Agent Plane 0.11.1 | Docs only (SQLite is the only store). No contract change |
+| Orchestra 5.6.0 | The PostgreSQL store is removed: SQLite with Litestream is the only store. Shows the pull requests of a session (needs Sand 0.36.0; else a branch search link). The same store handoff changes as Sand. `requires.sand` stays `>=0.32.0` |
+
+Not deployed, release commits on `main` with no tag: Footing 0.8.1 (docs, and a fix of the dependency rules check),
+Sand 0.36.1 (`2a28f9b2`) and Orchestra 5.6.1 (`20cd118b`). Sand 0.36.1 and Orchestra 5.6.1 fix the two defects that
+the POC showed on 2026-12-14 ([open-items.md](open-items.md), "Found in the POC on 2026-12-14").
+
+Decision of 2026-12-14: no product uses PostgreSQL. Each store is SQLite.
+
 ## The release batch of 2026-12-14
 
 The five products released in this order, and each release workflow succeeded: Sand 0.35.0, Switchboard 0.15.0,
