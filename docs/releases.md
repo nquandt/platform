@@ -14,7 +14,7 @@ manual redeploy names the tag twice: `gh workflow run <workflow> -R <repo> --ref
 ## Matrix
 
 Versions per the release tags and the product READMEs on 2026-12-14. No live `GET /v1/version` was read for this
-table.
+table. The work on `main` that is not released is below, in "Unreleased on main".
 
 | Consumer | Needs | Lowest version | API version |
 |---|---|---|---|
@@ -50,7 +50,43 @@ registers its deploy with it and answers its live status over iroh
 "The platform dashboard").
 
 The README of each product has a "Compatibility" section, except Footing (footing@0.7.1 has none; its
-`docs/specs/api.md`, `GET /v1/version`, is the source). This table is the summary; the README is the source.
+`docs/specs/api.md`, `GET /v1/version`, is the source). Footing's `main` has one (footing #32, not released). This
+table is the summary; the README is the source.
+
+## Unreleased on main (2026-12-13)
+
+On 2026-12-13 each product merged work to `main` and released nothing. The matrix and the deployed versions above do
+not change. This part lists what the next release of each product changes for the other products. Each product's
+`CHANGELOG.md`, `## Unreleased`, is the full list. Checked against `origin/main` of each repository on 2026-12-13.
+
+| Product | `main` | What changes for the other products |
+|---|---|---|
+| Sand | `09fd171` | No contract change. Test fixes, docs, dependency updates, deploy script fixes, and `sand cp` through the file API of the backend. The image recipe stays 40 (`src/version.ts` `IMAGE_VERSION`). The local agent (computers, phase 3b, `sand host enable`) is in review in sand #63 to #65, not merged |
+| Switchboard | `6e7cc61` | New, all opt-in or additive: rule `expires` (reason `grant_expired`, check `rule_expired`), caller facts to upstreams (`callerHeaders`), a connect link in `credential_missing`, the kill switch of an upstream, the audit records `admin.credential.connect` and `admin.credential.delete_all`. Upgrade notes: `docs/upgrades/unreleased.md`. Needs nothing from the other products |
+| Orchestra | `f1bf01d4` | Needs Sand 0.32.0 or later (was 0.18.0): `GET /v1/version` gives `requires.sand.version` `>=0.32.0`. Sends the S7 policy, `questions: { route: "human" }` and `limits: { timeoutSeconds: 43200 }`; reads the event feed with `include=requests` (Sand 0.33.0; Sand 0.32.0 ignores it) |
+| Agent Plane | `a8cc748` | Still needs Sand 0.23.0 for runs. `GET /v1/version` adds `requires.sand.questions` `>=0.33.0`: the questions of the agent in chats and threads. A run sets `questions: { route: "off" }` |
+| Footing | `4884828` | `requires.agentplane` is `>=0.10.0` when a Draft runs as the engineer (`agent.propose.owner: on-behalf-of`, the default), else `>=0.8.0`. The README has a "Compatibility" section |
+| agents | `f12b724` | `tools/VERSION` names agentplane v0.10.1. The bundle does not change |
+
+The platform dashboard keeps only `version` and `api` of each `requires` entry (`dashboard/src/app.ts`), so Agent
+Plane's `questions` field does not show there.
+
+### The next release batch
+
+Nothing is released until the owner says so. When the owner releases the batch, deploy in this order:
+
+1. Sand.
+2. Switchboard.
+3. Agent Plane.
+4. Orchestra.
+5. Footing.
+
+Release Orchestra before a Sand release sets `APP_RUN_POLICY_REQUIRED` to `true`. Orchestra 5.4.0 sends no S7
+policy, and a Sand with that setting refuses its dispatch ([contracts.md](contracts.md), "Orchestra → Sand"). On `main` Sand still has
+`APP_RUN_POLICY_REQUIRED = false` (`src/control/sessions/api.ts`).
+
+A Sand deployment with `SAND_SESSION_MAX_TIMEOUT_SECONDS` below 43200 refuses each dispatch try and delegated child
+of the next Orchestra release (`400`; Orchestra holds the dispatch as `sand_<code>`). Sand's default is 86400.
 
 ## A breaking change
 

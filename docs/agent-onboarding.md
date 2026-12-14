@@ -6,8 +6,9 @@ are by hand.
 Status of the build (2026-12-13), checked against `agentplane@0.10.1 src/onboard.ts` and `agents@d15c3d3 README.md`:
 the command, its flags and the steps that it prints match this page. Only step 0 (and the publish after the merge in
 step 4) is automated; steps 1 to 3, the pull request of step 4 and step 5 are still by hand. §4 is still all
-proposed. Two differences: the printed Switchboard deploy command has no `--ref` (step 3a), and the bundle's
-`tools/VERSION` is out of date (§3). Context: [agent-plane.md](agent-plane.md), [ADR 0005](adr/0005-one-bot-for-each-team.md),
+proposed. Two differences in these versions: the printed Switchboard deploy command has no `--ref` (step 3a), and the
+bundle's `tools/VERSION` is out of date (§3). Both are fixed on `main` and not released: agentplane #17 prints
+`--ref v<version>`, and agents #7 sets `tools/VERSION` to v0.10.1. Context: [agent-plane.md](agent-plane.md), [ADR 0005](adr/0005-one-bot-for-each-team.md),
 [ADR 0007](adr/0007-agent-plane-owns-agents.md), [releases.md](releases.md).
 
 ## 1. What an agent needs
@@ -72,7 +73,7 @@ whose conversations fail: Sand refuses an owner that its host does not list.
 
 In `nquandt/agentplane` (since 0.3.0; checked against 0.10.1), and in `nquandt/agents` as
 `bun tools/agentplane.js agent new`. The bundle has the command since `agents@d15c3d3` (built from Agent Plane 0.10.0,
-commit message); its `tools/VERSION` still says v0.8.0. The synopsis:
+commit message); its `tools/VERSION` says v0.8.0 at `agents@d15c3d3` and v0.10.1 on `main` (agents #7). The synopsis:
 
 ```bash
 agentplane agent new <id> --registry <agents repo> --description <text> --team <id> --sponsor <object ID> \
@@ -120,7 +121,8 @@ Each question is an Issue in Azure Boards, with the tag `decision`.
    each team), and who holds it? AP-5 is still open.
 4. **Who may make identities.** Is the sponsor's approval in the registry PR enough to run step 1, or must the
    platform owner approve each identity?
-5. **Registry check.** Make "one identity for one agent" a rule of `agentplane check` (today only `agent new` checks
-   it; still true in `agentplane@0.10.1 src/registry/check.ts`)?
+5. **Registry check.** Answered in code: `agentplane check` on `main` refuses one Sand identity or Entra agent ID for
+   two agents (agentplane #17, not released; `src/registry/check.ts`). In agentplane@0.10.1 only `agent new` checks
+   it. The owner can close the Issue when the release ships.
 6. **Sand config source.** Keep the identities file and profile on the owner's computer, or move them into a repo
    so that step 2 is a PR?
