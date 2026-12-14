@@ -1,0 +1,16 @@
+# Dependency updates for this repository: the dashboard's packages, its base image and the GitHub Actions.
+# Dependabot opens a pull request; CI (dashboard.yml) tests it; a person reviews and merges it.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /dashboard
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /dashboard
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

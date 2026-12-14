@@ -10,8 +10,21 @@ The deploys, versions, links, health and compatibility of the products, in one p
 | Status | What |
 | --- | --- |
 | Exists | The app, the status file for the products, tests, the deploy script, the workflow |
-| Deployed | The POC in `rg-platform` (`platform-dashboard`, `dashboard-v0.1.2`), with the setup of "First setup" done |
+| Deployed | The POC in `rg-platform` (`platform-dashboard`, `dashboard-v0.1.3`), with the setup of "First setup" done |
 | Exists | The product side in Sand, Switchboard, Orchestra, Agent Plane and Footing (from 0.4.0): each release registers its deploy, and each answers the live status ([releases](../docs/releases.md) has the versions) |
+
+## Compatibility
+
+`GET /v1/version` (no sign-in) gives the version, the API version (`1`), the dashboard's iroh `endpointId` and the
+protocol of the live status (`alpn`: `platform/status/1`).
+
+| Product | What the dashboard needs | Version |
+| --- | --- | --- |
+| Each product | Nothing to run. To show: a registration (`POST /v1/deployments`) from its release workflow. For live status: the status file `platform-status 1` ([`status/platform-status.ts`](status/platform-status.ts)), protocol `platform/status/1` | Sand, Switchboard, Orchestra and Agent Plane since their first public releases; Footing 0.4.0 or later |
+
+No product needs the dashboard: each step of "Register a product" is optional, and a product works when the
+dashboard is not there. A change of the status protocol needs a new ALPN, and both sides keep the old one until
+each product has moved ([ADR 0009](../docs/adr/0009-platform-dashboard.md)).
 
 ## Run it locally
 
@@ -127,7 +140,7 @@ or shows without live status.
    `AZURE_SUBSCRIPTION_ID`, `PLATFORM_CLIENT_ID` (of the dashboard's app) and `DASHBOARD_REGISTRARS` (step 6 of
    "Register a product"). Make them secrets, not variables: a variable prints in the step header before the
    workflow can mask it. The workflow still reads a variable of the same name when there is no secret.
-4. **Deploy**: tag `dashboard-v<version>` (the version in `package.json`; the POC runs `dashboard-v0.1.2`). The workflow `dashboard.yml` tests the tag,
+4. **Deploy**: tag `dashboard-v<version>` (the version in `package.json`; the POC runs `dashboard-v0.1.3`). The workflow `dashboard.yml` tests the tag,
    builds the image `ghcr.io/nquandt/platform-dashboard:v<version>` with GitHub Actions (job `image`, docker buildx with the
    GitHub Actions cache) and pushes it to GHCR, then deploys. A manual run of the workflow redeploys a tag that exists; the `poc` environment accepts only tag refs, so run it
    on the tag: `gh workflow run dashboard.yml -R nquandt/platform --ref dashboard-v<version> -f tag=dashboard-v<version>`.
