@@ -7,6 +7,13 @@
 R-7 (Agent Plane runs work for a person, as a Sand service caller in `app` mode, after the person's grant) and
 Sand S7 (a repository list for each sandbox).
 
+Status of the build (2026-12-13): the two approved slices are built, but the ADR is still proposed. S7 (gap 1,
+`policy.repositories`): sand 0.32.0. R-7, Sand part (gap 2, an agent host with mode `app`, `x-via`): sand 0.33.0.
+R-7, Agent Plane part (gaps 3 and 4, `identity.mode: on-behalf-of`, `x-via`, private runs): agentplane@0.10.0. Source:
+each `CHANGELOG.md`. So the Context items "Sand cannot take it today" and "the repository list does not [exist]" are
+out of date. Not built: ID-1 to ID-8 (no `x-owner`, `x-actor`, `x-run-id`, `x-correlation-id` or `GET /v1/grants` in
+sand@0.34.0, switchboard@0.14.1 or agentplane@0.10.1 `src/`).
+
 ## Context
 
 Citations are `path:line` in sand 0.31.0 (`51b9b33`), agentplane 0.9.3 (`76cb6c1`), switchboard 0.13.0 (`1cf112b`)

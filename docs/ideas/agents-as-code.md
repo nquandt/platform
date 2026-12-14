@@ -3,6 +3,12 @@
 Status: idea, from the owner, 2026-12-08. Not planned and not a decision. Kept so that it is not lost. Revisit it
 with the platform charter and before Agent Plane phase 4 ([ADR 0013](../adr/0013-agent-runs-typed-invoke-api.md)).
 
+Since built (2026-12-13): the typed run contract that section 6 asks for, and run personas with input and output
+schemas in the registry, exist in Agent Plane since 0.8.0 (agentplane@0.10.1 `docs/runs.md`; agents@d15c3d3
+`agents/footing.yaml`). Footing's agent definition is in `nquandt/agents`, not in Footing's repository. Namespaces
+and many publish points (section 4) are "Registrars" in [ADR 0015](../adr/0015-one-identity-model.md) decision 8:
+proposed, not built. Agent Plane has no write API for agents (agentplane@0.10.1 `src/api.ts`).
+
 ## 1. Everything is configuration in git
 
 - An agent, a persona, a run definition, a tool grant and (later) a workflow is a file in a git repository: YAML or

@@ -6,6 +6,12 @@ see how other companies, products and open-source projects get typed and reliabl
 said that forcing determinism on agents is an unsolved problem. This note says which parts the industry has solved,
 which parts it has not, and what we should copy.
 
+Since built (2026-12-13): the owner took the recommendation as amendments 6 to 8 of ADR 0013, and Agent Plane builds
+it since 0.8.0: a `set_<field>` tool for each output field and `get_outputs`, a check at each turn end, at most
+`limits.hints` hints with no progress (default 3), webhooks with an Entra token on each try (the Standard Webhooks
+signature is an optional second check), resume and stale runs (agentplane@0.10.1 `docs/runs.md`,
+`src/runs/tools.ts`).
+
 | | |
 | --- | --- |
 | Written | 2026-12-09 |

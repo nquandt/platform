@@ -2,6 +2,9 @@
 
 **Status:** Accepted, 2026-12-03.
 
+Status of the build (2026-12-13): `nquandt/platform` is a public repository now, as are all product repositories
+(`README.md`, "Where things are"). [ADR 0002](0002-work-items-in-azure-boards.md) replaces the "Tracking" part.
+
 ## Context
 
 The factory identity proposal was written on 2026-12-02 against Sand 0.10.0, an archived Orchestra v4 checkout,

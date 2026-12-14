@@ -6,6 +6,13 @@
 [ADR 0006](0006-private-work-is-the-person-shared-work-is-the-agent.md) (the owner of the work selects the identity)
 and [ADR 0011](0011-sand-is-for-sandboxes.md) (Sand is for sandboxes).
 
+Status of the build (2026-12-13): the run API exists in Agent Plane since 0.8.0: run personas with input and output
+schemas, output tools and hints, webhooks, resume, the `AgentPlane.Invoke` role and the OpenAPI document
+(agentplane@0.10.1 `docs/runs.md`, `CHANGELOG.md`). Artifacts always give 404. R-7 (runs for a person) is built:
+agentplane@0.10.0 and sand@0.33.0. S5 (sand 0.23.0) and S7 (sand 0.32.0) are built. Footing's judge runs on Agent
+Plane as the agent `footing` (agents@d15c3d3 `agents/footing.yaml`). So the "today" column of "Footing's contract"
+and the "Footing keeps its own host until runs exist" consequence are out of date.
+
 ## Context
 
 - **Agent Plane has one way to use an agent: a conversation.** Its API has chats and threads, messages, a long poll

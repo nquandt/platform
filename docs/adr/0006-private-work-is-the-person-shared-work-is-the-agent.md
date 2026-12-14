@@ -2,6 +2,13 @@
 
 **Status:** Proposed, 2026-12-03.
 
+Status of the build (2026-12-13): the Sand consequences are built, but the ADR is still proposed.
+`sand new --identity` was deprecated in sand 0.18.0 and removed in 0.20.0 (sand@0.34.0 `CHANGELOG.md`). Agent Plane
+makes agent-owned sandboxes with the app role `Sand.AgentHost` (sand@0.34.0 `src/contract/service.ts`), and exec,
+terminal and file access to them are refused for everyone; break-glass is not built (sand@0.34.0
+`docs/agent-host.md`). Agent Plane has invoke lists, sponsors and declared elevations (agentplane@0.10.1
+`src/registry/schema.ts`). Not built: a `group` attribute in Switchboard rules.
+
 ## Context
 
 - A Sand agent identity is an Entra Agent ID, one for each team and environment. A person in its `users` list can

@@ -4,6 +4,12 @@
 its own registry) and [ADR 0010](0010-one-deploy-shape.md) (the Bicep template and the driver). It changes the registry
 of ADR 0008; it does not change who owns which resource.
 
+Status of the build (2026-12-13): done in every product that has an image: sand@0.34.0, switchboard@0.14.0,
+orchestra@5.4.0, agentplane@0.10.1 and footing@0.7.1 (each `CHANGELOG.md`; the release of switchboard 0.14.0 failed, so 0.14.1 is
+the first one deployed from GHCR), and the dashboard (dashboard-v0.1.3).
+`nquandt/agents` has no image (agents@d15c3d3 `.github/workflows/publish.yml`). The deletion of the old registries
+is the owner's step and is not checked here.
+
 ## Context
 
 - Each product had one Azure Container Registry (ACR). A Basic registry costs a fixed amount each month, even when no

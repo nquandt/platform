@@ -1,6 +1,7 @@
-# The product repositories of the platform. One GitHub "owner/name" on each line.
+# The repositories of the platform: the products and the agent registry. One GitHub "owner/name" on each line.
 nquandt/sand
 nquandt/switchboard
 nquandt/orchestra
 nquandt/agentplane
 nquandt/footing
+nquandt/agents
