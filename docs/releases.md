@@ -67,9 +67,11 @@ Footing stays 0.8.0.
 | Agent Plane 0.11.1 | Docs only (SQLite is the only store). No contract change |
 | Orchestra 5.6.0 | The PostgreSQL store is removed: SQLite with Litestream is the only store. Shows the pull requests of a session (needs Sand 0.36.0; else a branch search link). The same store handoff changes as Sand. `requires.sand` stays `>=0.32.0` |
 
-Not deployed, release commits on `main` with no tag: Footing 0.8.1 (docs, and a fix of the dependency rules check),
-Sand 0.36.1 (`2a28f9b2`) and Orchestra 5.6.1 (`20cd118b`). Sand 0.36.1 and Orchestra 5.6.1 fix the two defects that
-the POC showed on 2026-12-14 ([open-items.md](open-items.md), "Found in the POC on 2026-12-14").
+Deployed after that, on the same day, each with a successful release workflow and a live `GET /v1/version`:
+Sand 0.36.1 (`2a28f9b2`), Orchestra 5.6.1 (`590bbb14`) and Footing 0.8.1 (`7acc0f3`; docs, and a fix of the dependency
+rules check). Sand 0.36.1 and Orchestra 5.6.1 fix the two defects that the POC showed with 0.36.0 and 5.6.0
+([open-items.md](open-items.md), "Found in the POC on 2026-12-14"). Engineers run `sand update`. The POC now has
+Sand 0.36.1, Switchboard 0.15.0, Agent Plane 0.11.1, Orchestra 5.6.1 and Footing 0.8.1.
 
 Decision of 2026-12-14: no product uses PostgreSQL. Each store is SQLite.
 
