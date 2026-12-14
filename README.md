@@ -20,6 +20,7 @@ work that needs more than one product.
 | Path | What it is |
 | --- | --- |
 | [docs/releases.md](docs/releases.md) | The versions deployed in the POC, the compatibility matrix, and how a breaking change is released |
+| [docs/open-items.md](docs/open-items.md) | The open items of the platform: what needs the owner, drift between the products and these docs, test flakes, and what was verified done |
 | [docs/testing.md](docs/testing.md) | Playbook: the end-to-end test of the POC after a deploy, step by step with the expected results |
 | [docs/contracts.md](docs/contracts.md) | Each boundary between the products, with its status (exists, partial, proposed) and the version that has it |
 | [docs/factory-identity.md](docs/factory-identity.md) | Proposal: agent identity, personas, factories and the Teams SDK |
