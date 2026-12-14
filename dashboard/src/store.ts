@@ -64,7 +64,10 @@ export class Store {
 
   /** The newest deployments of all products, for the timeline. */
   recent(limit = 30): Deployment[] {
-    return this.db.query<Row, [number]>("SELECT * FROM deployments ORDER BY id DESC LIMIT ?").all(limit).map(toDeployment);
+    return this.db
+      .query<Row, [number]>("SELECT * FROM deployments ORDER BY id DESC LIMIT ?")
+      .all(limit)
+      .map(toDeployment);
   }
 
   close(): void {
@@ -80,5 +83,10 @@ interface Row {
 }
 
 function toDeployment(row: Row): Deployment {
-  return { ...(JSON.parse(row.body) as Registration), id: row.id, registeredAt: row.registered_at, registeredBy: row.registered_by };
+  return {
+    ...(JSON.parse(row.body) as Registration),
+    id: row.id,
+    registeredAt: row.registered_at,
+    registeredBy: row.registered_by,
+  };
 }

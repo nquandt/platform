@@ -1,11 +1,12 @@
 /**
  * The pages: server-rendered HTML, no script. Every value from a registration or a status reply is escaped.
  */
+
+import type { Check } from "../status/platform-status.ts";
 import type { Overview, ProductView } from "./app.ts";
 import type { Edge } from "./compat.ts";
 import type { Probe } from "./probe.ts";
 import type { Deployment } from "./store.ts";
-import type { Check } from "../status/platform-status.ts";
 
 export function overviewPage(view: Overview, version: string): string {
   const broken = view.compatibility.filter((e) => e.state === "broken").length;
@@ -46,7 +47,10 @@ export function productPage(history: Deployment[], probe: Probe, version: string
 
 function card({ deployment: d, probe }: ProductView): string {
   const live = probe.state === "awake" ? probe.reply : null;
-  const drift = live && live.version !== d.version ? `<span class="warn" title="the deploy registered ${esc(d.version)}">runs ${esc(live.version)}</span>` : "";
+  const drift =
+    live && live.version !== d.version
+      ? `<span class="warn" title="the deploy registered ${esc(d.version)}">runs ${esc(live.version)}</span>`
+      : "";
   const links = [
     ...(d.url ? [["Open", d.url] as const] : []),
     ...(d.runUrl ? [["Deploy run", d.runUrl] as const] : []),
@@ -135,7 +139,10 @@ export function ago(iso: string, now = Date.now()): string {
 }
 
 export function esc(value: unknown): string {
-  return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  return String(value).replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
+  );
 }
 
 function layout(title: string, body: string): string {

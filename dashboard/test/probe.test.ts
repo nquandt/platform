@@ -64,7 +64,12 @@ describe("dashboard/src/page.ts checks", () => {
     const evil = 'ok"><a href="https://evil.example">x</a><span class="';
     const html = productPage(
       [deployment],
-      { state: "awake", ms: 3, at: good.startedAt, reply: { ...good, checks: [{ name: "<i>n</i>", state: evil as never }] } as never },
+      {
+        state: "awake",
+        ms: 3,
+        at: good.startedAt,
+        reply: { ...good, checks: [{ name: "<i>n</i>", state: evil as never }] } as never,
+      },
       "0.1.0",
     );
     expect(html).not.toContain("evil.example");

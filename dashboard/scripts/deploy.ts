@@ -56,10 +56,10 @@ export function parseArgs(argv: string[]): Options {
     if (arg === "--tag") options.tag = value();
     else if (arg === "--config") options.config = value();
     else if (arg === "--build") {
-      if (value() !== "local") throw new Error("--build must be local (a build with the local docker buildx); CI builds the image otherwise");
+      if (value() !== "local")
+        throw new Error("--build must be local (a build with the local docker buildx); CI builds the image otherwise");
       options.build = "local";
-    }
-    else if (arg === "--base-only") options.baseOnly = true;
+    } else if (arg === "--base-only") options.baseOnly = true;
     else if (arg === "--dry-run") options.dryRun = true;
     else throw new Error(`unknown option ${arg}`);
   }
@@ -69,15 +69,21 @@ export function parseArgs(argv: string[]): Options {
 /** The defaults, then the profile. An unknown field or a value that is not a string is refused. */
 export function mergeProfile(profile: unknown): Profile {
   if (profile === undefined) profile = {};
-  if (typeof profile !== "object" || profile === null || Array.isArray(profile)) throw new Error("the profile must be a JSON object");
+  if (typeof profile !== "object" || profile === null || Array.isArray(profile))
+    throw new Error("the profile must be a JSON object");
   const merged: Profile = { ...DEFAULTS };
   for (const [key, value] of Object.entries(profile)) {
     if (!(key in DEFAULTS)) throw new Error(`the profile has an unknown field "${key}"`);
-    if (typeof value !== "string" || value === "") throw new Error(`the profile field "${key}" must be a string that is not empty`);
+    if (typeof value !== "string" || value === "")
+      throw new Error(`the profile field "${key}" must be a string that is not empty`);
     merged[key as keyof Profile] = value;
   }
-  if (!merged.clientId) throw new Error("set PLATFORM_CLIENT_ID (or clientId in the profile): the Entra app of the dashboard (dashboard/README.md)");
-  if (!merged.tenantId) throw new Error("set AZURE_TENANT_ID (or tenantId in the profile): the tenant of the dashboard's Entra app");
+  if (!merged.clientId)
+    throw new Error(
+      "set PLATFORM_CLIENT_ID (or clientId in the profile): the Entra app of the dashboard (dashboard/README.md)",
+    );
+  if (!merged.tenantId)
+    throw new Error("set AZURE_TENANT_ID (or tenantId in the profile): the tenant of the dashboard's Entra app");
   return merged;
 }
 
@@ -88,9 +94,11 @@ export function mergeProfile(profile: unknown): Profile {
  */
 export function registrarsSource(env: string | undefined, file: string | undefined): Record<string, string> {
   const text = env?.trim() ? env : file;
-  if (text === undefined) throw new Error("set DASHBOARD_REGISTRARS or write registrars.json (see registrars.example.json)");
+  if (text === undefined)
+    throw new Error("set DASHBOARD_REGISTRARS or write registrars.json (see registrars.example.json)");
   const parsed: unknown = JSON.parse(text);
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error("the registrars must be a JSON object");
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
+    throw new Error("the registrars must be a JSON object");
   for (const [key, value] of Object.entries(parsed)) {
     if (typeof value !== "string") throw new Error(`the registrar "${key}" must be a string`);
   }
@@ -119,13 +127,26 @@ export async function imageInRegistry(tag: string): Promise<boolean> {
   if (!token?.token) return false;
   return fetch(`https://ghcr.io/v2/${repository}/manifests/${tag}`, {
     method: "HEAD",
-    headers: { Authorization: `Bearer ${token.token}`, Accept: "application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.index.v1+json" },
-  }).then((response) => response.status === 200, () => false);
+    headers: {
+      Authorization: `Bearer ${token.token}`,
+      Accept:
+        "application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.index.v1+json",
+    },
+  }).then(
+    (response) => response.status === 200,
+    () => false,
+  );
 }
 
 /** registrars.json is product -> app ID; the app wants app ID -> product, without the empty ones and "_". */
 export function registrarsByApp(registrars: Record<string, string>): string {
-  return JSON.stringify(Object.fromEntries(Object.entries(registrars).filter(([key, value]) => key !== "_" && value).map(([key, value]) => [value, key])));
+  return JSON.stringify(
+    Object.fromEntries(
+      Object.entries(registrars)
+        .filter(([key, value]) => key !== "_" && value)
+        .map(([key, value]) => [value, key]),
+    ),
+  );
 }
 
 /**
@@ -133,7 +154,19 @@ export function registrarsByApp(registrars: Record<string, string>): string {
  * provenance or SBOM attestation, so the image is one manifest with one tag).
  */
 export function localBuildCommand(image: string): string[] {
-  return ["docker", "buildx", "build", "--platform", "linux/amd64", "--provenance=false", "--sbom=false", "--tag", image, "--push", "."];
+  return [
+    "docker",
+    "buildx",
+    "build",
+    "--platform",
+    "linux/amd64",
+    "--provenance=false",
+    "--sbom=false",
+    "--tag",
+    image,
+    "--push",
+    ".",
+  ];
 }
 
 /** The text of a missing image: how to get it. */
@@ -172,8 +205,17 @@ export function templateParameters(input: {
 
 async function run(command: string[], options: { allowFailure?: boolean } = {}): Promise<string> {
   const full = process.platform === "win32" && command[0] === "az" ? ["cmd", "/c", ...command] : command;
-  const child = Bun.spawn(full, { stdin: "ignore", stdout: "pipe", stderr: "pipe", env: { ...process.env, MSYS_NO_PATHCONV: "1" } });
-  const [out, err, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
+  const child = Bun.spawn(full, {
+    stdin: "ignore",
+    stdout: "pipe",
+    stderr: "pipe",
+    env: { ...process.env, MSYS_NO_PATHCONV: "1" },
+  });
+  const [out, err, code] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
   if (code !== 0 && !options.allowFailure) throw new Error(`${command.slice(0, 4).join(" ")} failed:\n${err.trim()}`);
   return code === 0 ? out.trim() : "";
 }
@@ -194,12 +236,31 @@ async function main(argv: string[]): Promise<number> {
   const version = ((await Bun.file("package.json").json()) as { version: string }).version;
   const tag = imageTag(options.tag ?? `${version}-${await run(["git", "rev-parse", "--short", "HEAD"])}`);
   const registrarsFile = Bun.file("registrars.json");
-  const registrars = registrarsByApp(registrarsSource(process.env.DASHBOARD_REGISTRARS, (await registrarsFile.exists()) ? await registrarsFile.text() : undefined));
+  const registrars = registrarsByApp(
+    registrarsSource(
+      process.env.DASHBOARD_REGISTRARS,
+      (await registrarsFile.exists()) ? await registrarsFile.text() : undefined,
+    ),
+  );
 
-  console.log(`deploy: ${options.baseOnly ? "base resources" : `app ${tag}`} in ${profile.resourceGroup} (storage ${names.storage})`);
+  console.log(
+    `deploy: ${options.baseOnly ? "base resources" : `app ${tag}`} in ${profile.resourceGroup} (storage ${names.storage})`,
+  );
 
   if (options.baseOnly) {
-    if (!options.dryRun) await az(["group", "create", "-n", profile.resourceGroup, "-l", profile.location, "--tags", "product=platform", "-o", "none"]);
+    if (!options.dryRun)
+      await az([
+        "group",
+        "create",
+        "-n",
+        profile.resourceGroup,
+        "-l",
+        profile.location,
+        "--tags",
+        "product=platform",
+        "-o",
+        "none",
+      ]);
   } else if (!options.dryRun) {
     const image = `${IMAGE_REPOSITORY}:${tag}`;
     if (await imageInRegistry(tag)) {
@@ -216,21 +277,60 @@ async function main(argv: string[]): Promise<number> {
   // A relative path: az on Windows does not read a POSIX path.
   const parametersFile = `.deploy-parameters-${crypto.randomUUID()}.json`;
   const parameters = templateParameters({ profile, names, baseOnly: options.baseOnly, tag, registrars });
-  await Bun.write(parametersFile, JSON.stringify({ $schema: "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#", contentVersion: "1.0.0.0", parameters }));
+  await Bun.write(
+    parametersFile,
+    JSON.stringify({
+      $schema: "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+      contentVersion: "1.0.0.0",
+      parameters,
+    }),
+  );
   try {
-    const deployment = [...rg, "--name", options.baseOnly ? "dashboard-base" : "dashboard-app", "--template-file", "infra/main.bicep", "--parameters", `@${parametersFile}`];
+    const deployment = [
+      ...rg,
+      "--name",
+      options.baseOnly ? "dashboard-base" : "dashboard-app",
+      "--template-file",
+      "infra/main.bicep",
+      "--parameters",
+      `@${parametersFile}`,
+    ];
     if (options.dryRun) {
-      console.log(await az(["deployment", "group", "what-if", ...deployment, "--no-pretty-print", "--query", "changes[].{change:changeType, resource:resourceId}", "-o", "table"]));
+      console.log(
+        await az([
+          "deployment",
+          "group",
+          "what-if",
+          ...deployment,
+          "--no-pretty-print",
+          "--query",
+          "changes[].{change:changeType, resource:resourceId}",
+          "-o",
+          "table",
+        ]),
+      );
       return 0;
     }
-    const fqdn = await az(["deployment", "group", "create", ...deployment, "--query", "properties.outputs.fqdn.value", "-o", "tsv"]);
+    const fqdn = await az([
+      "deployment",
+      "group",
+      "create",
+      ...deployment,
+      "--query",
+      "properties.outputs.fqdn.value",
+      "-o",
+      "tsv",
+    ]);
     if (options.baseOnly) {
       console.log("deploy: base resources are ready");
       return 0;
     }
     console.log(`deploy: https://${fqdn} (${tag})`);
     for (let attempt = 0; attempt < 30; attempt++) {
-      const info = await fetch(`https://${fqdn}/v1/version`).then((response) => (response.ok ? response.text() : null), () => null);
+      const info = await fetch(`https://${fqdn}/v1/version`).then(
+        (response) => (response.ok ? response.text() : null),
+        () => null,
+      );
       if (info) {
         console.log(`deploy: healthy: ${info}`);
         return 0;

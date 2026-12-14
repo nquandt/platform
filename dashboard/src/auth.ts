@@ -11,7 +11,7 @@
  * - Dev (PLATFORM_DEV_AUTH=1): no Entra. A viewer is "dev"; a registrar sends `x-platform-dev-product: <product>`.
  *   Only for a local computer.
  */
-import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
+import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
 
 export const REGISTER_ROLE = "Platform.Register";
 
@@ -53,10 +53,17 @@ export interface EntraOptions {
 }
 
 export function entraAuth(options: EntraOptions): Auth {
-  const keys = options.keys ?? createRemoteJWKSet(new URL(`https://login.microsoftonline.com/${options.tenantId}/discovery/v2.0/keys`));
+  const keys =
+    options.keys ??
+    createRemoteJWKSet(new URL(`https://login.microsoftonline.com/${options.tenantId}/discovery/v2.0/keys`));
   const audiences = [options.clientId, options.audience ?? `api://${options.clientId}`];
-  const issuers = [`https://login.microsoftonline.com/${options.tenantId}/v2.0`, `https://sts.windows.net/${options.tenantId}/`];
-  const registrars = Object.fromEntries(Object.entries(options.registrars).map(([app, product]) => [app.toLowerCase(), product]));
+  const issuers = [
+    `https://login.microsoftonline.com/${options.tenantId}/v2.0`,
+    `https://sts.windows.net/${options.tenantId}/`,
+  ];
+  const registrars = Object.fromEntries(
+    Object.entries(options.registrars).map(([app, product]) => [app.toLowerCase(), product]),
+  );
 
   return {
     async registrar(request) {

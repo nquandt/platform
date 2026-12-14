@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import * as iroh from "@number0/iroh";
-import { endpointIdFromKey, startStatusResponder, type StatusResponder } from "../status/platform-status.ts";
 import { irohProber, type Prober } from "../src/probe.ts";
+import { endpointIdFromKey, type StatusResponder, startStatusResponder } from "../status/platform-status.ts";
 
 const hex = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
 const quiet = () => {};
@@ -24,8 +24,18 @@ afterEach(async () => {
   await Promise.all(open.splice(0).map((x) => x.close()));
 });
 
-function responder(env: Record<string, string | undefined>, extra: Partial<Parameters<typeof startStatusResponder>[0]> = {}) {
-  const r = startStatusResponder({ product: "sand", version: "0.19.3", env, log: quiet, loadIroh: localIroh, ...extra });
+function responder(
+  env: Record<string, string | undefined>,
+  extra: Partial<Parameters<typeof startStatusResponder>[0]> = {},
+) {
+  const r = startStatusResponder({
+    product: "sand",
+    version: "0.19.3",
+    env,
+    log: quiet,
+    loadIroh: localIroh,
+    ...extra,
+  });
   open.push(r);
   return r;
 }
@@ -87,7 +97,11 @@ describe("the responder is optional", () => {
 
 test("the endpoint ID from a key is iroh's", async () => {
   const key = hex();
-  expect(await endpointIdFromKey(key)).toBe(iroh.SecretKey.fromBytes([...Buffer.from(key, "hex")]).public().toString());
+  expect(await endpointIdFromKey(key)).toBe(
+    iroh.SecretKey.fromBytes([...Buffer.from(key, "hex")])
+      .public()
+      .toString(),
+  );
 });
 
 describe("over iroh", () => {
@@ -128,7 +142,9 @@ describe("over iroh", () => {
     );
     await r.ready;
     const probe = await dash.probe(r.endpointId!, "sand");
-    expect(probe.state === "awake" && probe.reply.checks).toEqual([{ name: "checks", state: "fail", detail: "store is locked" }]);
+    expect(probe.state === "awake" && probe.reply.checks).toEqual([
+      { name: "checks", state: "fail", detail: "store is locked" },
+    ]);
   });
 
   test("a caller that is not in PLATFORM_DASHBOARD_IDS gets nothing", async () => {
