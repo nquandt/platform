@@ -85,3 +85,14 @@ rules of its sandbox. Not built: OCI (slices 4 and 6) and publish (slice 7). Sou
     for Node, Python, Git and the system store. A client with its own trust store needs a setting.
   - A feed host that the egress cannot match by host and path prefix (one host, many tenants, no prefix) cannot
     have a route.
+
+## Update (2026-12-14)
+
+The selection behavior in the [Decision section](#decision) is superseded for credentialed feeds. Since sand@0.25.0, a
+sandbox gets each feed with a credential it may use; selection is not required for those feeds. The profile key `feeds`
+and `sand new --feed` are deprecated since sand@0.25.0, remain accepted, and affect public feeds only.
+The session policy still narrows the set. Source: sand@0.25.0 `CHANGELOG.md`, "0.25.0"; sand@0.31.0
+`CHANGELOG.md`, "0.31.0" (help).
+
+As of sand@0.34.0, OCI (slices 4 and 6) and publish (slice 7) are not built. Source: sand@0.34.0
+`docs/package-feeds.md`, "What is built".
