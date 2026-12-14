@@ -2,8 +2,8 @@
 // template declares the Azure resources, and dashboard/scripts/deploy.ts drives it (the image, the names).
 //
 // Two modes, because the deploy app of the release workflow is only Contributor of the group:
-// - deployBase=true (the owner, `bun scripts/deploy.ts --base-only`): the identity, the log workspace, the Container
-//   Apps environment, the storage account, its file share and the environment storage.
+// - deployBase=true (the owner, `bun scripts/deploy.ts --base-only`): the log workspace, the Container Apps
+//   environment, the storage account, its file share and the environment storage.
 // - deployApp=true (each release): only the container app. The base resources are read as `existing`.
 //
 // The storage account allows a shared key: an SMB mount of Azure Files needs the account key. The file share has the
@@ -12,7 +12,6 @@
 param location string = resourceGroup().location
 @description('The storage account name: "platformst<suffix>".')
 param storageName string
-param identityName string = 'platform-id'
 param environmentName string = 'platform-env'
 param logsName string = 'platform-logs'
 param shareName string = 'dashboard'
@@ -34,11 +33,6 @@ var tags = { product: 'platform' }
 var imageRepository = 'ghcr.io/nquandt/platform-dashboard'
 
 // == Base resources
-
-resource identityNew 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = if (deployBase) {
-  name: identityName
-  location: location
-}
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = if (deployBase) {
   name: logsName
@@ -103,11 +97,7 @@ resource environmentStorage 'Microsoft.App/managedEnvironments/storages@2024-03-
   dependsOn: [share]
 }
 
-// == The app (each release)
-
-resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
-  name: identityName
-}
+// == The app (each release). It has no managed identity: it calls no Azure API.
 
 resource environment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: environmentName
@@ -117,10 +107,6 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
   name: appName
   location: location
   tags: union(tags, { version: imageTag })
-  identity: {
-    type: 'UserAssigned'
-    userAssignedIdentities: { '${identity.id}': {} }
-  }
   properties: {
     environmentId: environment.id
     workloadProfileName: 'Consumption'

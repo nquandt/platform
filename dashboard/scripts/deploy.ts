@@ -19,9 +19,8 @@
  * with GitHub Actions (job "image"); without CI, `--build local` builds it here (Docker with buildx, after
  * `docker login ghcr.io`). A missing image stops the deploy before any change, with these two ways to get it.
  *
- * Everything is in rg-platform: the environment "platform-env", the identity
- * "platform-id", the log workspace "platform-logs" and the storage account "platformst<suffix>" with the file share
- * "dashboard", mounted at /data: the SQLite file and the iroh key. The app scales to zero. Container Apps
+ * Everything is in rg-platform: the environment "platform-env", the log workspace "platform-logs" and the storage
+ * account "platformst<suffix>" with the file share "dashboard", mounted at /data: the SQLite file and the iroh key. The app scales to zero. Container Apps
  * authentication (Entra) signs people in; /healthz, /v1/version and /v1/deployments are excluded from it.
  */
 import { createHash } from "node:crypto";
