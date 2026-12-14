@@ -10,7 +10,7 @@ Do the products in this order: Sand and Switchboard first, because Agent Plane a
 ## Before you start: the images
 
 Every product pulls its images from the GitHub Container Registry, not from an Azure Container Registry
-([ADR 0016](adr/0016-images-in-ghcr.md); sand 0.34.0, switchboard 0.14.0, agentplane 0.10.1, orchestra 5.4.0,
+([ADR 0016](adr/0016-images-in-ghcr.md); sand 0.34.0, switchboard 0.14.1, agentplane 0.10.1, orchestra 5.4.0,
 footing 0.7.1, the platform dashboard 0.1.3).
 
 1. For each container app: `az containerapp show -g <resource group> -n <app> --query "properties.template.containers[].image" -o tsv`
@@ -116,7 +116,8 @@ Do these with a second account that is in the tenant but is **not** in the agent
 ## Orchestra
 
 1. `curl https://<orchestra>/v1/version`
-   Expect: `version` is the version in releases.md, `api` is `1`, and `requires` names Sand `>=0.18.0`.
+   Expect: `version` is the version in releases.md, `api` is `1`, and `requires` names Sand `>=0.18.0`. The next
+   Orchestra release names Sand `>=0.32.0` (on orchestra `main`, not released; releases.md, "Unreleased on main").
 2. Open `https://<orchestra>/app/` and sign in.
    Expect: the **Home** page, with **Sessions**, **Sandboxes** and **Projects** in the navigation.
 3. **New session**: choose a project, write one small prompt (for example a question about a repository of the
