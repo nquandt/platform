@@ -13,6 +13,19 @@ The deploys, versions, links, health and compatibility of the products, in one p
 | Deployed | The POC in `rg-platform` (`platform-dashboard`, `dashboard-v0.1.3`), with the setup of "First setup" done |
 | Exists | The product side in Sand, Switchboard, Orchestra, Agent Plane and Footing (from 0.4.0): each release registers its deploy, and each answers the live status ([releases](../docs/releases.md) has the versions) |
 
+## Compatibility
+
+`GET /v1/version` (no sign-in) gives the version, the API version (`1`), the dashboard's iroh `endpointId` and the
+protocol of the live status (`alpn`: `platform/status/1`).
+
+| Product | What the dashboard needs | Version |
+| --- | --- | --- |
+| Each product | Nothing to run. To show: a registration (`POST /v1/deployments`) from its release workflow. For live status: the status file `platform-status 1` ([`status/platform-status.ts`](status/platform-status.ts)), protocol `platform/status/1` | Sand, Switchboard, Orchestra and Agent Plane since their first public releases; Footing 0.4.0 or later |
+
+No product needs the dashboard: each step of "Register a product" is optional, and a product works when the
+dashboard is not there. A change of the status protocol needs a new ALPN, and both sides keep the old one until
+each product has moved ([ADR 0009](../docs/adr/0009-platform-dashboard.md)).
+
 ## Run it locally
 
 ```bash
