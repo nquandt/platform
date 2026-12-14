@@ -53,19 +53,19 @@ The README of each product has a "Compatibility" section, except Footing (footin
 `docs/specs/api.md`, `GET /v1/version`, is the source). Footing's `main` has one (footing #32, not released). This
 table is the summary; the README is the source.
 
-## Unreleased on main (2026-12-13)
+## Unreleased on main (2026-12-14)
 
-On 2026-12-13 each product merged work to `main` and released nothing. The matrix and the deployed versions above do
+On 2026-12-13 and 2026-12-14 each product merged work to `main` and released nothing. On 2026-12-14 each product's `main` got its release commit (the version below); no tag exists yet, so nothing is deployed. The matrix and the deployed versions above do
 not change. This part lists what the next release of each product changes for the other products. Each product's
-`CHANGELOG.md`, `## Unreleased`, is the full list. Checked against `origin/main` of each repository on 2026-12-13.
+`CHANGELOG.md`, `## Unreleased`, is the full list. Checked against `origin/main` of each repository on 2026-12-14.
 
 | Product | `main` | What changes for the other products |
 |---|---|---|
-| Sand | `09fd171` | No contract change. Test fixes, docs, dependency updates, deploy script fixes, and `sand cp` through the file API of the backend. The image recipe stays 40 (`src/version.ts` `IMAGE_VERSION`). The local agent (computers, phase 3b, `sand host enable`) is in review in sand #63 to #65, not merged |
-| Switchboard | `6e7cc61` | New, all opt-in or additive: rule `expires` (reason `grant_expired`, check `rule_expired`), caller facts to upstreams (`callerHeaders`), a connect link in `credential_missing`, the kill switch of an upstream, the audit records `admin.credential.connect` and `admin.credential.delete_all`. Upgrade notes: `docs/upgrades/unreleased.md`. Needs nothing from the other products |
-| Orchestra | `f1bf01d4` | Needs Sand 0.32.0 or later (was 0.18.0): `GET /v1/version` gives `requires.sand.version` `>=0.32.0`. Sends the S7 policy, `questions: { route: "human" }` and `limits: { timeoutSeconds: 43200 }`; reads the event feed with `include=requests` (Sand 0.33.0; Sand 0.32.0 ignores it) |
-| Agent Plane | `a8cc748` | Still needs Sand 0.23.0 for runs. `GET /v1/version` adds `requires.sand.questions` `>=0.33.0`: the questions of the agent in chats and threads. A run sets `questions: { route: "off" }` |
-| Footing | `4884828` | `requires.agentplane` is `>=0.10.0` when a Draft runs as the engineer (`agent.propose.owner: on-behalf-of`, the default), else `>=0.8.0`. The README has a "Compatibility" section |
+| Sand 0.35.0 | `0b15571` | No contract change for the other products. Test fixes, docs, dependency updates, deploy script fixes, and `sand cp` through the file API of the backend. The image recipe stays 40 (`src/version.ts` `IMAGE_VERSION`). New, as a preview: the local agent (computers, phase 3b, `sand host enable`; sand #65 and #66, `docs/host-agent.md`). Engineers run `sand update` after the deploy (the CLI and the control plane must have the same minor version) |
+| Switchboard 0.15.0 | `38edd57` | New, all opt-in or additive: rule `expires` (reason `grant_expired`, check `rule_expired`), caller facts to upstreams (`callerHeaders`), a connect link in `credential_missing`, the kill switch of an upstream, the audit records `admin.credential.connect` and `admin.credential.delete_all`. Upgrade notes: `docs/upgrades/0.15.0.md`. Needs nothing from the other products |
+| Orchestra 5.5.0 | `5238cac` | Needs Sand 0.32.0 or later (was 0.18.0): `GET /v1/version` gives `requires.sand.version` `>=0.32.0`. Sends the S7 policy, `questions: { route: "human" }` and `limits: { timeoutSeconds: 43200 }`; reads the event feed with `include=requests` (Sand 0.33.0; Sand 0.32.0 ignores it) |
+| Agent Plane 0.11.0 | `6b716f2` | Still needs Sand 0.23.0 for runs. `GET /v1/version` adds `requires.sand.questions` `>=0.33.0`: the questions of the agent in chats and threads. A run sets `questions: { route: "off" }` |
+| Footing 0.8.0 | `16837bb` | `requires.agentplane` is `>=0.10.0` when a Draft runs as the engineer (`agent.propose.owner: on-behalf-of`, the default), else `>=0.8.0`. The README has a "Compatibility" section |
 | agents | `f12b724` | `tools/VERSION` names agentplane v0.10.1. The bundle does not change |
 
 The platform dashboard keeps only `version` and `api` of each `requires` entry (`dashboard/src/app.ts`), so Agent
