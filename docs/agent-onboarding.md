@@ -7,8 +7,9 @@ Status of the build (2026-12-13), checked against `agentplane@0.10.1 src/onboard
 the command, its flags and the steps that it prints match this page. Only step 0 (and the publish after the merge in
 step 4) is automated; steps 1 to 3, the pull request of step 4 and step 5 are still by hand. §4 is still all
 proposed. Two differences in these versions: the printed Switchboard deploy command has no `--ref` (step 3a), and the
-bundle's `tools/VERSION` is out of date (§3). Both are fixed on `main` and not released: agentplane #17 prints
-`--ref v<version>`, and agents #7 sets `tools/VERSION` to v0.10.1. Context: [agent-plane.md](agent-plane.md), [ADR 0005](adr/0005-one-bot-for-each-team.md),
+bundle's `tools/VERSION` is out of date (§3). Both are fixed: agentplane #17 prints
+`--ref v<version>` (released in Agent Plane 0.11.0, `src/onboard.ts`), and agents #7 sets `tools/VERSION` to v0.10.1
+(on agents `main`; agents has no releases). Context: [agent-plane.md](agent-plane.md), [ADR 0005](adr/0005-one-bot-for-each-team.md),
 [ADR 0007](adr/0007-agent-plane-owns-agents.md), [releases.md](releases.md).
 
 ## 1. What an agent needs
@@ -121,8 +122,8 @@ Each question is an Issue in Azure Boards, with the tag `decision`.
    each team), and who holds it? AP-5 is still open.
 4. **Who may make identities.** Is the sponsor's approval in the registry PR enough to run step 1, or must the
    platform owner approve each identity?
-5. **Registry check.** Answered in code: `agentplane check` on `main` refuses one Sand identity or Entra agent ID for
-   two agents (agentplane #17, not released; `src/registry/check.ts`). In agentplane@0.10.1 only `agent new` checks
-   it. The owner can close the Issue when the release ships.
+5. **Registry check.** Answered in code: from Agent Plane 0.11.0 `agentplane check` refuses one Sand identity or
+   Entra agent ID for two agents (agentplane #17; agentplane@0.11.0 `src/registry/check.ts`). In agentplane@0.10.1
+   only `agent new` checks it. The release shipped on 2026-12-14: the owner can close the Issue.
 6. **Sand config source.** Keep the identities file and profile on the owner's computer, or move them into a repo
    so that step 2 is a PR?

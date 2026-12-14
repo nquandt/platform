@@ -255,8 +255,8 @@ The same agent definition can be used in private, with no history shared with ot
 A stable identity is not a global memory. Project knowledge follows project authorization. A cross-project agent
 must not combine or disclose everything that it can read. Keep private, project and explicitly shared agent
 knowledge apart, including files, summaries and tool results. Orchestra v5 has project memory (`memory_add`); its
-"Knowledge" tab is not built. Orchestra's `main` (not released) adds a read path: `GET /v1/projects/{id}/memory` for
-project members, and the agent tool `memory_list`.
+"Knowledge" tab is not built. Orchestra 5.5.0 adds a read path: `GET /v1/projects/{id}/memory` for project members,
+and the agent tool `memory_list`.
 
 Permission to retrieve evidence does not always permit posting it to every reader of a channel. The destination
 audience is part of the release decision.
@@ -466,10 +466,9 @@ publication status do not exist. Stages 4 and 5 are not started.
 - Verify session provenance from Sand, not only the `Switchboard.Relay` role. **Proposed** (switchboard 0.14.1
   trusts the `x-sand-*` headers after the token check, `src/auth.ts`).
 - Take the profile from Sand for the sand interface; refuse a path profile that does not agree. **Proposed.**
-- The `x-switchboard-*` caller facts to upstreams. (The `service:` adapter is dropped: [ADR 0005](adr/0005-one-bot-for-each-team.md).) **Built on
-  `main`, not released** (opt-in `callerHeaders`, switchboard #20; not in switchboard 0.14.1).
-- Grants with an expiry. **Built on `main`, not released** (rule `expires`, switchboard #14; not in switchboard
-  0.14.1).
+- The `x-switchboard-*` caller facts to upstreams. (The `service:` adapter is dropped: [ADR 0005](adr/0005-one-bot-for-each-team.md).) **Exists**
+  (switchboard 0.15.0, opt-in `callerHeaders`, switchboard #20).
+- Grants with an expiry. **Exists** (switchboard 0.15.0, rule `expires`, switchboard #14).
 - Close the filter bypass: a rule with an argument filter must not be made useless by another matching rule.
   **Exists** (switchboard 0.12.0).
 - Audit records for the credential changes of agent identities. **Exists** (switchboard 0.12.0,

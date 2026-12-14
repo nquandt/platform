@@ -24,7 +24,7 @@ work that needs more than one product.
 | [docs/testing.md](docs/testing.md) | Playbook: the end-to-end test of the POC after a deploy, step by step with the expected results |
 | [docs/contracts.md](docs/contracts.md) | Each boundary between the products, with its status (exists, partial, proposed) and the version that has it |
 | [docs/factory-identity.md](docs/factory-identity.md) | Proposal: agent identity, personas, factories and the Teams SDK |
-| [docs/agent-plane.md](docs/agent-plane.md) | Proposal: Agent Plane, the identity rule, pools, agent-to-agent calls, and the phases to move agents out of Sand (phases 0 and 1 built, 4 partial; Agent Plane 0.10.1) |
+| [docs/agent-plane.md](docs/agent-plane.md) | Proposal: Agent Plane, the identity rule, pools, agent-to-agent calls, and the phases to move agents out of Sand (phases 0 and 1 built, 4 partial; Agent Plane 0.11.0) |
 | [docs/agent-onboarding.md](docs/agent-onboarding.md) | Design: the steps to add an agent, which product owns each, and which are manual (`agentplane agent new` does the registry part) |
 | [docs/adr/](docs/adr/) | Decisions that bind more than one product |
 | [docs/switchboard-gaps.md](docs/switchboard-gaps.md) | Switchboard against a reference design of a central MCP gateway: gaps that need research and decisions |
