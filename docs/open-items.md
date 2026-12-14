@@ -212,10 +212,15 @@ Each item names the product and the evidence. The product owner decides and does
 34. **Agent Plane phase 1:** agentplane `docs/design.md` still lists a test against the real Sand agent host as to do
     (also on `main`). Phase 4: Orchestra does not call Agent Plane ([agent-plane.md](agent-plane.md), section 11).
 
-## In review, not merged
+## Merged, not released
 
-35. **Sand: the local agent (computers, phase 3b, `sand host enable`).** Open as sand #63, #64 and #65, with a security
-    review in progress. Not merged.
+35. **Sand: the local agent (computers, phase 3b, `sand host enable`).** Merged to `main` as a preview (sand #65 and
+    #66) after two security reviews; it is in the release commit of Sand 0.35.0, which has no tag yet. Known limits
+    (sand `docs/host-agent.md`, sections 8.1 and 10): a sandbox on a computer has open network access (the person
+    accepts this at `sand host enable`); its disk has no limit; with `--docker` the number of containers has no
+    limit; a control plane that runs on Windows fails later `sand-link` dials; no MCP servers, policy or feeds on a
+    computer sandbox. A narrower network needs `sand-link` through the egress proxy and a new image recipe. Not tested
+    against a deployed control plane.
 
 ## Open: follow-ups (low priority)
 
