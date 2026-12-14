@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULTS, imageTag, localBuildCommand, mergeProfile, missingImageMessage, parseArgs, registrarsByApp, registrarsSource, resourceNames, templateParameters } from "../scripts/deploy.ts";
+import { DEFAULTS, IMAGE_REPOSITORY, imageTag, localBuildCommand, mergeProfile, missingImageMessage, parseArgs, registrarsByApp, registrarsSource, resourceNames, templateParameters } from "../scripts/deploy.ts";
 
 const CLIENT = "11111111-1111-1111-1111-111111111111";
 const TENANT = "22222222-2222-2222-2222-222222222222";
@@ -16,15 +16,17 @@ describe("dashboard/scripts/deploy.ts", () => {
     expect(() => parseArgs(["--build"])).toThrow("--build needs a value");
   });
 
-  test("no image is built in Azure: no ACR Task, a local buildx push or a clear stop", async () => {
+  test("no image is built in Azure and no Azure Container Registry is used: a local buildx push or a clear stop", async () => {
     const source = await Bun.file(new URL("../scripts/deploy.ts", import.meta.url)).text();
-    expect(source).not.toContain('"acr", "build"');
-    expect(source).not.toContain('"acr", "run"');
-    const image = "platformabc.azurecr.io/platform-dashboard:v0.2.0";
+    expect(source).not.toContain('"acr"');
+    expect(source).not.toContain("azurecr.io");
+    const image = `${IMAGE_REPOSITORY}:v0.2.0`;
+    expect(image).toBe("ghcr.io/nquandt/platform-dashboard:v0.2.0");
     expect(localBuildCommand(image)).toEqual(["docker", "buildx", "build", "--platform", "linux/amd64", "--provenance=false", "--sbom=false", "--tag", image, "--push", "."]);
     const message = missingImageMessage(image);
-    expect(message).toContain(`the image ${image} is not in the registry`);
+    expect(message).toContain(`the image ${image} is not in the GitHub Container Registry`);
     expect(message).toContain("dashboard.yml");
+    expect(message).toContain("docker login ghcr.io");
     expect(message).toContain("--build local");
   });
 
@@ -51,9 +53,9 @@ describe("dashboard/scripts/deploy.ts", () => {
     expect(() => registrarsSource('{"sand":1}', undefined)).toThrow('"sand"');
   });
 
-  test("resourceNames keeps the names of the old deploy-poc.sh", () => {
+  test("resourceNames keeps the storage name of the old deploy-poc.sh", () => {
     // printf '%s/%s' 00000000-0000-0000-0000-000000000000 rg-platform | sha256sum | cut -c1-8
-    expect(resourceNames("00000000-0000-0000-0000-000000000000", "rg-platform")).toEqual({ registry: "platform82973b0c", storage: "platformst82973b0c" });
+    expect(resourceNames("00000000-0000-0000-0000-000000000000", "rg-platform")).toEqual({ storage: "platformst82973b0c" });
   });
 
   test("registrarsByApp turns product -> app ID around and drops the empty ones", () => {
@@ -65,18 +67,19 @@ describe("dashboard/scripts/deploy.ts", () => {
     expect(imageTag("0.1.1-abc1234")).toBe("0.1.1-abc1234");
   });
 
-  test("templateParameters: base mode deploys no app", () => {
+  test("templateParameters: base mode deploys no app and no registry parameter", () => {
     const parameters = templateParameters({
       profile: { ...DEFAULTS, clientId: CLIENT, tenantId: TENANT },
-      names: { registry: "platformx", storage: "platformstx" },
+      names: { storage: "platformstx" },
       baseOnly: true,
       tag: "v1",
-      acrPullAssignmentName: "live",
       registrars: "{}",
     });
     expect(parameters.deployBase).toEqual({ value: true });
     expect(parameters.deployApp).toEqual({ value: false });
     expect(parameters.clientId).toEqual({ value: CLIENT });
     expect(parameters.registrars).toEqual({ value: "{}" });
+    expect(parameters.registryName).toBeUndefined();
+    expect(parameters.acrPullAssignmentName).toBeUndefined();
   });
 });
