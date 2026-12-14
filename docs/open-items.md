@@ -1,20 +1,24 @@
 # Open items
 
-The open items of the platform that cross a product boundary or concern this repository. Each product keeps its own
-backlog; this list names an item of a product only when a platform doc or decision depends on it. The work items of
-the delivery stages are in Azure Boards ([roadmap.md](../roadmap.md)).
+The open items of the platform that cross a product boundary or concern this repository, and the record of what is
+verified. The work items of the delivery stages are in Azure Boards ([roadmap.md](../roadmap.md)).
 
-Status date: 2026-12-14. Versions: Sand 0.35.0, Switchboard 0.15.0, Orchestra 5.5.0, Agent Plane 0.11.0, Footing
-0.8.0, `dashboard-v0.1.3` ([releases.md](releases.md); each read with a live `GET /v1/version` on 2026-12-14). On
-2026-12-14 the `origin/main` of each product is its release tag: sand `0b15571`, switchboard `38edd57`, orchestra
-`5238cac9`, agentplane `6b716f2`, footing `16837bb`. agents `main` is `f12b724` (no releases).
+**Since 2026-12-14 the open items are work items in Orchestra**, in the Orchestra project of the platform (the
+"software factory"; its repositories are the five products, `nquandt/platform` and `nquandt/agents`). Each item has
+its description, its acceptance and a priority (0 to 100, high first). A small item goes to one agent as an Orchestra
+dispatch; the coordinator reviews the pull request and merges it on green CI. An item with the title prefix
+`[owner]` needs the owner: an agent does not do it. The list below is a copy of the titles and priorities for a reader
+without access to Orchestra ("The work items in Orchestra").
 
-How to use this list:
+Status date: 2026-12-14. Versions in the POC: Sand 0.36.1, Switchboard 0.15.0, Agent Plane 0.11.1, Orchestra 5.6.1,
+Footing 0.8.1, `dashboard-v0.1.3` ([releases.md](releases.md)).
 
-- Remove an item only when it is done and verified, and write what verified it in "Done".
-- An item that needs the owner says so in its section. An agent does not do it.
-- Do not write subscription or tenant IDs, names of the owner's Azure resources or work item links here: the
-  repository is public.
+How to use this file:
+
+- Record a new open item as an Orchestra work item, not here.
+- Write what verified an item in "Done", with the evidence.
+- Do not write subscription or tenant IDs, names of the owner's Azure resources, work item IDs or links to them here:
+  the repository is public.
 
 ## Found in the POC on 2026-12-14
 
@@ -41,16 +45,104 @@ Defects found with Sand 0.36.0 and Orchestra 5.6.0, fixed and deployed in Sand 0
   Switchboard a session with a policy could merge a pull request, open one that is not a draft, and use a Git write
   tool outside its branch prefix. The same gap left `pullRequests` of the session empty, so Orchestra showed no pull
   request link. Fix: Sand 0.36.1. Verified in the POC for the record: an Orchestra work item showed the pull request
-  that its agent opened through `call_tool`. The refusal of a merge through `call_tool` is verified by tests only.
+  that its agent opened through `call_tool`. The refusal of a merge through `call_tool` is verified in the POC too ("Beta readiness" below).
 
-Open:
+## Beta readiness, 2026-12-14 (second session)
 
-- Footing runs Litestream 0.3.13 as a separate container with no last sync; Agent Plane keeps SQLite on an Azure Files
-  share. Both are different risks from the one above, and neither is changed.
-- A trial of Orchestra on a `sqliteless` instance exists as a draft pull request. It works, with a latency cost for
-  each query. No decision.
+### The session policy through `call_tool`, verified in the POC
+
+With Sand 0.36.1 in the POC, one Sand session with a session policy (`git`, a branch prefix, `pullRequest: draft`,
+one repository) ran these calls through the meta-tool `call_tool` of the Switchboard gateway, against a test pull
+request in this repository:
+
+| Call through `call_tool` | Result |
+|---|---|
+| Merge of the test pull request | Refused by the policy |
+| A branch create outside the branch prefix | Refused by the policy |
+| A pull request that is not a draft | Refused by the policy |
+| A draft pull request | Allowed |
+
+The test pull requests were closed, and the test sandbox was deleted.
+
+**Decision: Orchestra's worker sessions open draft pull requests only.** Before the change, Orchestra's policy allowed
+`pullRequest: open`, and agents opened pull requests that were not drafts. orchestra #32 (merged) sends
+`pullRequest: "draft"` and says so in the worker prompt.
+
+### The other products and `call_tool`
+
+The check: does a product look only at the outer tool name of a call, as Sand 0.36.0 did?
+
+- Switchboard: no. Its gateway resolves `call_tool` to the inner tool before its rules (switchboard `src/mcp.ts`).
+- Footing: no. Its agents use their own output tools; no rule of Footing reads a gateway tool name.
+- Agent Plane: **yes, a defect.** A run persona's `tools.mcp` became tool patterns of the Sand MCP entry, but Sand
+  only used the patterns to choose the tools that it loads. An agent could call any upstream tool of the gateway
+  through `call_tool`. Fix, in two parts:
+  - sand #80 (merged, not released): an opt-in `enforce: true` on an MCP entry. Sand's relay then refuses a
+    `tools/call` outside the patterns, also the inner tool of `call_tool`. `GET /v1/version` gives
+    `features: ["mcp-tool-enforcement"]`.
+  - agentplane #30: a run with `tools.mcp` sets `enforce: true` and needs that Sand feature (else
+    `unsupported_feature`). Agent Plane must release after Sand.
+
+### The two restart risks, fixed with the handoff library
+
+Agent Plane and Footing now use the store handoff library of Sand and Orchestra (Blob lease, write gate, the last
+sync as `litestream sync -wait`, the start of Litestream again after the stop signal, the handover record). Azurite is
+not proof, so each was tested on real Azure Blob Storage with the product's `scripts/handoff-litestream.ts`:
+
+- Agent Plane (agentplane #29, merged, not released): the database moves from the Azure Files share to a local file
+  with Litestream 0.5.18. The first writer imports the old file once, with an integrity check; the registry stays on
+  the share. Real Blob: 11 pass, 0 fail, with the restore by a second writer after a handover.
+- Footing (footing #46, open): the Litestream 0.3.13 sidecar goes. The old replica has the 0.3 format, which
+  Litestream 0.5 cannot read; the first review found that the new code would have started with an empty database. The
+  fix imports the 0.3 replica once with a pinned Litestream 0.3.13 binary and an integrity check. Real Blob: the
+  restart and the 0.3 import pass.
+
+### The sqliteless trial again
+
+Orchestra's draft trial (orchestra #27) ran against an image of the current `nquandt/sqliteless` main.
+
+| Operation | File p50 / p95 (ms) | sqliteless p50 / p95 (ms) |
+|---|---|---|
+| read | 0.01 / 0.02 | 1.11 / 2.49 |
+| write transaction | 0.05 / 0.09 | 9.91 / 11.41 |
+| list 50 | 0.47 / 0.69 | 13.88 / 15.98 |
+| get item | 0.18 / 0.23 | 11.23 / 12.25 |
+| `POST` work item | 0.28 / 0.34 | 22.81 / 28.67 |
+| `GET /v1/me` | 0.04 / 0.06 | 5.27 / 7.16 |
+
+- The full test suite passed (138 of 138) with a test limit of 60 seconds. With the default limit of 5 seconds, one
+  test failed at 5001 ms.
+- A stop under write load took 0.72 seconds (the trial before: 11.2 seconds). Of 5467 calls, 5463 were acknowledged,
+  1 got `503`, 3 got a connection reset. Every acknowledged row was there after the restart.
+- The connection resets are filed as sqliteless issue 14.
+
+**Recommendation: stay on the handoff library.** Each query costs 10 to 100 times more with sqliteless, and the
+handoff library now covers each product. Footing is not migrated. Decides: the owner.
+
+### Found and recorded as Orchestra work items
+
+- The `omp` harness ended with exit code 0 during a heavy command (the full test suite of Sand, a Docker build) in two
+  dispatches. The work stayed in the sandbox; a new prompt continued it.
+- A held dispatch that a person continued in Sand could not go to review. Fixed: orchestra #34 (merged,
+  `POST .../dispatch/submit`).
+- The GitHub App of the agent sandboxes has no `workflows` permission: an agent cannot push a change in
+  `.github/workflows/`. The coordinator pushed those commits (platform #37, #38).
+- The browser walk of Agent Plane and Footing in the POC did not run: no browser was connected to the coordinator, and
+  both apps need an interactive sign-in. It stays an Orchestra work item.
 
 ## Done
+
+Merged on 2026-12-14 (second session), each reviewed and merged on green CI; not released yet:
+
+- sand #80 (`enforce` on an MCP entry), sand #81 (the request ID in the path is decoded; a bad encoding is `400`),
+  sand #82 (Dependabot).
+- orchestra #32 (draft pull requests only), orchestra #33 (Dependabot), orchestra #34 (submit a held dispatch for
+  review).
+- agentplane #29 (the handoff library; real Blob test above).
+- agents #8 (CODEOWNERS for `/agents/footing*`), agents #9 (Dependabot for the GitHub Actions).
+- platform #36 (an update section in ADR 0014: the feed selection since sand 0.25.0), platform #37 (Biome for the
+  dashboard, with a lint step in CI), platform #38 (a docs check on each pull request: the relative links and anchors
+  of the Markdown files, `scripts/check-links.mjs`).
 
 Verified on 2026-12-14:
 
@@ -102,7 +194,7 @@ Merged on 2026-12-13 and released in the batch of 2026-12-14 (agents #7: on agen
   the test. No time limit was made longer.
 - Footing "grades the last commit" (old item 3): footing #31 cuts the git processes of a judge test from 21 to 11 and
   of the author's propose test from 37 to 22, with none that blocks. The propose tests under load are still open
-  (item 15).
+  (now an Orchestra work item).
 - Compatibility sections (old item 12): agentplane #12 (the first row is 0.10.x, and an "Unreleased" row above it),
   orchestra #8 (the 5.4.x row, and a row for the next release), footing #32 (a new "Compatibility" section).
 - switchboard `CHANGELOG.md` order (old item 13): switchboard #8 (0.14.1 above 0.14.0).
@@ -114,199 +206,66 @@ Merged on 2026-12-13 and released in the batch of 2026-12-14 (agents #7: on agen
   SG-05 and SG-33 in part (switchboard #18 and #19; [switchboard-gaps.md](switchboard-gaps.md)). All in switchboard
   0.15.0.
 
-## Open: needs an owner decision
+## The work items in Orchestra
 
-1. **omp-azure-sandboxes (not started).** Still uses ACR on its build and deploy path: `src/auth-infra.ts` creates
-   `acrsand<suffix>`, runs `az acr build`, and deploys from `<registry>.azurecr.io` with ACR admin credentials. The
-   agent saw no approval to migrate. Decide: migrate (needs a live redeploy to verify) or leave.
-2. **Two other ACRs.** Two ACRs of two private repositories (not in the public list) still exist in the subscription
-   (`az acr list`). Confirm the owner and whether they are used before any change.
-3. **ADRs that are "proposed" although built.** The status is the owner's call; the build notes are in each ADR
-   (platform PR #25):
-   - [ADR 0006](adr/0006-private-work-is-the-person-shared-work-is-the-agent.md): the Sand part is built
-     (`--identity` removed in sand 0.20.0, `Sand.AgentHost`, no exec into agent sandboxes).
-   - [ADR 0007](adr/0007-agent-plane-owns-agents.md): Agent Plane is built and deployed (0.11.0), with its registry in
-     `nquandt/agents`.
-   - [ADR 0009](adr/0009-platform-dashboard.md): the dashboard is deployed (`dashboard-v0.1.3`), and the five products
-     register.
-   - [ADR 0014](adr/0014-package-feeds-are-credentialed-routes.md): sand 0.24.0 to 0.27.0 ship every slice except
-     OCI (slices 4 and 6) and publish (slice 7).
-   - [ADR 0015](adr/0015-one-identity-model.md): S7 (sand 0.32.0) and R-7 (sand 0.33.0, agentplane 0.10.0) are built;
-     ID-1 to ID-8 are not.
-4. **TypeScript 7, held everywhere.** No product moves to TypeScript 7 yet; it is a major version. The dashboard
-   passes `tsc --noEmit` with 7.0.2 (platform PR #24 keeps 5.9.3). Orchestra stays on 5.9 (orchestra `CHANGELOG.md`).
-   Footing holds the Dependabot PR footing #39 (TypeScript 7). Decides: the owner, for all products at once.
-5. **Footing: held major updates.** The Dependabot PRs footing #38 (hono 5) and footing #36 (Litestream 0.3.13 to
-   0.5.20; the replica's auth changes, footing `docs/deploy.md`, "Not yet") are open and held. Decides: the owner.
-6. **Sand: image recipe 41.** Sand's image recipe is 40 (sand `src/version.ts` `IMAGE_VERSION`). Candidates for the
-   next recipe (not built): a proxy leaf certificate folder for each call, Bun 1.4.5 in the image (the base image has
-   Bun 1.3.14, `images/base/Dockerfile`), and pins of the base tools. Held: omp 19.6.0 (the image and the packages
-   have omp 18.22.2) and Litestream 0.5.18 to 0.5.20 (`images/control/Dockerfile` has 0.5.18). A new recipe makes
-   every sandbox update its image. Decides: the Sand owner.
-7. **Agent Plane: run retention.** A run is kept at least 7 days after its end (`AGENTPLANE_RUN_RETENTION_DAYS`,
-   agentplane `docs/runs.md`), and the run view gives `expiresAt`. Decide when and how a sweep deletes the expired
-   runs. Decides: the owner.
-8. **Agent Plane: artifacts (A4).** `GET /v1/runs/{id}/artifacts/{name}` is always 404 until Sand S6 exists
-    ([roadmap.md](../roadmap.md)). Decide the order of S6 and A4. Decides: the owner.
+A copy of the titles on 2026-12-14. Orchestra is the source: the state there can be newer. "Merged, not released":
+the pull request is on `main`; Orchestra marks the item done when the release is in the POC.
 
-## Open: needs a manual step by the owner
+| Priority | Title | State |
+|---|---|---|
+| 95 | sand: optional enforcement of the tool patterns of an MCP entry (also through call_tool) | open |
+| 90 | orchestra: worker sessions open draft pull requests only | merged, not released |
+| 85 | agentplane: move SQLite off the Azure Files share to the shared handoff library (Blob Storage, last sync at stop) | merged, not released |
+| 85 | footing: replace the Litestream 0.3.13 sidecar with the shared handoff library (last sync at stop) | open |
+| 80 | agentplane: enforce tools.mcp of a run persona with Sand's enforce flag | merged, not released |
+| 75 | sand: the omp harness ends with exit code 0 during a heavy command, and the prompt fails | open |
+| 70 | POC walk of the released versions together (browser) | open |
+| 60 | [owner] footing: one real Draft as the engineer in the POC | open |
+| 60 | sand: decode the request ID in POST /v1/sessions/<id>/requests/<request ID> | merged, not released |
+| 55 | [owner] sand: end the S7 window (APP_RUN_POLICY_REQUIRED = true) | open |
+| 55 | orchestra: a held dispatch that a person continued in Sand cannot go to review | merged, not released |
+| 50 | orchestra: test the 5.5.0 features against a real Sand | open |
+| 50 | platform: a docs check workflow that runs on every pull request | merged, not released |
+| 45 | [owner] turn on the Orchestra agent tools in the POC | open |
+| 45 | agentplane: questions and the park of a session against a real Sand; Playwright in CI | open |
+| 45 | agentplane: run the Playwright test of the run form in CI | with an agent |
+| 45 | footing: re-check apps/cli/test/local.test.ts under six parallel runs on Windows | open |
+| 45 | sand: ADR 0013 items S2, S3, S4 (tool profile) and S6 (export of files and the diff) | open |
+| 45 | sand: deploy to a new tenant, the steps still open | open |
+| 40 | [owner] a ruleset require-ci on main of nquandt/platform | open |
+| 40 | [owner] sand: replace the polling of older tests (223 calls of until() in 20 files) | open |
+| 40 | [owner] sand: the GitHub App of the agent sandboxes has no workflows permission | open |
+| 40 | agents: CODEOWNERS line for /agents/footing* | merged, not released |
+| 40 | sand: session provenance (Stage 1 items 6 and 8) | open |
+| 40 | switchboard: record a POC test of the 0.15.0 features (expires, callerHeaders, connect link, kill switch) | open |
+| 35 | [owner] sand: test the local agent (sand host enable) against the POC | open |
+| 35 | agentplane: a test against the real Sand agent host (phase 1); phase 4 Orchestra calls Agent Plane | open |
+| 35 | agentplane: the run view has no usage (Sand S8 does not reach the run result) | open |
+| 35 | orchestra: add Dependabot (bun, docker, github-actions) | merged, not released |
+| 35 | sand: add Dependabot (bun, docker, github-actions) | merged, not released |
+| 30 | [owner] agentplane: set sandWebUrl in the POC deploy profile | open |
+| 30 | [owner] switchboard: the presets are still Preview; SG-01 to SG-03 (sign-in) open | open |
+| 30 | [owner] the order of Sand S6 and Agent Plane A4 (artifacts) | open |
+| 30 | agentplane + sand: send the persona switchboardProfile (Stage 1 items 7 and 9) | open |
+| 30 | orchestra: deploy without private networking and without Bicep | open |
+| 30 | platform: ADR 0014 text matches sand 0.25.0 and later (feeds) | merged, not released |
+| 25 | [owner] TypeScript 7 for all products at once | open |
+| 25 | [owner] sand: image recipe 41 | open |
+| 25 | agents: add Dependabot (github-actions, npm or bun) | merged, not released |
+| 25 | switchboard: standalone gaps SD-4 to SD-7 and the ADO sidecar | open |
+| 20 | [owner] ADRs 0006, 0007, 0009, 0014, 0015 are "proposed" although built | open |
+| 20 | [owner] agentplane: the sweep of expired runs | open |
+| 20 | [owner] footing: held major updates (Litestream 0.5.20) | open |
+| 20 | [owner] omp-azure-sandboxes: migrate from ACR or leave | open |
+| 20 | [owner] remove the stale registry line from four deploy profile secrets | open |
+| 20 | sand: move the agent list of `sand identities` to Agent Plane (ADR 0007) | open |
+| 15 | [owner] two other ACRs in the subscription | open |
+| 15 | platform: Biome for the dashboard | merged, not released |
+| 10 | [owner] delete the unused dashboard identity after the next dashboard release | open |
+| 10 | [owner] make the GHCR package kanban public after its first push | open |
 
-9. **Stale `registry` field in deploy profile secrets.** GitHub hides secret values, so the agents could not edit
-    these. Remove the `registry` line from:
-    - `SWITCHBOARD_DEPLOY_PROFILE` (nquandt/switchboard)
-    - `SAND_POC_PROFILE` (nquandt/sand)
-    - `ORCHESTRA_DEPLOY_PROFILE` (nquandt/orchestra)
-    - `AGENTPLANE_POC_PROFILE` (nquandt/agentplane): not checked. Check it too.
-
-    The deploys ignore the field. Orchestra's deploy script does not remove a stale registry entry on the container
-    app (the app has none today: `az containerapp show` gives no registry).
-10. **Kanban sample package.** `ghcr.io/nquandt/kanban` must be made public by hand before a Container App can pull
-    it. On 2026-12-13 the package does not exist yet (`gh api user/packages/container/kanban`: 404): the sample deploy
-    was not run, so nothing was pushed.
-11. **Orchestra: the agent tools in the POC.** Orchestra 5.5.0 turns on its agent tools (Sand's relay to
-    `/sand-relay/mcp`) only when the deploy profile has both `sand.relayAudience` and `sand.relayCaller`
-    (orchestra@5.5.0 `docs/architecture.md`, `scripts/deploy-orchestra.ts`). On 2026-12-13 the relay was not on in the
-    POC; GitHub hides the secret, so an agent cannot check it. Add the two fields to `ORCHESTRA_DEPLOY_PROFILE`, do
-    the operator set-up (the app role `Orchestra.SandRelay` for Sand's managed identity), deploy again, and add the
-    relay of Orchestra to Sand's profile (orchestra@5.5.0 `docs/guide.md`).
-12. **Platform dashboard identity.** Platform PR #24 removes the identity `platform-id` from `dashboard/infra/main.bicep`
-    (it had no role; the app calls no Azure API). After the next dashboard release deploys, the app has no identity.
-    The deploy is incremental, so the identity resource stays in the dashboard's resource group: delete it by hand.
-13. **A ruleset on `main` of this repository.** Each product and `nquandt/agents` has the ruleset `require-ci`
-    (no deletion, no force push, a required status check). This repository has none. The only workflow,
-    `dashboard.yml`, runs only for changes in `dashboard/`, so a required check from it would block a PR that changes
-    only docs. Proposal: a small workflow that runs on every PR (for example the relative-link check of the docs) as the
-    required check, then the same ruleset as the products.
-14. **Footing: one real Draft in the POC.** A Draft as the engineer needs all of these: Sand 0.33.0 or later (the POC
-    has 0.35.0), Agent Plane 0.10.0 or later (the POC has 0.11.0), Footing deployed as a service with the mode `app`
-    in Sand, and each engineer's grant of Footing in Sand (footing `README.md`, "Compatibility"). The last two are
-    steps for the owner and each engineer. No real Draft has run in the POC.
-
-## Open: test flakes under parallel load
-
-A flake is a bug: find the cause. Do not raise timeouts or add retries.
-
-15. **Footing: propose tests under load on Windows.** The redesign is in footing 0.8.0: no test starts a git process;
-    the refusals and paths of `footing judge` and `footing propose` run over a fake git (`apps/cli/test/fake-git.ts`),
-    and three commands run real git once when the file loads (footing@0.8.0 `CHANGELOG.md`). Still to do: re-check
-    `apps/cli/test/local.test.ts` under six parallel runs on Windows.
-16. **Sand: polling in older tests.** sand@0.35.0 `test/` has 223 calls of `until(` in 20 files: the test
-    polls for a state up to a time limit. Each one can fail on a busy computer. Replace them with a wait on an event or a
-    fake clock, as sand 0.35.0 did for some tests ("Fix (tests)" in `CHANGELOG.md`). Decides: the Sand owner.
-
-The dashboard tests passed 3 parallel and 5 serial runs on 2026-12-13 (38 tests, no failure).
-
-## Open: tests and checks that are missing
-
-17. **Orchestra: nothing new is tested against a real Sand.** In Orchestra 5.5.0, each of these is tested only
-    against a fake Sand: the S7 create, the hold on a permanent refusal, the relay tools of a deployed Orchestra,
-    `questions: { route: "human" }` and the open requests (`include=requests`), and the session limits. The
-    click-through in a browser (`docs/guide.md`) is open. The POC walk (item 20) covers part of it.
-18. **Agent Plane: questions against a real Sand.** The questions of the agent and the park of a session (Sand E6,
-    E8a) are tested only against `FakeSand`. Playwright is in the web app (`web/`), but CI does not run it
-    (agentplane `.github/workflows/ci.yml`).
-19. **Switchboard: no end-to-end test outside the POC.** Entra sign-in, OAuth connections and the relay are not tested
-    end to end outside the POC. The new features of 0.15.0 (`expires`, `callerHeaders`, the connect link, the kill
-    switch) have no recorded test in the POC.
-20. **A POC walk of the new versions together.** No test ran the released versions of 2026-12-14 together in the
-    POC. Walk these, and write the result here:
-    - The questions of the agent in an Agent Plane chat (Sand 0.35.0, Agent Plane 0.11.0; item 18).
-    - An Orchestra dispatch with the S7 policy, `questions: { route: "human" }` and the session limits (Orchestra
-      5.5.0; item 17).
-    - A Footing Draft as the engineer (item 14).
-    - `sand host enable` against the POC control plane (item 35).
-
-## Open: gaps in the products that the platform docs name
-
-Each item names the product and the evidence. The product owner decides and does the work in the product repository.
-
-21. **Sand: deploy to a new tenant.** sand #62 fixes some first steps (sand `docs/deploy-new-tenant.md`). Still open:
-    - A check that the new revision can pull its image anonymously. The GHCR packages must be public for a new
-      tenant: GitHub makes a new package private, and the guide says to make it public by hand
-      (`docs/deploy-new-tenant.md:143-144`).
-    - The exact `aca sandboxgroup create` command in the guide (the guide names the sandbox group, but has no command
-      that makes it).
-    - A preflight and a top-level error handler in `scripts/deploy-control.ts`, and a `--dry-run` (ADR 0010).
-    - A `--config` profile from the first deploy. The first deploy of the guide uses flags
-      (`docs/deploy-new-tenant.md:152`); the profile comes later.
-    - A clearer fallback message of `sand login github`.
-22. **S7 window (Sand and Orchestra).** Orchestra 5.5.0 (deployed) sends `policy.git` and `policy.repositories`.
-    Sand 0.35.0 still has `APP_RUN_POLICY_REQUIRED = false` (sand@0.35.0 `src/control/sessions/api.ts:234`), so the
-    window is still open. A Sand release can now end it: that breaks only an Orchestra older than 5.5.0. Sand's
-    `docs/service-callers.md` ("The window") still says that Orchestra does not send the policy yet. Decides: the Sand
-    owner.
-23. **Orchestra: Sand's session limit.** Orchestra 5.5.0 sends `limits: { timeoutSeconds: 43200 }` for a dispatch
-    try and a delegated child. A Sand deployment with `SAND_SESSION_MAX_TIMEOUT_SECONDS` below 43200 refuses each of
-    them (`400`; sand `src/control/sessions/api.ts`), and Orchestra holds the dispatch. Sand's default is 86400.
-24. **Orchestra: deploy.** No private networking. No Bicep: `scripts/deploy-orchestra.ts` calls `az` directly
-    (ADR 0010).
-25. **Agent Plane: smaller gaps.**
-    - Sand's session router does not decode a request ID in the path (`POST /v1/sessions/<id>/requests/<request ID>`;
-      sand `src/control/sessions/api.ts` uses the path part as it is). A request ID with "/" fails, so Agent Plane
-      cannot answer such a question.
-    - The run view has no usage (the web app shows `usage` when it is there; agentplane `src/runs/api.ts` gives none).
-      Sand S8 does not reach the run result.
-    - The deploy does not set `AGENTPLANE_SAND_WEB_URL`: it has no field in the deploy profile (agentplane@0.11.0
-      `scripts/deploy.ts`). So the run view and the run test form of the deployed Agent Plane give the session ID
-      and no session link.
-26. **Switchboard: smaller gaps.** The presets (GitHub, Azure DevOps, Atlassian) are still "Preview" (switchboard
-    `README.md`; `"preview": true` in `presets/`). SG-01 to SG-03 (sign-in) are open
-    ([switchboard-gaps.md](switchboard-gaps.md)).
-27. **agents `.github/CODEOWNERS`** has no line for `/agents/footing*` (still so at agents `f12b724`).
-28. **Persona `switchboardProfile`.** The registry field exists, but Agent Plane does not send it: Sand sessions have
-    no field for it (roadmap Stage 1 items 7 and 9).
-29. **`sand identities`** is still in Sand's CLI (Preview). [ADR 0007](adr/0007-agent-plane-owns-agents.md) moves the
-    agent list to Agent Plane.
-30. **ADR 0013 items not built:** Sand S2, S3, S4 (tool profile) and S6 (export of files and the diff). Agent Plane
-    artifacts give 404 until S6 exists; S8 usage does not reach the run result ([roadmap.md](../roadmap.md)).
-31. **Stage 1 items not built:** session provenance (items 6 and 8) and the profile binding (7 and 9). Caller facts to
-    upstreams (10) and grants with an expiry (11) are released in switchboard 0.15.0. The Stage 1 exit
-    condition needs 6 and 8 ([contracts.md](contracts.md), "The gap (partial)").
-32. **Switchboard standalone, still open** ([switchboard-standalone.md](switchboard-standalone.md)): SD-4 (the deploy
-    does not make the API app registration), SD-5 (the agent identity list is kept by hand, in Sand's format), SD-6
-    (no custom domain chosen), SD-7 (one replica). The Azure DevOps sidecar still runs next to the `ado` MCP host
-    (SG-43 follow-up).
-33. **ADR 0014 text:** since sand 0.25.0 a sandbox gets every feed it may use, and `--feed` is deprecated; the ADR
-    still says that a profile or `sand new --feed` selects feeds. OCI and publish are not built.
-34. **Agent Plane phase 1:** agentplane@0.11.0 `docs/design.md` still lists a test against the real Sand agent host as
-    to do. Phase 4: Orchestra does not call Agent Plane ([agent-plane.md](agent-plane.md), section 11).
-
-## Released as a preview, not tested in the POC
-
-35. **Sand: the local agent (computers, phase 3b, `sand host enable`).** Released in Sand 0.35.0 as a preview (sand
-    #65 and #66, after two security reviews). Known limits
-    (sand `docs/host-agent.md`, sections 8.1 and 10): a sandbox on a computer has open network access (the person
-    accepts this at `sand host enable`); its disk has no limit; with `--docker` the number of containers has no
-    limit; a control plane that runs on Windows fails later `sand-link` dials; no MCP servers, policy or feeds on a
-    computer sandbox. A narrower network needs `sand-link` through the egress proxy and a new image recipe. Open: a
-    test of `sand host enable` against the deployed control plane of the POC (item 20).
-
-## Open: follow-ups (low priority)
-
-36. **Left on purpose (product features, not the deploy path):**
-    - switchboard: `src/handoff/azure.ts`, `presets/azure-devops-local.json`
-    - sand: `src/control/feeds.ts`, `src/docker-broker/*`, `src/docker-host/*`, `src/client/feed-settings.ts`,
-      `docs/package-feeds.md`
-    - sand docs: `CHANGELOG.md` and `docs/upgrades/*` (historical text)
-37. **Archive repositories (`*-archive`).** Private. Still mention ACR. Out of scope.
-38. **ociless.** No change needed. Its only workflow already uses GHCR.
-39. **Agents repo.** No ACR references.
-40. **A linter for the dashboard.** The dashboard has no linter; `tsc` in strict mode is its only static check.
-    Footing uses Biome (`footing/biome.json`); the other products have none.
-
-## Proposal: automated dependency updates
-
-On 2026-12-13 `nquandt/switchboard` and `nquandt/footing` have Dependabot. Switchboard watches npm (the root and the
-Azure DevOps sidecar), the tunnel crates (cargo), the Docker base images and the GitHub Actions (switchboard #12).
-Footing watches Bun weekly, and the Dockerfile's images and the GitHub Actions monthly (footing #34). This repository
-has one (platform PR #24). Sand, orchestra, agentplane and `nquandt/agents` have no Dependabot or Renovate (no
-`.github/dependabot.yml` on `main`).
-
-Proposal for each of the other product owners: add `.github/dependabot.yml` with the ecosystems of the repository
-(`bun` or `npm` for each package folder, `docker` for each Dockerfile folder, `github-actions` for `/`), weekly for
-packages and monthly for the rest, as footing does. The required CI check (`require-ci`) tests each update PR; a
-person reviews and merges it. Group the updates of one family (as switchboard groups `@modelcontextprotocol/*`) to
-keep the number of PRs low.
+The old numbered items of this file are in these work items. Dependabot is now in each product and in `nquandt/agents`
+(the old proposal).
 
 ## Notes for the next agent
 
@@ -314,3 +273,9 @@ keep the number of PRs low.
 - Use `gh api user/packages/container/<name>` (no leading slash) to check or set package visibility.
 - The owner approved deleting an ACR only after its app runs from GHCR with an empty registry list. Do not delete any
   ACR without that check and explicit approval.
+- An Orchestra agent cannot push a change in `.github/workflows/`. Tell it to commit, try the push once, and run
+  `sand-handoff`. Then pull the commit with `sand pull`, rebase it on `main`, check it and push it yourself.
+- Tell an agent not to run a full test suite or a Docker build in a sandbox: the harness can end during such a
+  command. Name the test files to run.
+- `scripts/handoff-litestream.ts` of a product with `--account` and `--container` is the real Blob test. Make the
+  container before the run and delete it after.
