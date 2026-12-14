@@ -45,7 +45,8 @@ Defects found with Sand 0.36.0 and Orchestra 5.6.0, fixed and deployed in Sand 0
   Switchboard a session with a policy could merge a pull request, open one that is not a draft, and use a Git write
   tool outside its branch prefix. The same gap left `pullRequests` of the session empty, so Orchestra showed no pull
   request link. Fix: Sand 0.36.1. Verified in the POC for the record: an Orchestra work item showed the pull request
-  that its agent opened through `call_tool`. The refusal of a merge through `call_tool` is verified in the POC too ("Beta readiness" below).
+  that its agent opened through `call_tool`. The refusal of a merge through `call_tool` is verified in the POC too
+  ("Beta readiness" below).
 
 ## Beta readiness, 2026-12-14 (second session)
 
