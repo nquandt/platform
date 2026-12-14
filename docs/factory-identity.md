@@ -8,11 +8,18 @@ not a claim of shipped functionality, a final API, or permission to deploy.
 | First written | 2026-12-02, against Sand 0.10.0, an Orchestra v4 checkout, and no inspection of Switchboard |
 | Revised | 2026-12-03, against Sand 0.13.0 (`e90805a`), Switchboard 0.5.0 (`6c84872`), Orchestra `main` v5 (`1380568c`) |
 | Current state of each boundary | [contracts.md](contracts.md) |
+| Status of the build | 2026-12-13, against Sand 0.34.0, Switchboard 0.14.1, Orchestra 5.4.0 and Agent Plane 0.10.1: dated notes in sections 2, 3, 4, 8, 9, 10 and 12 |
 
 **What the revision changed.** The Sand → Switchboard path now exists, and section 3 describes Switchboard from its
 code. The Orchestra evidence comes from v5, which has none of the factory concepts; in this proposal they are new
 work. Section 2 maps the terms of the proposal to the terms of the products. Section 4 marks each invariant with
 its status. Section 10 gives the Stage 1 work for each product. Section 12 records two partial answers.
+
+**Since then (2026-12-13).** The registry, agent definitions, personas and agent conversations are now a product of
+their own, Agent Plane ([ADR 0007](adr/0007-agent-plane-owns-agents.md), [agent-plane.md](agent-plane.md); where
+the two pages disagree, agent-plane.md applies). Sand has an agent owner `agent:<identity>` for the sessions of an
+agent host, with the actor apart (sand 0.18.0). Orchestra 5.4.0 still has none of the factory concepts and does not
+call Agent Plane. Each section below keeps its text; the dated notes give the status.
 
 ## 1. Direction
 
@@ -86,7 +93,7 @@ product, and this table maps it.
 | Product term | Product | Meaning | Relation to this proposal |
 | --- | --- | --- | --- |
 | Agent identity | Sand | An Entra Agent ID with no credential; one for each team and environment. Its sponsor is recorded in Entra. Settings name the people who may use it. | The execution identity binding. Sand forbids "profile" and "persona" as names for an identity. |
-| Owner, `x-sand-principal` | Sand, Switchboard | `user:<object ID>`, or `agent:<identity>` for a sandbox with an agent identity. | The principal for rules and credentials at the gateway. A bot owner of a session is still proposed. |
+| Owner, `x-sand-principal` | Sand, Switchboard | `user:<object ID>`, or `agent:<identity>` for a sandbox with an agent identity. | The principal for rules and credentials at the gateway. A bot owner of a session exists since sand 0.18.0: an agent host (Agent Plane) makes sessions with the owner `agent:<identity>` (`sand@0.34.0 docs/agent-host.md` §3). |
 | Profile | Switchboard | A named narrowing of the rules, from the path `/mcp/<profile>`. | Candidate mechanism for persona restrictions at the gateway, but the caller chooses it today. See section 4. |
 | Labels | Sand, Switchboard, Orchestra | Key and value pairs on a Sand session. Switchboard rules can match `label.<key>`; Orchestra finds capabilities by `orchestra.*` labels. | Carries project and factory context. Sand sets them; the sandbox cannot. |
 | Capability | Orchestra | A row that lets one session use Orchestra tools for one project, person and work item, for 12 or 24 hours. | The nearest existing thing to an effective grant for a session, for Orchestra tools only. |
@@ -121,6 +128,10 @@ product, and this table maps it.
   - approval of destructive calls
   - write receipts
 
+  Still true at switchboard 0.14.1 (2026-12-13), with one change: since 0.12.0 Switchboard refuses a configuration
+  where rules with overlapping callers open the same upstream with different argument filters, and it audits the
+  admin changes of an agent identity's credential (`switchboard@0.14.1 CHANGELOG.md`, 0.12.0).
+
 **Orchestra today** (orchestra `main`, v5):
 
 - It has projects, work items with dependencies, manual dispatch, leads and delegation, capabilities, needs-you
@@ -128,10 +139,15 @@ product, and this table maps it.
 - It runs no runtime of its own; Sand runs all sessions.
 - It has no factories, stages, personas, role bindings, gates, budgets, artifacts, Teams integration or agent
   registry. The Orchestra rows in the table above are new work.
+- Still true at orchestra 5.4.0 (2026-12-13): leads are `owner_kind = 'person'` and shared project leads remain
+  reserved (`orchestra@5.4.0 docs/architecture.md`); Orchestra does not call Agent Plane
+  (`services/orchestra-control/src/app.ts`).
 
 The registry can start as a bounded module and API next to Orchestra. Its identifiers and contracts must work
 without a project. Make a separate service only when independent consumers, administration, or release and
 availability needs justify it. Do not make another credential store or authorization convention by default.
+*(2026-12-13: the registry is in Agent Plane, not next to Orchestra: [ADR 0007](adr/0007-agent-plane-owns-agents.md),
+`agents@d15c3d3`, schema `agentplane@0.10.1 src/registry/schema.ts`.)*
 
 The Teams adapter can deploy on its own for ingress and SDK compatibility, and still belong to Orchestra. Keep it
 outside the sandboxes.
@@ -179,14 +195,14 @@ authorization or an OAuth delegated grant.
 
 | Invariant | Status today |
 | --- | --- |
-| Enforce persona restrictions at tool and credential boundaries. Instructions and hidden tools are not security controls. | **Proposed.** No persona exists. A Switchboard profile narrows grants, but the sandbox chooses the path `/mcp/<profile>` and can leave it out. Sand must bind the profile to the session, or Switchboard must take it only from Sand. |
+| Enforce persona restrictions at tool and credential boundaries. Instructions and hidden tools are not security controls. | **Partial** (2026-12-13). Agent Plane has personas (`agentplane@0.10.1 src/registry/schema.ts`). For a run, the persona's `capabilities` become the Sand session policy, which Sand enforces in the Git proxy (agentplane 0.8.0, sand 0.23.0 R-15). The persona's `switchboardProfile` is not sent: Sand's session has no field for it (`agentplane@0.10.1 src/sand.ts`), and Switchboard still takes the profile from the path (`switchboard@0.14.1 docs/design.md`). |
 | Filter MCP discovery and authorize every MCP call. Bind grants to an authenticated session, not a name that the agent supplies. | **Partial.** Switchboard filters and checks every call. The session comes from `x-sand-session`, which Switchboard trusts from any `Switchboard.Relay` caller; nothing proves the session. |
-| Scope capabilities by resource and operation, not only by MCP server name. | **Partial.** Tiers and argument filters exist. A second matching rule with no filter makes a filter useless. There are no grants by resource and operation. |
+| Scope capabilities by resource and operation, not only by MCP server name. | **Partial.** Tiers and argument filters exist. Since switchboard 0.12.0 a configuration where a second matching rule would make a filter useless is refused. There are no grants by resource and operation. |
 | Prevent shell or API paths that go around Switchboard. | **Partial.** Sand's egress proxy and Git proxy control a sandbox with the credentials outside. Verify each connector that has a non-MCP path. |
 | Missing grants fail closed. Never fall back to a participant's credentials. | **Exists** in Switchboard (`no_rule`, `credential_missing`). Sand never gives a service an agent identity. |
 | Store the policy and definition version of a session. Check current entitlement and revocation at each protected operation. | **Partial.** Switchboard reads the current configuration version on every call, but it does not record it on the session. |
-| Distinguish work owner, human actor, approver and service caller. External writes use the agent identity, with human attribution where possible. | **Partial.** Sand records the prompt `author` and the owner. Switchboard audits owner and person, but `managed-identity` and `github-app` upstreams see one shared identity with no person. |
-| Shared inference uses approved team or platform funding. | **Proposed.** Every Sand session uses its owner's model logins; Orchestra has no project inference account. |
+| Distinguish work owner, human actor, approver and service caller. External writes use the agent identity, with human attribution where possible. | **Partial.** Sand records the prompt `author` and the owner; for an agent host, `x-sand-actor` on each change (sand 0.18.0) and the `x-via` service chain (sand 0.33.0). Switchboard audits owner and person, but `managed-identity` and `github-app` upstreams see one shared identity with no person. |
+| Shared inference uses approved team or platform funding. | **Partial** (2026-12-13). Every Sand session uses its owner's model logins. An agent owner has its own model login, which an administrator signs in (`sand admin agent-login`, sand 0.18.0), never a person's. Orchestra has no project inference account. |
 | An approval authorizes one concrete operation or pinned artifact, by an authorized responder, with a stable request ID. | **Partial.** Sand approvals: the first answer wins, a closed request gets 409. Switchboard has no approval step yet. |
 | A coordinator starts approved role bindings and reads permitted results without every downstream grant. | **Partial.** An Orchestra lead delegates through capabilities and gets no child grants. The lead belongs to a person. |
 | Read-only security research means no changes to inspected assets. Notifications and ticket writes are separate capabilities. | **Proposed** (as policy). The tiers support it. |
@@ -323,8 +339,8 @@ These are responsibilities, not final endpoint or schema names. The current stat
 
 | Boundary | Required contract | Status |
 | --- | --- | --- |
-| Registry/policy → consumers | Stable agent and persona IDs, versioned definitions, identity bindings for each environment, entitlement and effective-grant resolution | Proposed |
-| Orchestra → Sand | Start and resume work with a non-human owner, validated actor attribution, approved runtime, bounded policy, funding and correlation IDs | Partial: exists for a person owner only (`Sand.Service` + `x-sand-on-behalf-of`) |
+| Registry/policy → consumers | Stable agent and persona IDs, versioned definitions, identity bindings for each environment, entitlement and effective-grant resolution | Partial (2026-12-13): Agent Plane has the agent and persona IDs, identity bindings and the invoke check (`agentplane@0.10.1 src/registry/schema.ts`, `src/access.ts`, `GET /v1/agents`); definitions are versioned by git only, and there is no effective-grant resolution |
+| Orchestra → Sand | Start and resume work with a non-human owner, validated actor attribution, approved runtime, bounded policy, funding and correlation IDs | Partial: Orchestra uses a person owner only (`Sand.Service` + `x-sand-on-behalf-of`, orchestra 5.4.0). The non-human owner exists for an agent host (`Sand.AgentHost`, sand 0.18.0), which Agent Plane uses and Orchestra does not |
 | Sand → Switchboard | Prove execution and session provenance with no reusable gateway credential in the sandbox | Partial: the relay exists and nothing reusable is in the sandbox; the headers are trusted, not proved |
 | Policy authority → Switchboard | Resolve resource and action grants, with expiry and revocation. Labels and names from the agent are not authorization. | Proposed: grants come only from Switchboard's own configuration |
 | Teams adapter → Orchestra | Normalize authenticated events, authorize actors and bindings, deduplicate input, submit durable work | Proposed |
@@ -355,7 +371,9 @@ channel need serialized delivery and verification on pinned clients.
   owner. Do not go around these limits to simulate team ownership.
 - `docs/next-version-topics.md` §8 (decisions of 2026-11-30): a session has one owner, a person or a bot; a
   person session is never shared; multiplayer uses bot sessions with project inference; actor apart from owner;
-  `basedOn` input versions. Decided, not built.
+  `basedOn` input versions. Decided, not built. *(2026-12-13: that file is not in the public Sand repository. The
+  owner and actor rules are built as the agent host: `sand@0.34.0 docs/agent-host.md` §3 and §5; `basedOn` is not
+  required, §12.)*
 - `docs/mcp.md`, "Gateways" (0.11.0–0.13.0): `SAND_GATEWAYS`, `x-sand-principal`, `tokenResources`, `?load=`
   tool patterns, Switchboard deployed by default with its own Key Vault.
 - `docs/ui-architecture.md:609`: the earlier team-agent proposal is not built.
@@ -417,32 +435,49 @@ audience-aware authorization are the main platform work. The work items for each
 | 4. Factory composition and writes | Orchestra with the enforcement owners | Role bindings, artifact contracts, durable gates, code, review and operational roles, and concrete approval requests. Denied actions and uncertain external effects cannot bypass policy through retries. |
 | 5. Broader tools and governance | Switchboard, Orchestra, registry domain | More connectors, scheduled work, cross-project security agents, optional Agent 365 governance. Each capability has an explicit scope and verified enforcement. |
 
+Status of the build (2026-12-13): **Stage 1 is partial.** Two actors contribute to one agent-owned session with no
+personal credential through Agent Plane threads (agentplane 0.6.0 on sand 0.18.0); Switchboard does not yet refuse a
+principal that the session does not prove (the Stage 1 lists below). **Stage 2 is not started** (no Teams connector,
+`agentplane@0.10.1 README.md`). **Stage 3 is partial:** Agent Plane's registry has sponsors, personas, invoke and
+maintain lists, and changes by reviewed pull request (`agents@d15c3d3`); assignments, channel bindings, budgets and
+publication status do not exist. Stages 4 and 5 are not started.
+
 ### Stage 1 work for each product
 
 **Sand**
 
 - A bot (non-human) session owner, with the access rule of `docs/next-version-topics.md` §8: an actor uses a bot
-  session only if the bot's service authorizes that actor.
-- The actor of each command, recorded apart from the owner. Per-actor approval records.
-- Inference funded by the bot owner, not by a person's login.
-- The input version and the `basedOn` check on all commands.
-- On-behalf-of attribution in the Git proxy and GitHub operations of a bot session.
-- A proof of session provenance on the gateway relay that Switchboard can verify.
-- The Switchboard profile bound to the session (the persona), so that the sandbox cannot choose it.
+  session only if the bot's service authorizes that actor. **Exists** (sand 0.18.0, agent host; Agent Plane
+  authorizes the actor).
+- The actor of each command, recorded apart from the owner. Per-actor approval records. **Exists** for the actor
+  (sand 0.18.0, `x-sand-actor`, `prompts.author`); per-actor approval records not verified.
+- Inference funded by the bot owner, not by a person's login. **Partial:** a model login for the agent owner
+  (sand 0.18.0); no team or platform funding.
+- The input version and the `basedOn` check on all commands. **Proposed:** not required
+  (`sand@0.34.0 docs/agent-host.md` §12).
+- On-behalf-of attribution in the Git proxy and GitHub operations of a bot session. **Proposed:** "later work"
+  (`sand@0.34.0 docs/agent-host.md` §6).
+- A proof of session provenance on the gateway relay that Switchboard can verify. **Proposed.**
+- The Switchboard profile bound to the session (the persona), so that the sandbox cannot choose it. **Proposed.**
 
 **Switchboard**
 
-- Verify session provenance from Sand, not only the `Switchboard.Relay` role.
-- Take the profile from Sand for the sand interface; refuse a path profile that does not agree.
-- The `x-switchboard-*` caller facts to upstreams. (The `service:` adapter is dropped: [ADR 0005](adr/0005-one-bot-for-each-team.md).)
-- Grants with an expiry.
+- Verify session provenance from Sand, not only the `Switchboard.Relay` role. **Proposed** (switchboard 0.14.1
+  trusts the `x-sand-*` headers after the token check, `src/auth.ts`).
+- Take the profile from Sand for the sand interface; refuse a path profile that does not agree. **Proposed.**
+- The `x-switchboard-*` caller facts to upstreams. (The `service:` adapter is dropped: [ADR 0005](adr/0005-one-bot-for-each-team.md).) **Proposed.**
+- Grants with an expiry. **Proposed.**
 - Close the filter bypass: a rule with an argument filter must not be made useless by another matching rule.
-- Audit records for the credential changes of agent identities.
+  **Exists** (switchboard 0.12.0).
+- Audit records for the credential changes of agent identities. **Exists** (switchboard 0.12.0,
+  `admin.credential.put`, `admin.credential.delete`).
 
 **Orchestra**
 
-- Shared project leads with a bot owner (the reserved case), on top of the Sand bot owner.
+- Shared project leads with a bot owner (the reserved case), on top of the Sand bot owner. **Proposed**
+  (orchestra 5.4.0: still reserved).
 - The registry boundary: where agent definitions and personas live, with IDs that work without a project.
+  **Decided:** Agent Plane ([ADR 0007](adr/0007-agent-plane-owns-agents.md)); Orchestra does not call it yet.
 
 A factory template is configuration, not an authorization shortcut. Do not enable write workflows before the
 execution and tool boundaries enforce their restrictions.
@@ -482,16 +517,21 @@ Track these as end-to-end proofs, not as tests of source wiring:
 ## 12. Decisions still required
 
 - Which component first hosts the registry and policy API, and who owns its integration? Keep a contract that is
-  independent of projects, wherever it is hosted.
+  independent of projects, wherever it is hosted. **Answered (2026-12-13):** Agent Plane
+  ([ADR 0007](adr/0007-agent-plane-owns-agents.md)), registry `nquandt/agents`.
 - ~~What authenticated provenance and grant model does Switchboard support? Can the Sand relay carry it without a
   second credential model?~~ **Partly answered.** Switchboard authenticates Sand's relay with the app role
   `Switchboard.Relay` and takes the principal, session and labels from `x-sand-*` headers. Grants are its own
   rules. The relay carries this with no second credential model. **Still open:** how Sand proves the session, and
   if an outside policy authority is necessary or Switchboard's rules are enough.
 - How does Sand represent a bot owner, actor authorization and inference funding, and keep private sessions as they
-  are? §8 of `next-version-topics.md` gives the rules; the data model and API are open.
+  are? §8 of `next-version-topics.md` gives the rules; the data model and API are open. **Answered (2026-12-13):**
+  the agent host (sand 0.18.0, `sand@0.34.0 docs/agent-host.md` §3, §5 and §7): a synthetic owner
+  `agent:<identity>`, the actor that the host authorized, and a model login for the agent owner. Funding by the agent
+  identity is the direction (`docs/inference-gateway.md` §9), not built.
 - Which integrations enforce operation and resource scope downstream, and which need a broker to enforce it?
-  Switchboard's argument filters are the first broker; they are not yet safe against a second matching rule.
+  Switchboard's argument filters are the first broker; since switchboard 0.12.0 a configuration with a second
+  matching rule that would bypass a filter is refused.
 - What is the default Microsoft publication granularity: one discoverable team agent with personas, or distinct
   published agents where names and mentions justify them? Validate registrations and routing first.
 - Which channel and client versions support the threading, cards, streaming and history APIs that we need?

@@ -3,6 +3,11 @@
 Status: research note. It records what we learned and open questions. It is not a decision and not a plan of work.
 Revisit it before any work starts.
 
+Since written (2026-12-13): one case of the "policy-driven credential relay" of section 3 is built: package feeds
+([ADR 0014](../adr/0014-package-feeds-are-credentialed-routes.md); sand@0.34.0 `docs/package-feeds.md`). Still true at
+sand@0.34.0: `omp` is the only harness that a person can select (`src/harness/registry.ts`), and Azure has no egress
+allow-list (`src/backends/azure.ts`).
+
 | | |
 | --- | --- |
 | Written | 2026-12-03 |

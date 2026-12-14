@@ -23,14 +23,14 @@ work that needs more than one product.
 | [docs/testing.md](docs/testing.md) | Playbook: the end-to-end test of the POC after a deploy, step by step with the expected results |
 | [docs/contracts.md](docs/contracts.md) | Each boundary between the products, with its status (exists, partial, proposed) and the version that has it |
 | [docs/factory-identity.md](docs/factory-identity.md) | Proposal: agent identity, personas, factories and the Teams SDK |
-| [docs/agent-plane.md](docs/agent-plane.md) | Proposal: Agent Plane, the identity rule, pools, agent-to-agent calls, and the phases to move agents out of Sand |
+| [docs/agent-plane.md](docs/agent-plane.md) | Proposal: Agent Plane, the identity rule, pools, agent-to-agent calls, and the phases to move agents out of Sand (phases 0 and 1 built, 4 partial; Agent Plane 0.10.1) |
 | [docs/agent-onboarding.md](docs/agent-onboarding.md) | Design: the steps to add an agent, which product owns each, and which are manual (`agentplane agent new` does the registry part) |
 | [docs/adr/](docs/adr/) | Decisions that bind more than one product |
 | [docs/switchboard-gaps.md](docs/switchboard-gaps.md) | Switchboard against a reference design of a central MCP gateway: gaps that need research and decisions |
-| [docs/switchboard-standalone.md](docs/switchboard-standalone.md) | Plan: Switchboard in its own deployment and resource group (proposed) |
+| [docs/switchboard-standalone.md](docs/switchboard-standalone.md) | Plan: Switchboard in its own deployment and resource group (done: Switchboard deploys alone since 0.10.0) |
 | [docs/ideas/](docs/ideas/) | Ideas that are not planned, kept so that they are not lost: [an agent that reviews pull requests](docs/ideas/pr-review-agent.md), [agents as code](docs/ideas/agents-as-code.md) |
-| [docs/research/](docs/research/) | Research notes, not decisions: [Freehand and a bash-only agent in Sand](docs/research/freehand.md), [Azure AI Gateway as an optional backend](docs/research/azure-ai-gateway.md), [Typed, reliable results from agents](docs/research/typed-agent-runs.md) |
-| [dashboard/](dashboard/) | The platform dashboard ([ADR 0009](docs/adr/0009-platform-dashboard.md); deployed, `dashboard-v0.1.2`): deploys, versions, links, live status over iroh, compatibility; and the file each product copies to appear on it |
+| [docs/research/](docs/research/) | Research notes, not decisions: [Freehand and a bash-only agent in Sand](docs/research/freehand.md), [Azure AI Gateway as an optional backend](docs/research/azure-ai-gateway.md), [Typed, reliable results from agents](docs/research/typed-agent-runs.md), [a platform report for Footing](docs/research/footing-platform-report.md) and [guidance for Footing's POC](docs/research/footing-poc-guidance.md) (both 2026-12-08) |
+| [dashboard/](dashboard/) | The platform dashboard ([ADR 0009](docs/adr/0009-platform-dashboard.md); deployed, `dashboard-v0.1.3`): deploys, versions, links, live status over iroh, compatibility; and the file each product copies to appear on it |
 | [roadmap.md](roadmap.md) | The delivery stages, with their work items in Azure Boards |
 | [scripts/](scripts/) | `clone.ps1` and `clone.sh` clone or update the repositories in `scripts/repos.txt` into `repos/` (Git ignores it) |
 

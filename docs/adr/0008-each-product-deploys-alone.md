@@ -3,6 +3,10 @@
 **Status:** Accepted, 2026-12-04. Supersedes the hosting part of AP-8 in [agent-plane.md](../agent-plane.md) and the
 "`sand-ado-mcp-id` stays in `rg-sand`" line of [ADR 0003](0003-switchboard-standalone-product.md).
 
+Status of the build (2026-12-13): [ADR 0016](0016-images-in-ghcr.md) replaces the registry part. The products have no
+Azure Container Registry of their own; their images are in GHCR (sand@0.34.0, switchboard@0.14.0, orchestra@5.4.0,
+agentplane@0.10.1, footing@0.7.1, each `CHANGELOG.md`; dashboard-v0.1.3).
+
 ## Context
 
 Sand, Switchboard, Agent Plane and Orchestra are separate products. Each one can run without the others; they

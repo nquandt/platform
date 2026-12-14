@@ -2,6 +2,12 @@
 
 **Status:** Proposed, 2026-12-03.
 
+Status of the build (2026-12-13): Agent Plane is built and deployed (agentplane@0.10.1), and reads its definitions
+from the registry repository `nquandt/agents` (agents@d15c3d3), but the ADR is still proposed. `Sand.AgentHost`
+exists (sand@0.34.0 `src/contract/service.ts`). Not built: Orchestra does not call Agent Plane
+(orchestra@5.4.0 `services/orchestra-control/src/app.ts`); Sand has no pools, break-glass or retention release
+(sand@0.34.0 `docs/agent-host.md`).
+
 ## Context
 
 - Sand owns sandboxes, sessions, harnesses, inference, credential brokering and agent identities ([README](../../README.md)).

@@ -3,6 +3,9 @@
 **Status:** Accepted, 2026-12-07, by the owner. Follows the README table (Orchestra owns projects and work items) and
 [ADR 0007](0007-agent-plane-owns-agents.md) (Agent Plane owns agents).
 
+Status of the build (2026-12-13): built in sand 0.20.0: names are not unique, "Start fresh", and sandbox labels with
+filters (sand@0.34.0 `CHANGELOG.md`, 0.20.0).
+
 ## Context
 
 - A sandbox name in Sand must be unique among the sandboxes of a person that exist now. A second `platform` gets

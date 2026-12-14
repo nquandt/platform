@@ -3,6 +3,11 @@
 **Status:** Accepted, 2026-12-03. Proposed the same day. The owner accepted it: "move now, downtime OK". The move
 is done (see "Decision record").
 
+Status of the build (2026-12-13): the registry question (SD-2) is closed. Switchboard's images are in GHCR, with no
+Azure Container Registry ([ADR 0016](0016-images-in-ghcr.md); switchboard@0.14.0 `CHANGELOG.md`). So "its own
+registry" in "Release and deploy" below is no longer true. The "Deploy" line of [contracts.md](../contracts.md) is
+written (Sand → Switchboard, "Deploy").
+
 ## Context
 
 - Switchboard is a separate service in code. It imports no code of Sand or Orchestra, and it serves Sand's relay,

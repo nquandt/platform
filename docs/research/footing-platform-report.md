@@ -4,6 +4,15 @@ Answer to Footing's request of 2026-12. Status as of 2026-12-08. Versions: Sand 
 Agent Plane 0.7.2 (`nquandt/agentplane@6b6de3e`), Switchboard 0.11.1 (`nquandt/switchboard@b716d69`). Citations are
 `<repo>@<version> <path>`; `platform` is this repository.
 
+Since built (2026-12-13): many gaps below are closed. Agent Plane has a run API since 0.8.0: `POST /v1/runs` with
+run personas, input and output schemas, problem+json errors, the service role `AgentPlane.Invoke`, webhooks, an
+OpenAPI document and Footing's conformance suite in CI; artifacts always give 404 (agentplane@0.10.1 `docs/runs.md`).
+Runs for a person (`identity.mode: on-behalf-of`) are in agentplane 0.10.0 and sand 0.33.0. Sand has a server
+deadline and turn limit (0.23.0) and a repository list with read-only Git for a session (`policy.git`,
+`policy.repositories`, 0.32.0). Footing's judge runs on Agent Plane as the agent `footing` (agents@d15c3d3
+`agents/footing.yaml`), not as a direct model call ([ADR 0013](../adr/0013-agent-runs-typed-invoke-api.md), accepted
+2026-12-09, amendment 1). The tables keep the state of 2026-12-08.
+
 We could not read Footing's repository when we wrote this, so section 5 maps the field list in the request, not the full
 `docs/specs/agent-run-api.md`. [ADR 0013](../adr/0013-agent-runs-typed-invoke-api.md#footings-contract) now maps the full spec
 (footing@c4c1753) to the planned items.

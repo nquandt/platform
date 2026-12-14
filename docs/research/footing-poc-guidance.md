@@ -3,6 +3,13 @@
 2026-12-08. To read with [footing-platform-report.md](footing-platform-report.md) (the facts) and
 [ADR 0013](../adr/0013-agent-runs-typed-invoke-api.md) (what the platform plans, proposed).
 
+Since built (2026-12-13): [ADR 0013](../adr/0013-agent-runs-typed-invoke-api.md) was accepted on 2026-12-09 with
+amendments that change parts of this guidance: Judge is an agent run, not a direct model call (amendment 1), and
+the agent pushes its branch and opens the pull request (amendment 4). Agent Plane has the run API since 0.8.0
+(agentplane@0.10.1 `docs/runs.md`), and runs for a person since 0.10.0 (with sand 0.33.0). Sand has S5 (0.23.0) and
+S7 (0.32.0). Footing's agent `footing` is in the registry (agents@d15c3d3 `agents/footing.yaml`). The text below
+keeps the state of 2026-12-08.
+
 ## 1. Where the platform is
 
 - Sand (0.19.7) and Agent Plane (0.7.2) are a POC of one owner, in Central US. There is no onboarding date, SLA or

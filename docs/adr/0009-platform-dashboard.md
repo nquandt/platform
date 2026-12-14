@@ -4,6 +4,11 @@
 code: `dashboard/`) and follows [ADR 0008](0008-each-product-deploys-alone.md) (the dashboard deploys alone, in
 `rg-platform`).
 
+Status of the build (2026-12-13): built and deployed (`dashboard/`, dashboard-v0.1.3), but the ADR is still proposed.
+All five products register their deploys and run the status responder (the `PLATFORM_DASHBOARD_URL` step in the
+release workflow of sand, switchboard, orchestra, agentplane and footing; `platform-status.ts` in each). The
+dashboard has no registry of its own: its image is in GHCR ([ADR 0016](0016-images-in-ghcr.md)).
+
 ## Context
 
 - Each product releases alone on a tag and answers `GET /v1/version` with its version, its API version and

@@ -1,7 +1,8 @@
 # Agent Plane: architecture and plan
 
-Status: proposal, 2026-12-03; phases 0, 1 and the agent-owned runs of phase 4 are built (Agent Plane 0.9.3 runs in
-the POC, [releases.md](releases.md); the state of each boundary is in [contracts.md](contracts.md)). Decisions:
+Status: proposal, 2026-12-03. Status of the build (2026-12-13): phases 0, 1 and 4 are built; phases 2, 3 and 5 are
+not (§11). The current release is Agent Plane 0.10.1 ([releases.md](releases.md); the state of each boundary is in
+[contracts.md](contracts.md)). Decisions:
 [ADR 0006](adr/0006-private-work-is-the-person-shared-work-is-the-agent.md) (identity rule) and
 [ADR 0007](adr/0007-agent-plane-owns-agents.md) (product boundaries). Code: `nquandt/agentplane`; the registry is
 `nquandt/agents`. This page refines [factory-identity.md](factory-identity.md) §3 and §8; where
@@ -88,6 +89,13 @@ Rules that `agentplane check` enforces:
 - An environment names at least one pool. A pool of one person cannot host an agent (§6).
 - An elevation names a grant in `grants` and has a reason.
 
+**Exists** (2026-12-13): `agentplane@0.10.1 src/registry/schema.ts` and `src/registry/check.ts` enforce these rules;
+an elevation also needs `approvedBy`, a sponsor. The schema has more fields than the example above: `sandIdentity`
+for each environment, `invoke.services`, `capabilities`, and `runPersonas` with `repositories` (agentplane
+`docs/runs.md`). `check` also refuses an agent identity that is an invoking service. It does not yet check that one
+Sand identity belongs to one agent; only `agentplane agent new` checks that ([agent-onboarding.md](agent-onboarding.md)
+§5, question 5).
+
 ## 4. Access
 
 Three separate checks, each on the server:
@@ -102,6 +110,10 @@ Three separate checks, each on the server:
 
 **Elevation check (later phase).** For each declared grant, compare it with the access of the invoke group. A
 difference that `elevations` does not declare is an alert. Start with the declared grants and Switchboard rules.
+
+Status of the build (2026-12-13): checks 1 to 3 **exist** for the Agent Plane API (`agentplane@0.10.1
+src/access.ts`; A2A edges and one hop too). The Teams and Switchboard entry points do not exist yet (§8). The elevation
+check is **proposed**: `agentplane check` only checks that an elevation names a grant and a sponsor.
 
 ## 5. Conversations, logs and retention
 
@@ -118,6 +130,13 @@ difference that `elevations` does not declare is an alert. Start with the declar
   no unrecorded level for an agent.
 - **The feed shows only promoted results.** All conversations are recorded and searchable. Only results that a
   person promotes go to a channel or the team feed.
+
+Status of the build (2026-12-13): the conversation store and the relay of Sand's transcript **exist**
+(`agentplane@0.10.1`, README "What it has"). The retention contract is **proposed**: Sand lists "retention release"
+as not in scope (`sand@0.34.0 docs/agent-host.md` §1). Agent Plane keeps a run record for 7 days after its end
+(`expiresAt`, `AGENTPLANE_RUN_RETENTION_DAYS`, agentplane 0.8.0) and deletes the run's sandbox at its end (0.9.0). A
+run for a person (R-7, 0.10.0) is private to its caller and the person, not to the sponsors and auditors (agentplane
+`docs/runs.md`, "A run for a person").
 
 ## 6. Pools
 
@@ -138,6 +157,10 @@ A pool is a Sand backend with an owner and a placement policy.
 - Start with two pools: the existing backends for people, and one shared cloud pool. Add on-prem only for a real
   agent that needs it.
 
+Status of the build (2026-12-13): **partial**. The registry declares pools (`agents@d15c3d3 pools.yaml`: one pool,
+`cloud-shared`, the cloud backend of Sand), and `agentplane check` refuses a pool of one person for an agent. Sand
+has no pools and no placement policy (`sand@0.34.0 docs/agent-host.md` §1, "Not in scope: pools").
+
 ## 7. Agent-to-agent calls
 
 - **First as a Switchboard tool.** Agent Plane serves an MCP endpoint. Switchboard has it as an upstream, and each
@@ -150,6 +173,10 @@ A pool is a Sand backend with an owner and a placement policy.
 - **Access never grows across a hop.** The callee acts with its own identity in its own space.
 - **Company-wide agents** (for example a security agent) are agents that many definitions accept. Use a platform
   group that a team accepts once, and review that group with care.
+
+Status of the build (2026-12-13): the A2A access rules (both sides, one hop) **exist** in `agentplane@0.10.1
+src/access.ts`. The MCP endpoint with `<agent>__ask` tools is **proposed**: Agent Plane serves only the run output
+tools (`/v1/run-tools/mcp`), and Switchboard has no Agent Plane upstream.
 
 ## 8. Channels
 
@@ -165,6 +192,11 @@ A pool is a Sand backend with an owner and a placement policy.
 
 External (public) agents are out of scope. Agent Plane is for internal use only.
 
+Status of the build (2026-12-13): only the Agent Plane web UI **exists** (chats, rooms and threads with mentions,
+agentplane 0.6.0). Services call typed runs (§10), not a chat channel. Teams, M365 Copilot, the Switchboard tool, A2A,
+Orchestra and embedded chat are **proposed** (`agentplane@0.10.1 README.md`: "no Teams connector yet";
+`orchestra@5.4.0 services/orchestra-control/src/app.ts`: "Orchestra does not call Agent Plane").
+
 ## 9. What moves out of Sand
 
 | Today in Sand (0.17.0) | Moves to | Stays in Sand |
@@ -176,37 +208,48 @@ External (public) agents are out of scope. Agent Plane is for internal use only.
 | Identity name → client ID, Git policies, App names | Generated from the definition into Sand settings, later read from Agent Plane | Token brokering, Git proxy, Azure forward, gateway agent tokens |
 | A sandbox owner is always a person | Agent Plane owns agent sessions (`Sand.AgentHost`) | Owner kinds `user:` and `agent:`, actor apart from owner (roadmap item 2) |
 
+Status of the build (2026-12-13), Sand 0.34.0:
+
+- **Done:** the agent host (`Sand.AgentHost`, owner `agent:<identity>`, `x-sand-actor`; sand 0.18.0); a person gets
+  403 `identity_hosted` for a hosted identity (0.18.0); `--identity` is removed from `sand new` and `sand agent --new`
+  (0.20.0). Since 0.33.0 (R-7) a host with the mode `app` can also make a session that a person owns
+  (`sand@0.34.0 docs/agent-host.md` §15).
+- **Not done:** `sand identities` is still there, marked "Preview ... They move to Agent Plane"
+  (`sand@0.34.0 src/cli/usage.ts`). `AgentIdentity.users` and `local` are still in the settings
+  (`src/control/agents.ts`). The identities file and `agentHost.identities` are still written by hand, not generated
+  from the definition ([agent-onboarding.md](agent-onboarding.md), steps 2a to 2c).
+
 ## 10. Contracts
 
 | Boundary | Contract | Status |
 | --- | --- | --- |
 | Registry → Agent Plane | YAML files, schema in `nquandt/agentplane`, checked by `agentplane check` | Exists (`nquandt/agents` publishes to Agent Plane's file share on a push to `main`) |
 | Agent Plane → Sand | App role `Sand.AgentHost`; create a sandbox and session with owner `agent:<name>`; `x-sand-actor` on each command; read logs and events of owned sessions | Exists (Sand 0.19.1, [contracts.md](contracts.md)) |
-| Services and Orchestra → Agent Plane | The run contract of [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md): `POST /v1/runs` with input, actor, correlation ID → status; result; artifacts; log | Exists for agent-owned runs (Agent Plane 0.8.0); Orchestra does not use it yet |
+| Services and Orchestra → Agent Plane | The run contract of [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md): `POST /v1/runs` with input, actor, correlation ID → status; result; artifacts; log | Exists for agent-owned runs (Agent Plane 0.8.0) and for runs for a person (R-7, Agent Plane 0.10.0 with Sand 0.33.0). Orchestra does not use it (orchestra 5.4.0); Footing does (`footing@0.7.1 packages/adapters/agent-run-http`) |
 | Agent Plane → Switchboard | Agent Plane as an MCP upstream; tools `<agent>__ask`; rules from definitions | Proposed |
 | Switchboard → Agent Plane callers | Caller facts (`x-switchboard-*`, roadmap item 10); the callee checks invoke again | Proposed |
 | Teams SDK → Agent Plane | Authenticated activities, channel bindings, threads, cards | Proposed |
 
 ## 11. Phases
 
-| Phase | Work | Exit condition |
-| --- | --- | --- |
-| 0. Scaffold | Schema, loader, `agentplane check`, invoke and A2A decisions, read API (`GET /v1/agents`), Entra and dev auth, tests | Done when `bun test` passes and an example registry checks clean |
-| 1. Agent sessions on Sand | Sand: `Sand.AgentHost`, owner `agent:`, actor apart (roadmap item 2), deprecate `--identity`. Agent Plane: conversation store, `POST /v1/agents/{id}/conversations`, relay of events and logs | Two people talk to one agent conversation; an unauthorized person is refused; no personal credential is used |
-| 2. Agents as tools | Agent Plane MCP endpoint; Switchboard `group` attribute and rules from definitions | A person's harness calls `supply__ask` through Switchboard; a person outside the invoke group does not see the tool |
-| 3. Teams and M365 Copilot | Teams SDK connector in Agent Plane | One agent in a channel and in private chat, with correct visibility |
-| 4. Runs | The run contract for services and Orchestra ([ADR 0013](adr/0013-agent-runs-typed-invoke-api.md)); Orchestra invokes agents through it; decide personal leads (AP-4) | A service gets typed output from an agent run; Orchestra has no agent-session calls to Sand |
-| 5. Pools, retention, governance | Sand pools and placement; retention contract; elevation check; break-glass; embedded chat | An agent runs on a team pool; an undeclared elevation makes an alert |
+| Phase | Work | Exit condition | Status (2026-12-13) |
+| --- | --- | --- | --- |
+| 0. Scaffold | Schema, loader, `agentplane check`, invoke and A2A decisions, read API (`GET /v1/agents`), Entra and dev auth, tests | Done when `bun test` passes and an example registry checks clean | **Done.** `agentplane@0.10.1 src/registry/`, `src/access.ts`, `src/auth.ts`; `agents@d15c3d3` checks in CI (`.github/workflows/check.yml`) |
+| 1. Agent sessions on Sand | Sand: `Sand.AgentHost`, owner `agent:`, actor apart (roadmap item 2), deprecate `--identity`. Agent Plane: conversation store, `POST /v1/agents/{id}/conversations`, relay of events and logs | Two people talk to one agent conversation; an unauthorized person is refused; no personal credential is used | **Done.** Sand 0.18.0 (agent host, actor) and 0.20.0 (`--identity` removed); Agent Plane chat API, rooms and threads with mentions (0.6.0). Agent Plane `docs/design.md` "Next phases" still lists a test against the real Sand agent host as to do |
+| 2. Agents as tools | Agent Plane MCP endpoint; Switchboard `group` attribute and rules from definitions | A person's harness calls `supply__ask` through Switchboard; a person outside the invoke group does not see the tool | **Not started.** No `<agent>__ask` endpoint in agentplane 0.10.1; Switchboard 0.14.1 rules match `interface`, `owner`, `label.*`, `sand.*`, no `group` (`docs/rules.md`) |
+| 3. Teams and M365 Copilot | Teams SDK connector in Agent Plane | One agent in a channel and in private chat, with correct visibility | **Not started.** `agentplane@0.10.1 README.md`: "no Teams connector yet" |
+| 4. Runs | The run contract for services and Orchestra ([ADR 0013](adr/0013-agent-runs-typed-invoke-api.md)); Orchestra invokes agents through it; decide personal leads (AP-4) | A service gets typed output from an agent run; Orchestra has no agent-session calls to Sand | **Partial.** Typed runs, output tools, webhooks and resume (0.8.0), sandbox delete at the end (0.9.0), runs for a person (R-7, 0.10.0); Footing uses them. Orchestra does not call Agent Plane (orchestra 5.4.0), and AP-4 is open |
+| 5. Pools, retention, governance | Sand pools and placement; retention contract; elevation check; break-glass; embedded chat | An agent runs on a team pool; an undeclared elevation makes an alert | **Not started.** Only the registry `pools.yaml` (§6) and run retention (`expiresAt`, 0.8.0). Sand has no pools, retention release or break-glass (`sand@0.34.0 docs/agent-host.md` §1) |
 
 ## 12. Open decisions
 
 | ID | Question |
 | --- | --- |
-| AP-1 | **Decided (2026-12-04):** a new repository, `nquandt/agents`. Open: who approves its pull requests (CODEOWNERS for each agent folder is the proposal). |
-| AP-2 | Group checks: from the token's `groups` claim, or from Microsoft Graph (the claim has a limit on the number of groups)? |
+| AP-1 | **Decided (2026-12-04):** a new repository, `nquandt/agents`. Open: who approves its pull requests (CODEOWNERS for each agent folder is the proposal). Today (2026-12-13) `agents@d15c3d3 .github/CODEOWNERS` has a default owner and a line for `agent-sandbox`, none for `footing`. |
+| AP-2 | Group checks: from the token's `groups` claim, or from Microsoft Graph (the claim has a limit on the number of groups)? Today (2026-12-13): the `groups` claim only; with a group overage a group entry gives no access (`agentplane@0.10.1 src/auth.ts`, `src/access.ts` `memberOf`). |
 | AP-3 | **Decided (2026-12-04):** SQLite first (`bun:sqlite`, one instance). Move to Postgres before more than one replica. |
 | AP-4 | Orchestra's personal lead sessions: drop them, or keep a narrow Sand path for a person's own sandbox? |
-| AP-5 | Inference funding for agent sessions (roadmap item 3): one account for each agent, for each team, or for the platform? The Sand design (sand `docs/agent-host.md` §7) recommends that the agent identity pays through an Entra token. |
+| AP-5 | Inference funding for agent sessions (roadmap item 3): one account for each agent, for each team, or for the platform? The Sand design (sand `docs/agent-host.md` §7) recommends that the agent identity pays through an Entra token. Today (2026-12-13): an administrator signs in a model login for each agent owner (`sand admin agent-login`, sand 0.18.0); a run for a person uses the person's logins (sand 0.33.0). Sand's direction (2026-12-11) is an `endpoint` provider with `entra` auth for the agent identity (`sand@0.34.0 docs/inference-gateway.md` §9). |
 | AP-6 | When do we add real A2A behind the Switchboard tool, and which version of the protocol? |
-| AP-7 | Retention: how long, who are auditors, and does Sand keep logs or export them? |
-| AP-8 | **Decided (2026-12-04), changed by [ADR 0008](adr/0008-each-product-deploys-alone.md):** Agent Plane deploys alone in `rg-agentplane`: its own registry, environment `agentplane-env`, one replica, SQLite and the agent registry on the Azure Files share `agentplane` (`/data`). Managed identity `agentplane-id` (client `<agentplane-id-client-id>`) has `AcrPull` on its own registry and the Sand app role `Sand.AgentHost`. Entra app "Agent Plane (POC)" (`<agentplane-app-id>`) (scope `AgentPlane.Use`, role `AgentPlane.Auditor`). A tag deploys it (`release.yml`, Entra app `agentplane-deploy`). `nquandt/agents` publishes the registry to the share (`publish.yml`, Entra app `agents-publish`). |
+| AP-7 | Retention: how long, who are auditors, and does Sand keep logs or export them? Open. Only run records have a retention today (7 days after the end, agentplane 0.8.0). |
+| AP-8 | **Decided (2026-12-04), changed by [ADR 0008](adr/0008-each-product-deploys-alone.md):** Agent Plane deploys alone in `rg-agentplane`: its own registry, environment `agentplane-env`, one replica, SQLite and the agent registry on the Azure Files share `agentplane` (`/data`). Managed identity `agentplane-id` (client `<agentplane-id-client-id>`) has `AcrPull` on its own registry and the Sand app role `Sand.AgentHost`. Entra app "Agent Plane (POC)" (`<agentplane-app-id>`) (scope `AgentPlane.Use`, role `AgentPlane.Auditor`). A tag deploys it (`release.yml`, Entra app `agentplane-deploy`). Changed by [ADR 0016](adr/0016-images-in-ghcr.md) (Agent Plane 0.10.1): the image is `ghcr.io/nquandt/agentplane:<tag>`; there is no own registry and no `AcrPull` role. `nquandt/agents` publishes the registry to the share (`publish.yml`, Entra app `agents-publish`). |

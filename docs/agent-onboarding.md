@@ -1,7 +1,13 @@
 # Agent onboarding
 
 Status: design, 2026-12-04. The registry step is built (`agentplane agent new`, Agent Plane 0.3.0). The other steps
-are by hand. Context: [agent-plane.md](agent-plane.md), [ADR 0005](adr/0005-one-bot-for-each-team.md),
+are by hand.
+
+Status of the build (2026-12-13), checked against `agentplane@0.10.1 src/onboard.ts` and `agents@d15c3d3 README.md`:
+the command, its flags and the steps that it prints match this page. Only step 0 (and the publish after the merge in
+step 4) is automated; steps 1 to 3, the pull request of step 4 and step 5 are still by hand. §4 is still all
+proposed. Two differences: the printed Switchboard deploy command has no `--ref` (step 3a), and the bundle's
+`tools/VERSION` is out of date (§3). Context: [agent-plane.md](agent-plane.md), [ADR 0005](adr/0005-one-bot-for-each-team.md),
 [ADR 0007](adr/0007-agent-plane-owns-agents.md), [releases.md](releases.md).
 
 ## 1. What an agent needs
@@ -52,7 +58,7 @@ Facts found in the code and docs (2026-12-04):
 | 2b | Add the identity to `agentHost.identities` of `agentplane` in the profile | Sand | Sand operator | Manual (one line, printed) |
 | 2c | Update the secrets `SAND_POC_IDENTITIES`, `SAND_POC_PROFILE`; run `deploy-poc.yml` on the current tag | Sand | Sand operator | Manual trigger, automated deploy |
 | 2d | Model login: `sand admin agent-login <identity> github-copilot` | Sand | A Sand admin, with a service account | **Manual**: a device code |
-| 3a | Optional: add `{ name, clientId }` to `SWITCHBOARD_IDENTITIES`; run `release.yml` on the current tag | Switchboard | Switchboard operator | Manual trigger |
+| 3a | Optional: add `{ name, clientId }` to `SWITCHBOARD_IDENTITIES`; run `release.yml` on the current tag (`gh workflow run release.yml --ref v<tag> -f tag=v<tag>`: the environment `poc` accepts only tag refs, `switchboard@0.14.1 docs/deploy.md`; the command that `agent new` prints has no `--ref`) | Switchboard | Switchboard operator | Manual trigger |
 | 3b | Rules for `agent:<identity>` (only when the `agent:*` rules are not enough) | Switchboard | Switchboard admin (`Switchboard.Admin`) | Manual, admin area |
 | 3c | GitHub App installation for the owner (only for an App other than `sand-agents-dev`, ADR 0005) | Switchboard, GitHub | GitHub org owner, Switchboard admin | Manual, may need the App's install consent |
 | 3d | Azure DevOps | Switchboard | — | Nothing per agent (shared `switchboard-ado-id`) |
@@ -64,14 +70,19 @@ whose conversations fail: Sand refuses an owner that its host does not list.
 
 ## 3. `agentplane agent new`
 
-In `nquandt/agentplane` (0.3.0), and in `nquandt/agents` as `bun tools/agentplane.js agent new` once the bundle is
-rebuilt:
+In `nquandt/agentplane` (since 0.3.0; checked against 0.10.1), and in `nquandt/agents` as
+`bun tools/agentplane.js agent new`. The bundle has the command since `agents@d15c3d3` (built from Agent Plane 0.10.0,
+commit message); its `tools/VERSION` still says v0.8.0. The synopsis:
 
 ```bash
 agentplane agent new <id> --registry <agents repo> --description <text> --team <id> --sponsor <object ID> \
   --invoke-group <group ID> [--grant github:read] [--grant ado:read] [--github-app sand-agents-dev] \
   [--git-repo owner/name] [--tenant <tenant ID>] [--entra-agent-id <client ID>] [--dry-run]
 ```
+
+`--registry` defaults to the current folder. `--invoke-user <object ID>` can replace `--invoke-group`. More options
+(`--maintainer-group`, `--maintainer-user`, `--visibility`, `--env`, `--sand-identity`, `--pool`, `--persona`,
+`--blueprint`, `--blueprint-key`) are in `agentplane agent new --help` (`agentplane@0.10.1 src/onboard.ts` `USAGE`).
 
 - Input is flags only, no prompts. Defaults: display name from the ID, `--env dev`, `--sand-identity <id>-<env>`, the
   one pool that hosts agents, a persona `default`, the blueprint `sand-agents-<env>` with the key `<env>`.
@@ -85,6 +96,10 @@ agentplane agent new <id> --registry <agents repo> --description <text> --team <
 - It executes nothing outside the registry folder: no identity, no login, no deploy.
 
 ## 4. What could be automated later
+
+Status (2026-12-13): none of these is built. Sand still reads its identities and profile from deploy secrets
+(`sand@0.34.0 .github/workflows/deploy-poc.yml`), and `setup-identities.ts` is still marked "DRAFT"
+(`sand@0.34.0 scripts/setup-identities.ts`).
 
 | Step | How | Blocker |
 | --- | --- | --- |
@@ -106,6 +121,6 @@ Each question is an Issue in Azure Boards, with the tag `decision`.
 4. **Who may make identities.** Is the sponsor's approval in the registry PR enough to run step 1, or must the
    platform owner approve each identity?
 5. **Registry check.** Make "one identity for one agent" a rule of `agentplane check` (today only `agent new` checks
-   it)?
+   it; still true in `agentplane@0.10.1 src/registry/check.ts`)?
 6. **Sand config source.** Keep the identities file and profile on the owner's computer, or move them into a repo
    so that step 2 is a PR?

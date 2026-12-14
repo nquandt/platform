@@ -6,6 +6,11 @@ we thought of Foundry), team inference (instead of Sand's gateway) or MCP (inste
 our products expose so that the swap is plug and play? We keep building our own products. This note is about the
 seams.
 
+Since written (2026-12-13): sand `docs/inference-gateway.md` exists as a design (approved direction, not built;
+sand@0.34.0 `docs/inference-gateway.md`, Sand ADR 0001). For row 4 of section 5, a run persona of Agent Plane can now
+name its model (`model`, `models`), so the deployment-wide `AGENTPLANE_SAND_MODEL` is only the default
+(agentplane@0.10.1 `src/registry/schema.ts`); there is still no inference endpoint for each agent.
+
 | | |
 | --- | --- |
 | Written | 2026-12-08 |

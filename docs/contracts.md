@@ -1,10 +1,11 @@
 # Contracts between the products
 
-Status as of 2026-12-09. Versions: Sand 0.23.1, Switchboard 0.11.1, Agent Plane 0.9.0, Footing 0.1.3, Orchestra
-5.2.0. Checked again 2026-12-11 against the POC of [releases.md](releases.md) (Sand 0.30.0, Switchboard 0.13.0,
-Agent Plane 0.9.3, Footing 0.4.0, Orchestra 5.3.0): the releases between name no change to these boundaries, except
-that Footing registers with the platform dashboard from 0.4.0 (last row). The Orchestra → Sand section was written at Sand 0.16.3; its code
-references are of that version.
+Status as of 2026-12-13. Versions: Sand 0.34.0, Switchboard 0.14.1, Agent Plane 0.10.1, Footing 0.7.1, Orchestra
+5.4.0, platform dashboard 0.1.3 (the release tags; see [releases.md](releases.md)). Each row and section below was checked
+against these versions. The boundaries that changed since the check of 2026-12-11 (Sand 0.30.0, Agent Plane 0.9.3) are
+runs for a person (Sand 0.33.0, Agent Plane 0.10.0) and the session repository list S7 (Sand 0.32.0). The Orchestra →
+Sand section was written at Sand 0.16.3; a code reference marked `sand@0.16.3` is of that version, and the claim still
+holds at 0.34.0.
 
 **Exists**: shipped and documented in the product. **Partial**: shipped, with a known gap. **Proposed**: not built.
 
@@ -12,24 +13,25 @@ references are of that version.
 
 | Boundary | Status | Where it is defined |
 | --- | --- | --- |
-| Orchestra → Sand: start and control sessions | Exists | sand `docs/service-callers.md`; orchestra `docs/architecture.md`, "Work-item dispatch sessions" |
+| Orchestra → Sand: start and control sessions | Exists. Orchestra 5.4.0 sends no `policy.repositories` (S7) yet; Sand 0.34.0 still accepts that, with the header `x-sand-deprecation: policy-required-next-minor` | sand `docs/service-callers.md`; orchestra `docs/architecture.md`, "Work-item dispatch sessions" |
 | Sand → Orchestra: the event feed | Exists | sand `docs/service-callers.md` (A7, `GET /v1/events`) |
 | Sand → Orchestra: agent tools (relay MCP) | Exists | orchestra `docs/architecture.md`, "Agent tools" (`POST /sand-relay/mcp`) |
-| Sand → Switchboard: the gateway relay | Partial | sand `docs/mcp.md`, "Gateways"; switchboard `docs/deploy.md`, "After the deploy: Sand" |
+| Sand → Switchboard: the gateway relay | Partial: no proof of session provenance (below) | sand `docs/mcp.md`, "Gateways"; switchboard `docs/deploy.md`, "After the deploy: Sand" |
 | Sand → Switchboard: agent tokens for upstreams | Exists | sand `docs/mcp.md`, "Agent identities and the gateway" (since 0.12.1) |
-| Orchestra → Switchboard | Proposed | switchboard `docs/design.md`, "Orchestra (later)" |
+| Orchestra → Switchboard | Proposed (switchboard@0.14.1 `README.md`: Switchboard calls no Orchestra API) | switchboard `docs/design.md`, "Orchestra (later)" |
 | Switchboard → Orchestra (Orchestra as an upstream) | Proposed | switchboard `docs/design.md`, "Orchestra (later)" |
 | Non-human (bot) owner of a Sand session | Exists: the agent owner `agent:<identity>` of an agent host (Sand 0.18.0) | sand `docs/agent-host.md` |
-| Policy authority → Switchboard | Proposed | [factory-identity.md](factory-identity.md) §8 |
-| Teams adapter ↔ Orchestra | Proposed; replaced by Teams SDK → Agent Plane | [factory-identity.md](factory-identity.md) §8, [agent-plane.md](agent-plane.md) §10 |
+| Policy authority → Switchboard | Proposed: grants come only from Switchboard's own configuration (switchboard@0.14.1 `docs/rules.md`) | [factory-identity.md](factory-identity.md) §8 |
+| Teams adapter ↔ Orchestra | Proposed; replaced by Teams SDK → Agent Plane, which is not built (agentplane@0.10.1 `README.md`: no Teams connector yet) | [factory-identity.md](factory-identity.md) §8, [agent-plane.md](agent-plane.md) §10 |
 | Agent Plane → Sand: agent-owned sandboxes (`Sand.AgentHost`) | Exists (Sand 0.19.1, Agent Plane 0.7.x; added 2026-12-08). Session limits, the session Git policy and the end-of-run sandbox delete: Sand 0.23.0, Agent Plane 0.9.0 | sand `docs/agent-host.md` §11, §13, §14 |
-| Services → Agent Plane: runs (agent-owned, `POST /v1/runs`, app role `AgentPlane.Invoke`) | Exists (Agent Plane 0.8.0; Footing 0.1.x calls it for the judge) | [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md); agentplane `docs/runs.md` |
-| Sand → Agent Plane: the run tools (the host's relay, `/v1/run-tools/mcp`) | Exists (Sand 0.23.0, Agent Plane 0.8.0). Sand's managed identity needs `AgentPlane.Invoke` | sand `docs/agent-host.md` §14 |
+| Agent Plane → Sand: the agent host acts for a person (R-7, `"modes": ["agent-host", "app"]`, `x-sand-on-behalf-of`, `x-via`) | Exists (Sand 0.33.0, Agent Plane 0.10.0) | sand `docs/agent-host.md` §15; sand `docs/service-callers.md`, "An agent host that acts for a person (R-7)" |
+| Services → Agent Plane: runs (`POST /v1/runs`, app role `AgentPlane.Invoke`) | Exists. Agent-owned runs: Agent Plane 0.8.0 (Footing's judge). Runs for a person (`identity: { mode: "on-behalf-of", subject }`, feature `identity.on-behalf-of`): Agent Plane 0.10.0 with Sand 0.33.0 (Footing's Draft, footing@0.7.1 `packages/agent-tasks/src/propose.ts`). Artifacts (S6) are not there: `GET /v1/runs/{id}/artifacts/{name}` is always 404 | [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md); agentplane `docs/runs.md`, "A run for a person (R-7)" |
+| Sand → Agent Plane: the run tools (the host's relay, `/v1/run-tools/mcp`) | Exists (Sand 0.23.0, Agent Plane 0.8.0). Sand's managed identity needs `AgentPlane.Invoke`. From Agent Plane 0.10.0 the principal must be the run's owner (`agent:<identity>` or `user:<object ID>`) | sand `docs/agent-host.md` §14 |
 | Agent Plane → services: run webhooks (Entra token of Agent Plane's identity) | Exists (Agent Plane 0.8.0) | agentplane `docs/runs.md`, "Webhooks" |
 | Sand: an agent identity that is also a service of Agent Plane (one shared identity) | Exists as a POC choice; the deny list `tokenAudienceDeny` (Sand 0.23.0) closes the token risk | sand `docs/agent-identity.md`, "A managed identity as an agent identity" |
-| Services → Sand: runs owned by a person (service caller) | Partial: the session path exists (preview); S1 to S8 of ADR 0013 are proposed | sand `docs/service-callers.md`; [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md) |
-| Agent Plane → Switchboard: agents as tools | Proposed | [agent-plane.md](agent-plane.md) §7 |
-| Each product → platform dashboard: deploys (`POST /v1/deployments`) and status (iroh `platform/status/1`) | Exists for Sand, Switchboard, Agent Plane, Orchestra and Footing from 0.4.0 (with `GET /v1/version`; each version in [releases.md](releases.md)) | [ADR 0009](adr/0009-platform-dashboard.md), [dashboard/README.md](../dashboard/README.md) |
+| Services → Sand: runs owned by a person (service caller, ADR 0013 S1 to S8) | Partial. The service-caller path is still preview (sand@0.34.0 `docs/service-callers.md`). Exists: S1 (`repos` with `ref` and `depth`, Sand 0.22.0), S5 (Sand 0.23.0), S7 (`policy.repositories`, Sand 0.32.0). Partial: S8 (usage rows per session, `GET /v1/usage?session=`, for the service's own sandboxes; no usage in a run result). Proposed: S2, S3, S4 (agentplane@0.10.1 `docs/runs.md`: "Sand has no tool profile yet"), S6 | sand `docs/service-callers.md`, `docs/git.md` "The policy of a session", `docs/control-plane.md`; [ADR 0013](adr/0013-agent-runs-typed-invoke-api.md) |
+| Agent Plane → Switchboard: agents as tools | Proposed (Agent Plane phase 2; agentplane@0.10.1 `README.md`: Agent Plane calls Switchboard only to wake it) | [agent-plane.md](agent-plane.md) §7 |
+| Each product → platform dashboard: deploys (`POST /v1/deployments`) and status (iroh `platform/status/1`) | Exists for Sand, Switchboard, Agent Plane, Orchestra, and Footing from 0.4.0 (with `GET /v1/version`; each version in [releases.md](releases.md)); dashboard 0.1.3 | [ADR 0009](adr/0009-platform-dashboard.md), [dashboard/README.md](../dashboard/README.md) |
 
 ## Orchestra → Sand
 
@@ -41,8 +43,13 @@ references are of that version.
 - **Inference.** The person's own model logins. There is no inference account for a project.
 - **Idempotency.** `clientRequestId` on each create and each prompt. A retry gets the first result.
 - **Limits that matter for shared work.** Sand refuses an agent identity, `env` and `egress` from a service
-  (sand@0.16.3 `src/control/service.ts:2607-2610`). The owner of a session is always the calling person
-  (`src/control/sessions/api.ts:650`).
+  (sand@0.16.3 `src/control/service.ts:2607-2610`; at sand@0.34.0 `src/control/service.ts:3692-3696`). The owner of a
+  session is always the calling person (sand@0.16.3 `src/control/sessions/api.ts:650`).
+- **The repository list (S7).** From Sand 0.32.0 an app-only service that makes a session with a sandbox must send
+  `policy.git` and `policy.repositories`. Sand 0.34.0 still makes the session without them and answers with
+  `x-sand-deprecation: policy-required-next-minor` (`APP_RUN_POLICY_REQUIRED` is `false`, as Orchestra does not send
+  the policy yet). The release that ends this window breaks Orchestra's dispatch until Orchestra sends the policy
+  (sand@0.34.0 `docs/service-callers.md`, "The window").
 
 ## Sand → Orchestra
 
@@ -60,7 +67,8 @@ references are of that version.
   `<control>/relay/<name>/mcp`. Sand adds a token of its managed identity (app role `Switchboard.Relay`) and
   `x-sand-principal`, `x-sand-user`, `x-sand-sandbox`, `x-sand-session`, `x-sand-labels`, `x-sand-request-id`.
 - **Principal.** `x-sand-principal` is `user:<object ID>`, or `agent:<identity>` for a sandbox with an agent
-  identity. The sandbox cannot set it. Switchboard uses it as the owner for rules and credentials.
+  identity. A sandbox that an agent host makes for a person (R-7, Sand 0.33.0) is the person's, so its principal is
+  `user:<object ID>`. The sandbox cannot set it. Switchboard uses it as the owner for rules and credentials.
 - **Agent tokens.** With `tokenResources`, Sand gets a token of the sandbox's agent identity for each Entra resource
   and sends it as `x-switchboard-upstream-token`. Switchboard checks that the token is for the agent identity of
   the owner. Entra has no on-behalf-of exchange for an app token, so this is the only way. Azure DevOps cannot add
@@ -77,12 +85,15 @@ references are of that version.
 
 **The gap (partial).** Switchboard trusts the `x-sand-*` headers from any caller with `Switchboard.Relay`. Nothing
 proves that a call came from the sandbox and the session that the headers name. A faulty or compromised relay can
-send any `user:` or `agent:` principal. A proof of session provenance is Stage 1 work; see
-[factory-identity.md](factory-identity.md) §8.
+send any `user:` or `agent:` principal. A proof of session provenance is Stage 1 work (roadmap items 6 and 8); see
+[factory-identity.md](factory-identity.md) §8. Checked 2026-12-13: neither sand@0.34.0 nor switchboard@0.14.1 has it
+(no provenance code in `src/`). The egress tickets of Sand 0.32.0 bind a sandbox's calls to Sand's own paths; they do
+not reach Switchboard.
 
 ## Switchboard: what a caller gets
 
-Reference for the other contracts (switchboard@0.7.0; the argument filters: switchboard `main` after 0.11.1).
+Reference for the other contracts. Written at switchboard@0.7.0; checked again at switchboard@0.14.1, where each item
+below still holds.
 
 - **Adapters** (`src/auth.ts`): `sand` (app role `Switchboard.Relay`), person (scope `Switchboard.Use`, with
   on-behalf-of for `entra` upstreams), agent identity (app role `Switchboard.Agent`), dev. There is no `service:`
@@ -93,10 +104,14 @@ Reference for the other contracts (switchboard@0.7.0; the argument filters: swit
 - **Profiles.** A caller can name a profile. A profile can only narrow the grants. An unknown profile gives nothing.
 - **Argument filters.** Allow or deny the values of one argument of a tool. A filter limits only its own rule. Up to
   0.11.1, a second matching rule with no filter makes it useless (the linter warns `filter_bypassed`). From 0.12.0
-  (switchboard #56, roadmap item 12; in the POC since 2026-12-09), Switchboard refuses a configuration in which rules
+  (switchboard #56, roadmap item 12), Switchboard refuses a configuration in which rules
   with overlapping callers open the same upstream with different argument filters.
 - **Fail closed.** No rule: no tools. No credential for the owner: `credential_missing`. A denial has a reason code.
 - **Audit.** `tool.call` with owner, person, interface, sandbox, session, labels, profile, tool, tier and outcome.
-  No arguments, results or credentials. Kept 90 days.
-- **Not there.** Grants with an expiry, an outside policy authority, grants by resource and operation, attribution
-  of the person to the upstream, approval of destructive calls, write receipts.
+  No arguments, results or credentials. Kept 90 days (`SWITCHBOARD_AUDIT_DAYS`). From 0.12.0 (roadmap item 13) an
+  admin change is also an audit record: `admin.credential.put`, `admin.credential.delete` (the credential of an agent
+  identity) and `admin.config.save` (each configuration version), never a value.
+- **Not there** (checked at switchboard@0.14.1): grants with an expiry (roadmap item 11), caller facts to upstreams
+  (`x-switchboard-*`, roadmap item 10; each `x-switchboard-*` header in the code comes in from a caller:
+  `x-switchboard-upstream-token`, and `x-switchboard-user` in dev mode only), an outside policy authority, grants by resource and operation, attribution of the person to the
+  upstream, approval of destructive calls (switchboard `docs/design.md`, "Next", item 3), write receipts (item 2).

@@ -4,6 +4,13 @@
 (the owner of the work selects the identity) and [ADR 0011](0011-sand-is-for-sandboxes.md) (no projects in Sand;
 profiles and labels). The design is sand `docs/package-feeds.md` (Sand PR "docs: package feeds and registries").
 
+Status of the build (2026-12-13): still proposed, but most of the non-OCI part is built in Sand. Slices 1, 2, 3 and 5
+(the catalog, `/feeds/forward`, the `managedIdentity` and `secret` sources, client settings) are in 0.24.0. Since
+0.25.0 a sandbox gets each feed that it may use with no selection (the profile key `feeds` and `--feed` are
+deprecated), and Sand refuses write methods with `405`. Since 0.27.0 the Docker host of an Azure sandbox has the feed
+rules of its sandbox. Not built: OCI (slices 4 and 6) and publish (slice 7). Source: sand@0.34.0
+`docs/package-feeds.md`, "What is built".
+
 ## Context
 
 - **Sandboxes must reach private feeds.** Engineers' sandboxes first, agent sandboxes next. A typical organization
