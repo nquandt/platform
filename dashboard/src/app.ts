@@ -7,12 +7,13 @@
  * - `GET /v1/overview`, `GET /v1/products/{product}/deployments`: JSON for people.
  * - `GET /`, `GET /products/{product}`: the pages.
  */
-import { AuthError, type Auth } from "./auth.ts";
+
+import type { Registration } from "../status/platform-status.ts";
+import { type Auth, AuthError } from "./auth.ts";
 import { compatibility, type Edge } from "./compat.ts";
+import { overviewPage, productPage } from "./page.ts";
 import type { Probe, Prober } from "./probe.ts";
 import type { Deployment, Store } from "./store.ts";
-import type { Registration } from "../status/platform-status.ts";
-import { overviewPage, productPage } from "./page.ts";
 
 export const API_VERSION = 1;
 
@@ -89,7 +90,12 @@ export function createApp(options: AppOptions): (request: Request) => Promise<Re
     try {
       if (path === "/healthz") return new Response("ok\n");
       if (path === "/v1/version")
-        return json({ version: options.version, api: API_VERSION, endpointId: prober.endpointId, alpn: "platform/status/1" });
+        return json({
+          version: options.version,
+          api: API_VERSION,
+          endpointId: prober.endpointId,
+          alpn: "platform/status/1",
+        });
 
       if (path === "/v1/deployments") {
         if (method !== "POST") return error(405, "method_not_allowed", "use POST");
@@ -151,7 +157,8 @@ export function validate(value: unknown): Registration {
       if (required) throw new BadRequest(`${name} is needed`);
       return undefined;
     }
-    if (typeof v !== "string" || v.length > max) throw new BadRequest(`${name} must be a string of at most ${max} characters`);
+    if (typeof v !== "string" || v.length > max)
+      throw new BadRequest(`${name} must be a string of at most ${max} characters`);
     return v;
   };
   const product = text("product", 63, true)!;
@@ -170,7 +177,8 @@ export function validate(value: unknown): Registration {
 
   let requires: Registration["requires"];
   if (body.requires !== undefined) {
-    if (!body.requires || typeof body.requires !== "object" || Array.isArray(body.requires)) throw new BadRequest("requires: an object");
+    if (!body.requires || typeof body.requires !== "object" || Array.isArray(body.requires))
+      throw new BadRequest("requires: an object");
     requires = {};
     for (const [name, need] of Object.entries(body.requires as Record<string, unknown>).slice(0, 20)) {
       const n = need as Record<string, unknown> | null;
@@ -182,12 +190,14 @@ export function validate(value: unknown): Registration {
 
   let links: Record<string, string> | undefined;
   if (body.links !== undefined) {
-    if (!body.links || typeof body.links !== "object" || Array.isArray(body.links)) throw new BadRequest("links: an object");
+    if (!body.links || typeof body.links !== "object" || Array.isArray(body.links))
+      throw new BadRequest("links: an object");
     const entries = Object.entries(body.links as Record<string, unknown>);
     if (entries.length > 20) throw new BadRequest("links: at most 20");
     links = {};
     for (const [name, href] of entries) {
-      if (!name || name.length > 40 || typeof href !== "string" || href.length > 500) throw new BadRequest(`links.${name}: a name and a URL`);
+      if (!name || name.length > 40 || typeof href !== "string" || href.length > 500)
+        throw new BadRequest(`links.${name}: a name and a URL`);
       links[name] = httpUrl(href, `links.${name}`);
     }
   }
@@ -230,7 +240,8 @@ function html(body: string): Response {
   return new Response(body, {
     headers: {
       "content-type": "text/html; charset=utf-8",
-      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'",
+      "content-security-policy":
+        "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'",
       "x-content-type-options": "nosniff",
     },
   });

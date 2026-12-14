@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWK } from "jose";
+import { createLocalJWKSet, exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 import { createApp } from "../src/app.ts";
 import { devAuth, entraAuth } from "../src/auth.ts";
 import { compatibility } from "../src/compat.ts";
@@ -13,7 +13,8 @@ function fakeProber(probes: Record<string, Probe>): Prober {
   return {
     endpointId: "d".repeat(64),
     off: null,
-    probe: async (_id, product) => probes[product] ?? { state: "asleep", detail: "no answer in 5 s", at: new Date().toISOString() },
+    probe: async (_id, product) =>
+      probes[product] ?? { state: "asleep", detail: "no answer in 5 s", at: new Date().toISOString() },
     close: async () => {},
   };
 }
@@ -93,7 +94,12 @@ describe("the pages", () => {
         },
       }),
     );
-    await register(app, "sand", { product: "sand", version: "0.19.3", endpointId: ID, links: { "<b>": "https://example.com/?a=1&b=2" } });
+    await register(app, "sand", {
+      product: "sand",
+      version: "0.19.3",
+      endpointId: ID,
+      links: { "<b>": "https://example.com/?a=1&b=2" },
+    });
     await register(app, "switchboard", { product: "switchboard", version: "0.10.1", api: 1 });
     const html = await (await app(new Request("http://x/"))).text();
     expect(html).toContain("runs 0.19.4"); // live version differs from the registered one
@@ -114,12 +120,23 @@ describe("the pages", () => {
           ms: 5,
           at,
           // A product's reply is not trusted: its api need not be a number.
-          reply: { protocol: 1, product: "sand", version: "0.19.5", api: "<img src=x>" as never, startedAt: at, checks: [] },
+          reply: {
+            protocol: 1,
+            product: "sand",
+            version: "0.19.5",
+            api: "<img src=x>" as never,
+            startedAt: at,
+            checks: [],
+          },
         },
       }),
     );
     await register(app, "sand", { product: "sand", version: "0.19.5", endpointId: ID, api: 1 });
-    await register(app, "agentplane", { product: "agentplane", version: "0.6.0", requires: { sand: { version: ">=0.19.1", api: 1 } } });
+    await register(app, "agentplane", {
+      product: "agentplane",
+      version: "0.6.0",
+      requires: { sand: { version: ">=0.19.1", api: 1 } },
+    });
     const html = await (await app(new Request("http://x/"))).text();
     expect(html).not.toContain("<img src=x>");
     expect(html).toContain("API &lt;img src=x&gt;"); // the deployed API in the compatibility table
@@ -130,7 +147,18 @@ describe("the pages", () => {
     const at = new Date().toISOString();
     const store = new Store();
     const prober = fakeProber({
-      sand: { state: "awake", ms: 7, at, reply: { protocol: 1, product: "sand", version: "0.19.6", startedAt: at, checks: [{ name: "store", state: "ok" }] } },
+      sand: {
+        state: "awake",
+        ms: 7,
+        at,
+        reply: {
+          protocol: 1,
+          product: "sand",
+          version: "0.19.6",
+          startedAt: at,
+          checks: [{ name: "store", state: "ok" }],
+        },
+      },
     });
     const app = createApp({ store, auth: devAuth(), prober, version: "0.1.0", log: (line) => lines.push(line) });
     expect((await register(app, "sand", { product: "sand", version: "0.19.6", endpointId: ID })).status).toBe(201);
@@ -155,7 +183,9 @@ describe("the pages", () => {
       version: "0.1.0",
     });
     expect((await app(new Request("http://x/"))).status).toBe(401);
-    expect((await app(new Request("http://x/", { headers: { "x-ms-client-principal-name": "a@b" } }))).status).toBe(200);
+    expect((await app(new Request("http://x/", { headers: { "x-ms-client-principal-name": "a@b" } }))).status).toBe(
+      200,
+    );
     expect((await app(new Request("http://x/healthz"))).status).toBe(200);
     expect((await (await app(new Request("http://x/v1/version"))).json()).api).toBe(1);
   });
@@ -164,7 +194,11 @@ describe("the pages", () => {
 test("compatibility: ok, broken by version or API, unknown", () => {
   const edges = compatibility([
     { product: "agentplane", version: "0.4.1", requires: { sand: { version: ">=0.19.1", api: 1 } } },
-    { product: "orchestra", version: "5.0.0", requires: { sand: { version: ">=0.20.0" }, nothing: { version: ">=1.0.0" } } },
+    {
+      product: "orchestra",
+      version: "5.0.0",
+      requires: { sand: { version: ">=0.20.0" }, nothing: { version: ">=1.0.0" } },
+    },
     { product: "sand", version: "0.19.3", api: 2 },
   ]);
   expect(edges.map((e) => [e.consumer, e.needs, e.state])).toEqual([
@@ -197,29 +231,67 @@ describe("Entra registration and the register command", () => {
 
   function serve() {
     const store = new Store();
-    const auth = entraAuth({ tenantId, clientId, registrars: { [deployApp]: "agentplane" }, keys: createLocalJWKSet({ keys: [jwk] }) });
-    const server = Bun.serve({ port: 0, fetch: createApp({ store, auth, prober: offProber("test"), version: "0.1.0" }) });
+    const auth = entraAuth({
+      tenantId,
+      clientId,
+      registrars: { [deployApp]: "agentplane" },
+      keys: createLocalJWKSet({ keys: [jwk] }),
+    });
+    const server = Bun.serve({
+      port: 0,
+      fetch: createApp({ store, auth, prober: offProber("test"), version: "0.1.0" }),
+    });
     return { store, server, url: `http://localhost:${server.port}` };
   }
 
   test("roles and the app ID are checked", async () => {
     const { server, url } = serve();
     const post = async (token: string) =>
-      (await fetch(`${url}/v1/deployments`, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ product: "agentplane", version: "1.0.0" }) })).status;
+      (
+        await fetch(`${url}/v1/deployments`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}` },
+          body: JSON.stringify({ product: "agentplane", version: "1.0.0" }),
+        })
+      ).status;
     expect(await post(await sign({ azp: deployApp, roles: ["Platform.Register"] }))).toBe(201);
     expect(await post(await sign({ azp: deployApp, roles: [] }))).toBe(403);
-    expect(await post(await sign({ azp: "44444444-4444-4444-4444-444444444444", roles: ["Platform.Register"] }))).toBe(403);
+    expect(await post(await sign({ azp: "44444444-4444-4444-4444-444444444444", roles: ["Platform.Register"] }))).toBe(
+      403,
+    );
     expect(await post("not-a-token")).toBe(401);
     server.stop(true);
   });
 
   test("`register` sends the deploy with what the product's /v1/version says", async () => {
     const { server, url, store } = serve();
-    const product = Bun.serve({ port: 0, fetch: () => Response.json({ version: "0.4.1", api: 1, requires: { sand: { version: ">=0.19.1", api: 1 } } }) });
+    const product = Bun.serve({
+      port: 0,
+      fetch: () => Response.json({ version: "0.4.1", api: 1, requires: { sand: { version: ">=0.19.1", api: 1 } } }),
+    });
     const key = "5".repeat(64);
     const code = await registerMain(
-      ["--dashboard", url, "--product", "agentplane", "--version", "0.4.1", "--url", `http://localhost:${product.port}`, "--link", "Repo=https://github.com/nquandt/agentplane", "--status-key-hex", key],
-      { PLATFORM_TOKEN: await sign({ azp: deployApp, roles: ["Platform.Register"] }), GITHUB_SHA: "e591d38", GITHUB_SERVER_URL: "https://github.com", GITHUB_REPOSITORY: "nquandt/agentplane", GITHUB_RUN_ID: "42" },
+      [
+        "--dashboard",
+        url,
+        "--product",
+        "agentplane",
+        "--version",
+        "0.4.1",
+        "--url",
+        `http://localhost:${product.port}`,
+        "--link",
+        "Repo=https://github.com/nquandt/agentplane",
+        "--status-key-hex",
+        key,
+      ],
+      {
+        PLATFORM_TOKEN: await sign({ azp: deployApp, roles: ["Platform.Register"] }),
+        GITHUB_SHA: "e591d38",
+        GITHUB_SERVER_URL: "https://github.com",
+        GITHUB_REPOSITORY: "nquandt/agentplane",
+        GITHUB_RUN_ID: "42",
+      },
     );
     expect(code).toBe(0);
     expect(store.latest()[0]).toMatchObject({

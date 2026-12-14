@@ -15,7 +15,7 @@
  */
 import pkg from "../package.json" with { type: "json" };
 import { createApp } from "./app.ts";
-import { devAuth, entraAuth, type Auth } from "./auth.ts";
+import { type Auth, devAuth, entraAuth } from "./auth.ts";
 import { dashboardKey, irohProber, offProber } from "./probe.ts";
 import { Store } from "./store.ts";
 

@@ -164,7 +164,9 @@ export function startStatusResponder(options: ResponderOptions): StatusResponder
     const reply = async (): Promise<StatusReply> => {
       let checks: Check[];
       try {
-        checks = (await withTimeout(Promise.resolve(options.checks?.() ?? []), 3000, "the checks took more than 3 s")).map(cleanCheck);
+        checks = (
+          await withTimeout(Promise.resolve(options.checks?.() ?? []), 3000, "the checks took more than 3 s")
+        ).map(cleanCheck);
       } catch (error) {
         checks = [{ name: "checks", state: "fail", detail: message(error) }];
       }
@@ -215,11 +217,7 @@ export function startStatusResponder(options: ResponderOptions): StatusResponder
   };
 }
 
-async function serve(
-  incoming: IrohIncoming,
-  allowed: string[],
-  reply: () => Promise<StatusReply>,
-): Promise<void> {
+async function serve(incoming: IrohIncoming, allowed: string[], reply: () => Promise<StatusReply>): Promise<void> {
   const connection = await (await incoming.accept()).connect();
   const caller = connection.remoteId().toString().toLowerCase();
   if (!allowed.includes(caller)) {
@@ -253,7 +251,10 @@ function cleanCheck(check: Check): Check {
 /** The part of `@number0/iroh` (1.x) that this file uses. Typed here, so the product needs no iroh types. */
 export interface IrohModule {
   Endpoint: {
-    bind(options?: { secretKey?: number[]; alpns?: number[][]; bindAddr?: string }, relayMode?: unknown): Promise<IrohEndpoint>;
+    bind(
+      options?: { secretKey?: number[]; alpns?: number[][]; bindAddr?: string },
+      relayMode?: unknown,
+    ): Promise<IrohEndpoint>;
   };
   EndpointAddr: new (id: unknown, relayUrl?: string | null, addresses?: string[] | null) => unknown;
   EndpointId: { fromString(value: string): unknown };
@@ -338,7 +339,10 @@ const USAGE = `usage: bun platform-status.ts register --dashboard <url> --produc
   --endpoint-id <hex>      the endpoint ID itself
   --strict                 exit 1 when the dashboard cannot be reached (default: warn and exit 0)`;
 
-export async function registerMain(argv: string[], env: Record<string, string | undefined> = process.env): Promise<number> {
+export async function registerMain(
+  argv: string[],
+  env: Record<string, string | undefined> = process.env,
+): Promise<number> {
   const args = parseArgs(argv);
   const strict = args.flags.has("strict");
   const warn = (text: string) => {
@@ -379,10 +383,15 @@ export async function registerMain(argv: string[], env: Record<string, string | 
       ...(runUrl ? { runUrl } : {}),
       ...(endpointId ? { endpointId } : {}),
       ...(typeof live?.api === "number" ? { api: live.api } : {}),
-      ...(live?.requires && typeof live.requires === "object" ? { requires: live.requires } : {}),
+      ...(live?.requires && typeof live.requires === "object"
+        ? { requires: live.requires as Registration["requires"] }
+        : {}),
       ...(Object.keys(links).length ? { links } : {}),
     };
-    const token = args.one("token") ?? env.PLATFORM_TOKEN ?? (await azToken(args.one("audience") ?? env.PLATFORM_DASHBOARD_AUDIENCE));
+    const token =
+      args.one("token") ??
+      env.PLATFORM_TOKEN ??
+      (await azToken(args.one("audience") ?? env.PLATFORM_DASHBOARD_AUDIENCE));
     // The dashboard scales to zero: the first request can wait for it to start.
     const response = await fetch(`${dashboard}/v1/deployments`, {
       method: "POST",
@@ -390,7 +399,8 @@ export async function registerMain(argv: string[], env: Record<string, string | 
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(90_000),
     });
-    if (!response.ok) return warn(`the dashboard answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    if (!response.ok)
+      return warn(`the dashboard answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
     console.log(`platform-status: registered ${product} ${version} with ${dashboard}`);
     return 0;
   } catch (error) {
@@ -400,11 +410,18 @@ export async function registerMain(argv: string[], env: Record<string, string | 
 
 async function azToken(audience: string | undefined): Promise<string> {
   if (!audience) throw new Error("no token: give --token, or --audience for az");
-  const proc = Bun.spawn(["az", "account", "get-access-token", "--resource", audience, "--query", "accessToken", "-o", "tsv"], {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  const [out, err, code] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text(), proc.exited]);
+  const proc = Bun.spawn(
+    ["az", "account", "get-access-token", "--resource", audience, "--query", "accessToken", "-o", "tsv"],
+    {
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  );
+  const [out, err, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
   if (code !== 0) throw new Error(`az account get-access-token: ${err.trim().split("\n")[0]}`);
   return out.trim();
 }
@@ -415,10 +432,10 @@ async function packageVersion(): Promise<string> {
   return pkg.version;
 }
 
-async function fetchJson(url: string, ms: number): Promise<Record<string, any>> {
+async function fetchJson(url: string, ms: number): Promise<Record<string, unknown>> {
   const response = await fetch(url, { signal: AbortSignal.timeout(ms) });
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  return (await response.json()) as Record<string, any>;
+  return (await response.json()) as Record<string, unknown>;
 }
 
 function parseArgs(argv: string[]) {

@@ -10,7 +10,14 @@
  */
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { STATUS_ALPN, MAX_MESSAGE, type Check, type IrohEndpoint, type IrohModule, type StatusReply } from "../status/platform-status.ts";
+import {
+  type Check,
+  type IrohEndpoint,
+  type IrohModule,
+  MAX_MESSAGE,
+  STATUS_ALPN,
+  type StatusReply,
+} from "../status/platform-status.ts";
 
 export type Probe =
   | { state: "awake"; reply: StatusReply; ms: number; at: string }
@@ -53,9 +60,14 @@ export async function irohProber(options: IrohProberOptions): Promise<Prober> {
   try {
     const name = "@number0/iroh";
     iroh = (await (options.loadIroh ?? (() => import(name)))()) as IrohModule;
-    const relay = options.local ? (iroh as unknown as { RelayMode: { disabled(): unknown } }).RelayMode.disabled() : undefined;
+    const relay = options.local
+      ? (iroh as unknown as { RelayMode: { disabled(): unknown } }).RelayMode.disabled()
+      : undefined;
     endpoint = await iroh.Endpoint.bind(
-      { secretKey: [...Buffer.from(options.key, "hex")], ...(options.local ? { bindAddr: options.local.bindAddr } : {}) },
+      {
+        secretKey: [...Buffer.from(options.key, "hex")],
+        ...(options.local ? { bindAddr: options.local.bindAddr } : {}),
+      },
       relay,
     );
   } catch (error) {
@@ -84,7 +96,10 @@ export async function irohProber(options: IrohProberOptions): Promise<Prober> {
       const stream = await connection.openBi();
       await stream.send.writeAll([...Buffer.from(JSON.stringify({ protocol: 1 }))]);
       await stream.send.finish();
-      return parseStatusReply(JSON.parse(Buffer.from(await stream.recv.readToEnd(MAX_MESSAGE)).toString("utf8")), product);
+      return parseStatusReply(
+        JSON.parse(Buffer.from(await stream.recv.readToEnd(MAX_MESSAGE)).toString("utf8")),
+        product,
+      );
     })();
     work.catch(() => {}); // the race below may leave it behind
     try {
@@ -94,7 +109,8 @@ export async function irohProber(options: IrohProberOptions): Promise<Prober> {
       ]);
       return { state: "awake", reply, ms: Math.round(performance.now() - started), at };
     } catch (error) {
-      if (error instanceof Timeout) return { state: "asleep", detail: `no answer in ${timeoutMs / 1000} s (scaled to zero, or down)`, at };
+      if (error instanceof Timeout)
+        return { state: "asleep", detail: `no answer in ${timeoutMs / 1000} s (scaled to zero, or down)`, at };
       return { state: "unknown", detail: firstLine(error), at };
     } finally {
       clearTimeout(timer);
@@ -110,7 +126,12 @@ export async function irohProber(options: IrohProberOptions): Promise<Prober> {
     endpointId: endpoint.id().toString(),
     off: null,
     probe(id, product) {
-      if (!id) return Promise.resolve({ state: "unknown", detail: "no status endpoint registered", at: new Date().toISOString() });
+      if (!id)
+        return Promise.resolve({
+          state: "unknown",
+          detail: "no status endpoint registered",
+          at: new Date().toISOString(),
+        });
       const key = `${product}/${id.toLowerCase()}`;
       const hit = cache.get(key);
       if (hit && hit.until > Date.now()) return hit.result;
@@ -137,11 +158,15 @@ export function parseStatusReply(value: unknown, product: string): StatusReply {
   const fail = (what: string): never => {
     throw new Error(`the reply is not platform/status/1: ${what}`);
   };
-  const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-  const text = (v: unknown, what: string, max = 200): string => (typeof v === "string" && v.length <= max ? v : fail(what));
+  const isObject = (v: unknown): v is Record<string, unknown> =>
+    typeof v === "object" && v !== null && !Array.isArray(v);
+  const text = (v: unknown, what: string, max = 200): string =>
+    typeof v === "string" && v.length <= max ? v : fail(what);
   const optionalText = (v: unknown, what: string, max = 500) => (v === undefined ? undefined : text(v, what, max));
-  const optionalInt = (v: unknown, what: string) => (v === undefined ? undefined : Number.isInteger(v) && (v as number) >= 0 ? (v as number) : fail(what));
-  const date = (v: unknown, what: string) => (Number.isFinite(Date.parse(text(v, what, 64))) ? (v as string) : fail(what));
+  const optionalInt = (v: unknown, what: string) =>
+    v === undefined ? undefined : Number.isInteger(v) && (v as number) >= 0 ? (v as number) : fail(what);
+  const date = (v: unknown, what: string) =>
+    Number.isFinite(Date.parse(text(v, what, 64))) ? (v as string) : fail(what);
 
   if (!isObject(value) || value.protocol !== 1) fail("protocol");
   const reply = value as Record<string, unknown>;
@@ -154,7 +179,10 @@ export function parseStatusReply(value: unknown, product: string): StatusReply {
       if (!isObject(need)) fail(`requires.${name}`);
       const n = need as Record<string, unknown>;
       const api = optionalInt(n.api, `requires.${name}.api`);
-      requires[text(name, "requires", 64)] = { version: text(n.version, `requires.${name}.version`), ...(api === undefined ? {} : { api }) };
+      requires[text(name, "requires", 64)] = {
+        version: text(n.version, `requires.${name}.version`),
+        ...(api === undefined ? {} : { api }),
+      };
     }
   }
   if (!Array.isArray(reply.checks) || reply.checks.length > MAX_CHECKS) fail("checks");
@@ -189,7 +217,7 @@ export function dashboardKey(env: Record<string, string | undefined>): string | 
   if (value) return /^[0-9a-f]{64}$/.test(value) ? value : null;
   const file = env.PLATFORM_DASHBOARD_KEY_FILE;
   if (!file) return null;
-  if (!existsSync(file)) writeFileSync(file, randomBytes(32).toString("hex") + "\n", { mode: 0o600 });
+  if (!existsSync(file)) writeFileSync(file, `${randomBytes(32).toString("hex")}\n`, { mode: 0o600 });
   const key = readFileSync(file, "utf8").trim().toLowerCase();
   return /^[0-9a-f]{64}$/.test(key) ? key : null;
 }

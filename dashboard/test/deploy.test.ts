@@ -1,12 +1,28 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULTS, IMAGE_REPOSITORY, imageTag, localBuildCommand, mergeProfile, missingImageMessage, parseArgs, registrarsByApp, registrarsSource, resourceNames, templateParameters } from "../scripts/deploy.ts";
+import {
+  DEFAULTS,
+  IMAGE_REPOSITORY,
+  imageTag,
+  localBuildCommand,
+  mergeProfile,
+  missingImageMessage,
+  parseArgs,
+  registrarsByApp,
+  registrarsSource,
+  resourceNames,
+  templateParameters,
+} from "../scripts/deploy.ts";
 
 const CLIENT = "11111111-1111-1111-1111-111111111111";
 const TENANT = "22222222-2222-2222-2222-222222222222";
 
 describe("dashboard/scripts/deploy.ts", () => {
   test("parseArgs takes the flags and refuses an unknown one", () => {
-    expect(parseArgs(["--tag", "dashboard-v0.2.0", "--dry-run"])).toEqual({ tag: "dashboard-v0.2.0", baseOnly: false, dryRun: true });
+    expect(parseArgs(["--tag", "dashboard-v0.2.0", "--dry-run"])).toEqual({
+      tag: "dashboard-v0.2.0",
+      baseOnly: false,
+      dryRun: true,
+    });
     expect(() => parseArgs(["--fast"])).toThrow("unknown option --fast");
   });
 
@@ -22,7 +38,19 @@ describe("dashboard/scripts/deploy.ts", () => {
     expect(source).not.toContain("azurecr.io");
     const image = `${IMAGE_REPOSITORY}:v0.2.0`;
     expect(image).toBe("ghcr.io/nquandt/platform-dashboard:v0.2.0");
-    expect(localBuildCommand(image)).toEqual(["docker", "buildx", "build", "--platform", "linux/amd64", "--provenance=false", "--sbom=false", "--tag", image, "--push", "."]);
+    expect(localBuildCommand(image)).toEqual([
+      "docker",
+      "buildx",
+      "build",
+      "--platform",
+      "linux/amd64",
+      "--provenance=false",
+      "--sbom=false",
+      "--tag",
+      image,
+      "--push",
+      ".",
+    ]);
     const message = missingImageMessage(image);
     expect(message).toContain(`the image ${image} is not in the GitHub Container Registry`);
     expect(message).toContain("dashboard.yml");
@@ -31,7 +59,11 @@ describe("dashboard/scripts/deploy.ts", () => {
   });
 
   test("mergeProfile needs a client ID and a tenant ID and refuses an unknown field", () => {
-    expect(mergeProfile({ clientId: CLIENT, tenantId: TENANT })).toEqual({ ...DEFAULTS, clientId: CLIENT, tenantId: TENANT });
+    expect(mergeProfile({ clientId: CLIENT, tenantId: TENANT })).toEqual({
+      ...DEFAULTS,
+      clientId: CLIENT,
+      tenantId: TENANT,
+    });
     if (!DEFAULTS.clientId) expect(() => mergeProfile(undefined)).toThrow("PLATFORM_CLIENT_ID");
     if (!DEFAULTS.tenantId) expect(() => mergeProfile({ clientId: CLIENT })).toThrow("AZURE_TENANT_ID");
     expect(() => mergeProfile({ clientId: CLIENT, tenantId: TENANT, secret: "x" })).toThrow('unknown field "secret"');
@@ -55,11 +87,16 @@ describe("dashboard/scripts/deploy.ts", () => {
 
   test("resourceNames keeps the storage name of the old deploy-poc.sh", () => {
     // printf '%s/%s' 00000000-0000-0000-0000-000000000000 rg-platform | sha256sum | cut -c1-8
-    expect(resourceNames("00000000-0000-0000-0000-000000000000", "rg-platform")).toEqual({ storage: "platformst82973b0c" });
+    expect(resourceNames("00000000-0000-0000-0000-000000000000", "rg-platform")).toEqual({
+      storage: "platformst82973b0c",
+    });
   });
 
   test("registrarsByApp turns product -> app ID around and drops the empty ones", () => {
-    expect(JSON.parse(registrarsByApp({ _: "note", sand: "a", switchboard: "b", orchestra: "" }))).toEqual({ a: "sand", b: "switchboard" });
+    expect(JSON.parse(registrarsByApp({ _: "note", sand: "a", switchboard: "b", orchestra: "" }))).toEqual({
+      a: "sand",
+      b: "switchboard",
+    });
   });
 
   test("imageTag drops the dashboard- prefix of the release tag", () => {
