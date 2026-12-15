@@ -1,7 +1,8 @@
 # 0017: Each product's SQLite store moves to sqliteless, through a Hrana client
 
-**Status:** Accepted, 2026-12-14. In progress: Orchestra 5.8.0 runs on the shared sqliteless instance of the POC since
-2026-12-15 ([releases.md](../releases.md)). The other products follow one at a time. It replaces the
+**Status:** Accepted, 2026-12-14. Done in the POC on 2026-12-15: Orchestra 5.8.0, Footing 0.10.1, Agent Plane 0.13.1,
+Switchboard 0.16.1 and Sand 0.38.1 run on the shared sqliteless instance ([releases.md](../releases.md)). The
+deployment for the work group (one instance for each product) is not done yet. It replaces the
 store handoff library (`packages/handoff`) as the platform direction; the library gets bug fixes only until no
 product uses it.
 
