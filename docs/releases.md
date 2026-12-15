@@ -55,6 +55,21 @@ registers its deploy with it and answers its live status over iroh
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
 
+## The next batch: prepared, not tagged (2026-12-14)
+
+The release commits are on `main` of each product; no tag is pushed yet. The owner decides the tags.
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Sand 0.37.0 | `v0.37.0` | New, opt-in: `enforce: true` on an MCP entry of a session; the relay refuses a tool call outside the `tools` patterns, also through `call_tool`. `GET /v1/version` gives `features: ["mcp-tool-enforcement"]`. A request ID in the path is decoded (a bad encoding is `400`). Engineers run `sand update`. Image recipe 40, `requires` unchanged |
+| Orchestra 5.7.0 | `v5.7.0` | Worker sessions open draft pull requests only. New: `POST .../dispatch/submit` sends a held dispatch to review. `requires.sand` stays `>=0.32.0` |
+| Agent Plane 0.12.0 | `v0.12.0` | The store moves from the Azure Files share to the handoff library (Blob lease, last sync); the first writer imports the old file once. A run persona with `tools.mcp` needs Sand 0.37.0 (else `unsupported_feature`) |
+| Footing 0.9.0 | `v0.9.0` | The store moves from the Litestream 0.3.13 sidecar to the handoff library; the first start imports the old 0.3 replica once. `requires` unchanged |
+
+Order: Sand 0.37.0 first (Agent Plane needs it). Before the Agent Plane tag, the owner runs
+`bun scripts/deploy.ts --config <profile> --base-only` of Agent Plane once (the private Blob container). Orchestra and
+Footing need no step and no order.
+
 ## The releases after the batch (2026-12-14)
 
 Deployed to the POC later on 2026-12-14, each with a successful release workflow and a live `GET /v1/version`:

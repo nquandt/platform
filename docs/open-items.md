@@ -93,10 +93,10 @@ not proof, so each was tested on real Azure Blob Storage with the product's `scr
 - Agent Plane (agentplane #29, merged, not released): the database moves from the Azure Files share to a local file
   with Litestream 0.5.18. The first writer imports the old file once, with an integrity check; the registry stays on
   the share. Real Blob: 11 pass, 0 fail, with the restore by a second writer after a handover.
-- Footing (footing #46, open): the Litestream 0.3.13 sidecar goes. The old replica has the 0.3 format, which
+- Footing (footing #46, merged, not released): the Litestream 0.3.13 sidecar goes. The old replica has the 0.3 format, which
   Litestream 0.5 cannot read; the first review found that the new code would have started with an empty database. The
-  fix imports the 0.3 replica once with a pinned Litestream 0.3.13 binary and an integrity check. Real Blob: the
-  restart and the 0.3 import pass.
+  fix imports the 0.3 replica once with a pinned Litestream 0.3.13 binary and an integrity check. Real Blob: 16
+  pass, 0 fail, with a handover test and a 0.3 import test (a 0.3.13 writer makes the old replica first).
 
 ### The sqliteless trial again
 
@@ -141,6 +141,7 @@ Merged on 2026-12-14 (second session), each reviewed and merged on green CI; not
   review).
 - agentplane #29 (the handoff library; real Blob test above), agentplane #30 (a run with `tools.mcp` needs Sand's
   `mcp-tool-enforcement`), agentplane #31 (CI runs the Playwright test of the run form).
+- footing #46 (the handoff library and the one-time import of the 0.3 replica).
 - agents #8 (CODEOWNERS for `/agents/footing*`), agents #9 (Dependabot for the GitHub Actions).
 - platform #36 (an update section in ADR 0014: the feed selection since sand 0.25.0), platform #37 (Biome for the
   dashboard, with a lint step in CI), platform #38 (a docs check on each pull request: the relative links and anchors
@@ -215,10 +216,10 @@ the pull request is on `main`; Orchestra marks the item done when the release is
 
 | Priority | Title | State |
 |---|---|---|
-| 95 | sand: optional enforcement of the tool patterns of an MCP entry (also through call_tool) | open |
+| 95 | sand: optional enforcement of the tool patterns of an MCP entry (also through call_tool) | merged, not released |
 | 90 | orchestra: worker sessions open draft pull requests only | merged, not released |
 | 85 | agentplane: move SQLite off the Azure Files share to the shared handoff library (Blob Storage, last sync at stop) | merged, not released |
-| 85 | footing: replace the Litestream 0.3.13 sidecar with the shared handoff library (last sync at stop) | open |
+| 85 | footing: replace the Litestream 0.3.13 sidecar with the shared handoff library (last sync at stop) | merged, not released |
 | 80 | agentplane: enforce tools.mcp of a run persona with Sand's enforce flag | merged, not released |
 | 75 | sand: the omp harness ends with exit code 0 during a heavy command, and the prompt fails | open |
 | 70 | POC walk of the released versions together (browser) | open |
