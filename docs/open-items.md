@@ -128,7 +128,9 @@ decided otherwise: one store boundary is worth that cost. Each product moves to 
 - A held dispatch that a person continued in Sand could not go to review. Fixed: orchestra #34 (merged,
   `POST .../dispatch/submit`).
 - The GitHub App of the agent sandboxes has no `workflows` permission: an agent cannot push a change in
-  `.github/workflows/`. The coordinator pushed those commits (platform #37, #38, agentplane #31).
+  `.github/workflows/`. The coordinator pushed those commits (platform #37, #38, agentplane #31). Decision of the owner
+  (2026-12-15): the App does not get the `workflows` permission. A change in `.github/workflows/` goes as a pull
+  request from an engineer's computer (sand `docs/git.md`, "When a push fails").
 - The browser walk of Agent Plane and Footing in the POC did not run: no browser was connected to the coordinator, and
   both apps need an interactive sign-in. It stays an Orchestra work item.
 
@@ -238,7 +240,7 @@ the pull request is on `main`; Orchestra marks the item done when the release is
 | 45 | sand: deploy to a new tenant, the steps still open | open |
 | 40 | [owner] a ruleset require-ci on main of nquandt/platform | open |
 | 40 | [owner] sand: replace the polling of older tests (223 calls of until() in 20 files) | open |
-| 40 | [owner] sand: the GitHub App of the agent sandboxes has no workflows permission | open |
+| 40 | [owner] sand: the GitHub App of the agent sandboxes has no workflows permission | closed: the owner keeps it off (2026-12-15) |
 | 40 | agents: CODEOWNERS line for /agents/footing* | merged, not released |
 | 40 | sand: session provenance (Stage 1 items 6 and 8) | open |
 | 40 | switchboard: record a POC test of the 0.15.0 features (expires, callerHeaders, connect link, kill switch) | open |
