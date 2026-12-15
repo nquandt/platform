@@ -29,13 +29,14 @@ footing 0.7.1 and the platform dashboard 0.1.3).
    ```sh
    sand new e2e --backend docker --harness omp \
      --mcp 'default={"gateway":"default","tools":["github__get_me","ado__core_list_projects"]}' \
-     --prompt 'Call github__get_me and ado__core_list_projects. Reply with the GitHub login and the project names.'
+     --prompt 'Use the MCP tools of the server default: github get_me and ado core_list_projects (in omp: mcp__default_github_get_me and mcp__default_ado_core_list_projects). Reply with the GitHub login and the project names.'
    sand wait e2e
    sand result e2e
    ```
 
    Expect: `sand wait` prints a line that ends with `done` (`session <id> prompt <id>: done`) and exits 0; the
    reply of `sand result` has your GitHub login and the project `Platform`.
+   If the reply says the tools are not there, check the relay from the sandbox with `sand exec <name> -- ...` and an MCP `tools/list` call to the URL in `~/.omp/agent/mcp.json` before reporting a defect.
 4. `sand delete e2e`
    Expect: the sandbox is gone from `sand list`.
 
@@ -58,8 +59,8 @@ footing 0.7.1 and the platform dashboard 0.1.3).
 
 1. Open `https://<agentplane>/` and sign in.
    Expect: the app opens `/chats`, with the chats, and the rooms in the navigation.
-2. A new chat with **Sandbox Agent**, persona `engineer` (grants `github__*` and `ado__*`). Ask: "Call
-   ado__core_list_projects and list the projects."
+2. A new chat with **Sandbox Agent**, persona `engineer` (grants `github__*` and `ado__*`). Ask: "Use the MCP tools of the server default:
+   ado core_list_projects (in omp: mcp__default_ado_core_list_projects) and list the projects."
    Expect: the agent calls the tool as itself (its identity, not yours) and answers `Platform`.
 3. Cold start: wait until Switchboard has no replica (no calls for some minutes; the Azure portal shows the
    replica count of the container app). Then a new chat with the same question.
