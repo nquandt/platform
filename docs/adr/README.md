@@ -21,6 +21,7 @@ product's repository.
 | [0014](0014-package-feeds-are-credentialed-routes.md) | Package feeds and registries are credentialed routes; the credential stays in the control plane | Proposed; Sand 0.24.0 to 0.27.0 ship all slices but OCI and publish |
 | [0015](0015-one-identity-model.md) | One identity model for people, agents and services | Proposed; S7 and R-7 built (Sand 0.33.0, Agent Plane 0.10.0) |
 | [0016](0016-images-in-ghcr.md) | Container images are in the GitHub Container Registry; no Azure Container Registry | Accepted |
+| [0017](0017-sqliteless-cutover.md) | Each product's SQLite store moves to sqliteless, through a Hrana client | Accepted; not started |
 
 ## Format
 

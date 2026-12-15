@@ -55,9 +55,12 @@ registers its deploy with it and answers its live status over iroh
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
 
-## The next batch: prepared, not tagged (2026-12-14)
+## The batch of 2026-12-14 (evening): deployed
 
-The release commits are on `main` of each product; no tag is pushed yet. The owner decides the tags.
+The owner approved the four tags. Each release workflow passed, and each live `GET /v1/version` gives the new
+version. The Orchestra login to Azure failed one time with an empty answer from the service; the second run of the
+job passed. The owner step of Agent Plane (`--base-only`) ran before its tag. These are the cutoff versions of
+[ADR 0017](adr/0017-sqliteless-cutover.md).
 
 | Release | Tag | What changed for the other products |
 |---|---|---|
@@ -66,9 +69,9 @@ The release commits are on `main` of each product; no tag is pushed yet. The own
 | Agent Plane 0.12.0 | `v0.12.0` | The store moves from the Azure Files share to the handoff library (Blob lease, last sync); the first writer imports the old file once. A run persona with `tools.mcp` needs Sand 0.37.0 (else `unsupported_feature`) |
 | Footing 0.9.0 | `v0.9.0` | The store moves from the Litestream 0.3.13 sidecar to the handoff library; the first start imports the old 0.3 replica once. `requires` unchanged |
 
-Order: Sand 0.37.0 first (Agent Plane needs it). Before the Agent Plane tag, the owner runs
+Order: Sand 0.37.0 first (Agent Plane needs it). Before the Agent Plane tag, the owner ran
 `bun scripts/deploy.ts --config <profile> --base-only` of Agent Plane once (the private Blob container). Orchestra and
-Footing need no step and no order.
+Footing needed no step and no order. Engineers run `sand update`.
 
 ## The releases after the batch (2026-12-14)
 
