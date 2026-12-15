@@ -9,6 +9,11 @@ description, the working rules for the agent and a priority (0 to 100, high firs
 Orchestra dispatch; the coordinator reviews the pull request and merges it on green CI. An item that needs the owner is
 not in Orchestra: it is in the table "Items for the owner" below.
 
+**Since 2026-12-15 (evening) the coordinator does the work itself**, with Claude subagents, and Orchestra runs only tests
+and small, bounded fixes. The owner is not ready to have Orchestra build Orchestra. Design documents, features that
+cross repositories and the Orchestra UI phases are coordinator work. The coordinator records its own work on the
+Orchestra board with `POST /v1/projects/{id}/work/{itemId}/record` (Orchestra 5.11.0), so the board stays correct.
+
 Status date: 2026-12-15. Versions in the POC: Sand 0.38.1, Switchboard 0.16.2, Agent Plane 0.13.2, Orchestra 5.10.1,
 Footing 0.10.2, all on the shared sqliteless instance; `dashboard-v0.1.3` ([releases.md](releases.md)).
 
@@ -211,6 +216,34 @@ Merged on 2026-12-13 and released in the batch of 2026-12-14 (agents #7: on agen
   SG-05 and SG-33 in part (switchboard #18 and #19; [switchboard-gaps.md](switchboard-gaps.md)). All in switchboard
   0.15.0.
 
+## Merged on 2026-12-15 (evening), not tagged yet
+
+| Product | Pull requests | Release commit |
+|---|---|---|
+| Orchestra 5.11.0 | #57 private and shared chats (phase B); #58 record work done outside Orchestra; #59 the chat view (part 3) | #60 |
+| Switchboard 0.17.0 | #32 the sand adapter enforces `x-sand-profile` (403 `profile_mismatch`) | #33 |
+| Sand 0.40.0 | #105 image recipe 45 (Ubuntu 26.04, Bun 1.4.5); #106 a fixed `switchboardProfile` for each session, sent as `x-sand-profile`; #107 oh-my-pi libraries 19.5.1, Bun 1.4.5 in CI and the deploy | see releases.md |
+| Footing 0.10.3 | #54 the local CLI reads the config of its own folder; `busy_timeout` first; one migration transaction | #55 |
+| platform | #48 ADR 0018 session provenance (proposed) | |
+
+Checked before the merge:
+
+- Footing #54: three rounds of six parallel runs of `apps/cli/test/local.test.ts` on Windows, 18 of 18 pass (before:
+  13 of 18 fail with `database is locked`). The cause was a local `footing.config.yaml` that made the runs share one
+  database, and two SQLite defects. Windows is not needed for these tests.
+- Sand #105: each apt package of the base image exists in Ubuntu 26.04, and the Azure CLI from the `noble` suite
+  installs and runs there (`az version` 2.94.1). CI does not build the base image; the deploy does.
+- Sand #107: the work of an Orchestra session; its push was refused (no workflows permission), and the coordinator
+  pushed it.
+
+Found:
+
+- **Orchestra leaves the sandbox of a settled dispatch running.** It interrupts the session but cannot stop the sandbox:
+  Sand's stop route takes only a user. The cost is small: Azure suspends an idle sandbox after 15 minutes, and Sand
+  retires the compute after 48 hours (`SAND_AUTO_RETIRE_HOURS`). Fix later: Sand lets a service stop a sandbox that it
+  made (`via`), and Orchestra stops it when a dispatch settles. Until then, `sand stop orch-...` by hand.
+- **Agent Plane must send the profile.** Its persona `switchboardProfile` item waits for Sand 0.40.0 in the POC.
+
 ## The work items in Orchestra
 
 On 2026-12-15 the owner had the Orchestra data reset. Much of it came from versions before the current model. The
@@ -234,6 +267,11 @@ A copy of the titles on 2026-12-15. Orchestra is the source: the state there can
 | 30 | orchestra: deploy without private networking and without Bicep |
 | 25 | switchboard: standalone gaps SD-4 to SD-7 and the ADO sidecar |
 | 20 | sand: move the agent list of `sand identities` to Agent Plane (ADR 0007) |
+
+Done since the copy (2026-12-15, evening): parts 2 and 3 of the web UI and phase B (Orchestra 5.11.0); the Footing
+re-check (footing #54); session provenance as a design ([ADR 0018](adr/0018-session-provenance.md), three ordered items
+follow it); the Sand and Switchboard halves of the profile item (Sand 0.40.0, Switchboard 0.17.0). Open: the Agent Plane
+half. The coordinator records these on the board after Orchestra 5.11.0 is deployed.
 
 These old open items did not come back. The work group tests the products in their own deployment, and a new item
 can come from that test:
