@@ -29,7 +29,7 @@ footing 0.7.1 and the platform dashboard 0.1.3).
    ```sh
    sand new e2e --backend docker --harness omp \
      --mcp 'default={"gateway":"default","tools":["github__get_me","ado__core_list_projects"]}' \
-   --prompt 'Use the MCP tools of the server default: github get_me and ado core_list_projects (in omp: mcp__default_github_get_me and mcp__default_ado_core_list_projects). Reply with the GitHub login and the project names.'
+     --prompt 'Use the MCP tools of the server default: github get_me and ado core_list_projects (in omp: mcp__default_github_get_me and mcp__default_ado_core_list_projects). Reply with the GitHub login and the project names.'
    sand wait e2e
    sand result e2e
    ```
