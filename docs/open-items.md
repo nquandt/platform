@@ -10,8 +10,8 @@ dispatch; the coordinator reviews the pull request and merges it on green CI. An
 `[owner]` needs the owner: an agent does not do it. The list below is a copy of the titles and priorities for a reader
 without access to Orchestra ("The work items in Orchestra").
 
-Status date: 2026-12-15. Versions in the POC: Sand 0.37.1, Switchboard 0.15.0, Agent Plane 0.12.0, Orchestra 5.8.0
-(on sqliteless), Footing 0.9.0, `dashboard-v0.1.3` ([releases.md](releases.md)).
+Status date: 2026-12-15. Versions in the POC: Sand 0.38.1, Switchboard 0.16.1, Agent Plane 0.13.1, Orchestra 5.8.0,
+Footing 0.10.1, all on the shared sqliteless instance; `dashboard-v0.1.3` ([releases.md](releases.md)).
 
 How to use this file:
 

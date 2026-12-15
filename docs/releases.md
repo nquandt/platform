@@ -36,15 +36,15 @@ switchboard@0.15.0 `README.md` "Compatibility".
 
 | Product | Version | Group | Container app | Store |
 |---|---|---|---|---|
-| Sand | 0.37.1 | `rg-sand` | `sand-control` | handoff library |
-| Switchboard | 0.15.0 | `rg-switchboard` | `switchboard` | handoff library |
-| Agent Plane | 0.12.0 | `rg-agentplane` | `agentplane` | handoff library |
-| Footing | 0.9.0 | `rg-footing` | `footing` | handoff library |
+| Sand | 0.38.1 | `rg-sand` | `sand-control` | the shared sqliteless instance |
+| Switchboard | 0.16.1 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
+| Agent Plane | 0.13.1 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
+| Footing | 0.10.1 | `rg-footing` | `footing` | the shared sqliteless instance |
 | Orchestra | 5.8.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
 tag succeeded. Sand's image recipe is 41 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
-([ADR 0017](adr/0017-sqliteless-cutover.md)) has one database for each product; only Orchestra uses it so far. Earlier: Switchboard
+([ADR 0017](adr/0017-sqliteless-cutover.md)) has one database for each product; all five products use it since 2026-12-15. Earlier: Switchboard
 0.14.0 failed at the release and was not deployed; 0.14.1 replaced it.
 
 The platform dashboard itself is `dashboard-v0.1.3` (`rg-platform`, `platform-dashboard`). Each of these versions
@@ -55,6 +55,46 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## The store releases and the sqliteless cutover (2026-12-15): deployed
+
+The owner approved each tag. Each release workflow passed, and each live `GET /v1/version` gives the new version.
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Footing 0.10.0 | `v0.10.0` | A second store: sqliteless over Hrana (`FOOTING_DB_URL`, `FOOTING_DB_TOKEN`). The file store stays the default. `requires` unchanged |
+| Switchboard 0.16.0 | `v0.16.0` | A second store: sqliteless over Hrana (`SWITCHBOARD_DB_URL`, `SWITCHBOARD_DB_TOKEN`). A database that is not there for a moment answers 503 with `Retry-After`. Upgrade notes: `docs/upgrades/0.16.0.md` |
+| Agent Plane 0.13.0 | `v0.13.0` | A second store: sqliteless over Hrana (`AGENTPLANE_DB_URL`, `AGENTPLANE_DB_TOKEN`). The store is asynchronous. `requires` unchanged |
+| Sand 0.38.0 | `v0.38.0` | A second store for the control plane: sqliteless over Hrana (`SAND_DB_URL`, `SAND_DB_TOKEN`); one database holds the control store and the session store. Image recipe 41, `requires` unchanged |
+| Footing 0.10.1, Agent Plane 0.13.1, Switchboard 0.16.1, Sand 0.38.1 | `v0.10.1`, `v0.13.1`, `v0.16.1`, `v0.38.1` | Deploy only: the deploy takes `store.url` also from the environment secret `<PRODUCT>_STORE_URL` when the profile has no `store`, and does not print it. So the host of the database is in no profile and in no log. No contract change |
+
+The cutover of each product to the shared sqliteless instance, one at a time (Footing, Agent Plane, Switchboard,
+Sand), with the procedure of Orchestra 5.8.0 (below):
+
+1. The active revision was deactivated, so that the last sync to Blob Storage ran.
+2. `litestream restore` gave the current file. `integrity_check` was ok, and the `_litestream_*` tables were removed.
+3. `warden import --db <db>` wrote the file to the product's database. The row counts of all tables through Hrana are
+   equal to the file.
+4. The environment secrets `<PRODUCT>_DB_TOKEN` and `<PRODUCT>_STORE_URL` were set, then the patch tag deployed. The
+   new revision has `<PRODUCT>_DB_URL` and `<PRODUCT>_DB_TOKEN`, and no Litestream or replica variables.
+5. Checks after the deploy, then a restart of the revision, then the checks again.
+
+| Product | Imported | Checked after the deploy and after a restart |
+|---|---|---|
+| Footing | 22 tables, 7107 rows | Health and version. The sweeps of the new revision wrote 172 rows through sqliteless; all were still there after the restart |
+| Agent Plane | 12 tables, 328 rows | Health and version; the log names the remote store. The rows were the same after the restart. No write was made: the API needs a sign-in that the Azure CLI cannot get (no consent) |
+| Switchboard | 7 tables, 227 rows | The admin API read config version 15 (from before the cutover). A write of the same config made version 16, which the API read again after the restart |
+| Sand | 51 tables, 212212 rows | The CLI 0.38.1 lists the cloud sandboxes and the sessions. A label write on a stopped sandbox reached the database (two audit rows), the label was still there after the restart, and was then removed |
+
+A finding of the procedure: the sqliteless server holds the lease of every database while it runs, so `warden import`
+stops with "the database's lease is held". The Footing import worked only because the server was at 0 replicas then.
+For the other imports the server revision was deactivated for about 40 seconds to 1.5 minutes and then activated
+again. Orchestra and the products that were already cut over got no answers from their database in that time; each
+was healthy after it. This is sqliteless issue 21.
+
+To go back, for one product: delete the secret `<PRODUCT>_STORE_URL` of the `poc` environment and run the deploy of
+the earlier tag again. The file store then restores the Blob copy from before step 1 (the writes made on sqliteless
+are not in it). The old Litestream replicas are kept.
 
 ## Sand 0.37.1 and Orchestra 5.8.0 (2026-12-15): deployed
 
