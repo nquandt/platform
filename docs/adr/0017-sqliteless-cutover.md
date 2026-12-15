@@ -1,6 +1,7 @@
 # 0017: Each product's SQLite store moves to sqliteless, through a Hrana client
 
-**Status:** Accepted, 2026-12-14. The cutover is not started. It starts after the cutoff versions below. It replaces the
+**Status:** Accepted, 2026-12-14. In progress: Orchestra 5.8.0 runs on the shared sqliteless instance of the POC since
+2026-12-15 ([releases.md](../releases.md)). The other products follow one at a time. It replaces the
 store handoff library (`packages/handoff`) as the platform direction; the library gets bug fixes only until no
 product uses it.
 
