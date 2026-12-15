@@ -37,10 +37,10 @@ switchboard@0.15.0 `README.md` "Compatibility".
 | Product | Version | Group | Container app | Store |
 |---|---|---|---|---|
 | Sand | 0.38.1 | `rg-sand` | `sand-control` | the shared sqliteless instance |
-| Switchboard | 0.16.1 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
-| Agent Plane | 0.13.1 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
-| Footing | 0.10.1 | `rg-footing` | `footing` | the shared sqliteless instance |
-| Orchestra | 5.8.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
+| Switchboard | 0.16.2 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
+| Agent Plane | 0.13.2 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
+| Footing | 0.10.2 | `rg-footing` | `footing` | the shared sqliteless instance |
+| Orchestra | 5.9.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
 tag succeeded. Sand's image recipe is 41 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
@@ -55,6 +55,21 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## The fixes of the Chrome walk (2026-12-15): deployed
+
+The owner approved each tag. Each release workflow passed, and each live `GET /v1/version` gives the new version.
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Orchestra 5.9.0 | `v5.9.0` | The web app has two areas only, chats and projects; the chat list stays open on each page. A new compatibility row 5.9.x; `requires` unchanged |
+| Footing 0.10.2 | `v0.10.2` | The GitHub App installation token asks for Pull requests: read (before, every pull request read got 403). A refused read waits `prPollMinutes`. The App needs Pull requests: Read-only (footing `docs/deploy.md`) |
+| Agent Plane 0.13.2 | `v0.13.2` | Web: when the silent token request times out in the hidden MSAL iframe, the app signs in again with a redirect (before, the chat list showed `timed_out`) |
+| Switchboard 0.16.2 | `v0.16.2` | The status database check says `sqliteless` for the sqliteless store (before, `local file`). Upgrade note `docs/upgrades/0.16.2.md` |
+
+Checked in Chrome after the deploy: the Agent Plane chat list loads; the Orchestra chat list stays open on the
+Projects page; the dashboard shows the four versions and Switchboard `database — sqliteless`. The Footing log has no
+403 after the start (before the fix, the first 403 came 26 seconds after the start).
 
 ## The store releases and the sqliteless cutover (2026-12-15): deployed
 
