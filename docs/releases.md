@@ -56,6 +56,22 @@ registers its deploy with it and answers its live status over iroh
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
 
+## The batch of 2026-12-15 (evening): prepared, not tagged
+
+Each release commit is on `main` with green CI. A tag starts the release workflow and the POC deploy.
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Sand 0.39.0 | `v0.39.0` | The bridge stop ends in-flight work; OMP exit diagnostics; the control image uses Bun 1.4.5 |
+| Sand 0.40.0 | `v0.40.0` | `POST /v1/sessions` takes `switchboardProfile`, and the relay sends it as `x-sand-profile`. Image recipe 45 (Ubuntu 26.04, Bun 1.4.5): the deploy builds a new base disk. Additive column. Upgrade note `docs/upgrades/0.40.0.md` |
+| Switchboard 0.17.0 | `v0.17.0` | The sand adapter refuses a call whose `x-sand-profile` is not the profile of the path (403 `profile_mismatch`). Upgrade note `docs/upgrades/0.17.0.md` |
+| Agent Plane 0.13.3 | `v0.13.3` | Bun 1.4.5 image, TypeScript 7. No API change |
+| Orchestra 5.11.0 | `v5.11.0` | Private and shared chats, the chat view, and `POST .../work/{itemId}/record`. Additive column and table. `requires` unchanged |
+| Footing 0.10.3 | `v0.10.3` | Two local CLI runs at the same time no longer fail with `database is locked` |
+
+Order: Switchboard 0.17.0 before Sand 0.40.0, so that Switchboard checks the header when Sand starts to send it. The
+others have no order. After the deploy, engineers run `sand update` (the CLI accepts any version, `cli: any`).
+
 ## The fixes of the Chrome walk (2026-12-15): deployed
 
 The owner approved each tag. Each release workflow passed, and each live `GET /v1/version` gives the new version.
