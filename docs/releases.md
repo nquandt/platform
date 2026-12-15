@@ -55,6 +55,21 @@ registers its deploy with it and answers its live status over iroh
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
 
+## The next batch: prepared, not tagged (2026-12-14)
+
+The release commits are on `main` of each product; no tag is pushed yet. The owner decides the tags.
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Sand 0.37.0 | `v0.37.0` | New, opt-in: `enforce: true` on an MCP entry of a session; the relay refuses a tool call outside the `tools` patterns, also through `call_tool`. `GET /v1/version` gives `features: ["mcp-tool-enforcement"]`. A request ID in the path is decoded (a bad encoding is `400`). Engineers run `sand update`. Image recipe 40, `requires` unchanged |
+| Orchestra 5.7.0 | `v5.7.0` | Worker sessions open draft pull requests only. New: `POST .../dispatch/submit` sends a held dispatch to review. `requires.sand` stays `>=0.32.0` |
+| Agent Plane 0.12.0 | `v0.12.0` | The store moves from the Azure Files share to the handoff library (Blob lease, last sync); the first writer imports the old file once. A run persona with `tools.mcp` needs Sand 0.37.0 (else `unsupported_feature`) |
+| Footing 0.9.0 | `v0.9.0` | The store moves from the Litestream 0.3.13 sidecar to the handoff library; the first start imports the old 0.3 replica once. `requires` unchanged |
+
+Order: Sand 0.37.0 first (Agent Plane needs it). Before the Agent Plane tag, the owner runs
+`bun scripts/deploy.ts --config <profile> --base-only` of Agent Plane once (the private Blob container). Orchestra and
+Footing need no step and no order.
+
 ## The releases after the batch (2026-12-14)
 
 Deployed to the POC later on 2026-12-14, each with a successful release workflow and a live `GET /v1/version`:
@@ -85,7 +100,7 @@ entry under `## Unreleased`: nothing is unreleased on `main`.
 
 | Release | What changed for the other products |
 |---|---|
-| Sand 0.35.0 | No contract change for the other products. New, as a preview: the local agent (computers, `sand host enable`; `docs/host-agent.md`). It is not tested against the deployed control plane ([open-items.md](open-items.md), item 35). Also test fixes, docs, dependency updates, deploy script fixes, and `sand cp` through the file API of the backend. The image recipe stays 40 (`src/version.ts` `IMAGE_VERSION`) |
+| Sand 0.35.0 | No contract change for the other products. New, as a preview: the local agent (computers, `sand host enable`; `docs/host-agent.md`). It is not tested against the deployed control plane (an Orchestra work item; [open-items.md](open-items.md)). Also test fixes, docs, dependency updates, deploy script fixes, and `sand cp` through the file API of the backend. The image recipe stays 40 (`src/version.ts` `IMAGE_VERSION`) |
 | Switchboard 0.15.0 | All opt-in or additive: rule `expires` (reason `grant_expired`, check `rule_expired`), caller facts to upstreams (`callerHeaders`), a connect link in `credential_missing`, the kill switch of an upstream, the audit records `admin.credential.connect` and `admin.credential.delete_all`. A credential `header` that starts with `x-switchboard-` is now refused. Upgrade notes: `docs/upgrades/0.15.0.md`. Needs nothing from the other products |
 | Agent Plane 0.11.0 | Still needs Sand 0.23.0 for runs. `GET /v1/version` adds `requires.sand.questions` `>=0.33.0`: the questions of the agent in chats and threads (route `parent`). A run sets `questions: { route: "off" }`. `GET /v1/openapi.json` with a token has the schemas of each run persona that the caller may invoke (A5). `agentplane check` refuses one identity for two agents. A run test form in the web app |
 | Orchestra 5.5.0 | Needs Sand 0.32.0 or later (was 0.18.0): `requires.sand.version` `>=0.32.0`. Sends the S7 policy, `questions: { route: "human" }`, and `limits: { timeoutSeconds: 43200 }` for a dispatch try and a delegated child; reads the event feed with `include=requests`. The agent tools need the deploy profile fields `sand.relayAudience` and `sand.relayCaller` |
