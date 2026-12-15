@@ -32,18 +32,19 @@ Sources: agentplane@0.11.0 `README.md` "Compatibility" and `src/api.ts` (`REQUIR
 `services/orchestra-control/src/app.ts` (`REQUIRES`); sand@0.35.0 `README.md` "Compatibility" and `src/version.ts`;
 switchboard@0.15.0 `README.md` "Compatibility".
 
-## Deployed in the POC (2026-12-14)
+## Deployed in the POC (2026-12-15)
 
-| Product | Version | Group | Container app |
-|---|---|---|---|
-| Sand | 0.35.0 | `rg-sand` | `sand-control` |
-| Switchboard | 0.15.0 | `rg-switchboard` | `switchboard` |
-| Agent Plane | 0.11.0 | `rg-agentplane` | `agentplane` |
-| Footing | 0.8.0 | `rg-footing` | `footing` |
-| Orchestra | 5.5.0 | `rg-orchestra` | `orchestra-control` |
+| Product | Version | Group | Container app | Store |
+|---|---|---|---|---|
+| Sand | 0.37.1 | `rg-sand` | `sand-control` | handoff library |
+| Switchboard | 0.15.0 | `rg-switchboard` | `switchboard` | handoff library |
+| Agent Plane | 0.12.0 | `rg-agentplane` | `agentplane` | handoff library |
+| Footing | 0.9.0 | `rg-footing` | `footing` | handoff library |
+| Orchestra | 5.8.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
-Each version is the answer of a live `GET /v1/version` of the app on 2026-12-14, after the release (Footing: deploy)
-workflow of its tag succeeded. Sand's image recipe is 40, as before (`image` in `GET /v1/version`). Earlier: Switchboard
+Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
+tag succeeded. Sand's image recipe is 41 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
+([ADR 0017](adr/0017-sqliteless-cutover.md)) has one database for each product; only Orchestra uses it so far. Earlier: Switchboard
 0.14.0 failed at the release and was not deployed; 0.14.1 replaced it.
 
 The platform dashboard itself is `dashboard-v0.1.3` (`rg-platform`, `platform-dashboard`). Each of these versions
@@ -54,6 +55,33 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## Sand 0.37.1 and Orchestra 5.8.0 (2026-12-15): deployed
+
+The owner approved each tag. Each release workflow passed, and each live `GET /v1/version` gives the new version.
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Sand 0.37.1 | `v0.37.1` | Fix: a change of the egress rules (for example the first Docker use of a session, which starts the Docker relay) no longer stops the agent with "omp stopped with the exit code 0". The new egress ticket is valid from the time the rules take effect. A turn that the bridge stops fails with the real reason. Image recipe 41, `requires` unchanged |
+| Orchestra 5.8.0 | `v5.8.0` | A second store: sqliteless over Hrana (`ORCHESTRA_DB_URL`, `ORCHESTRA_DB_TOKEN`). The deploy takes `store.url` in the profile and the secret `ORCHESTRA_DB_TOKEN`. `requires.sand` stays `>=0.32.0` |
+
+Checked live for Sand 0.37.1: a session that used Docker for the first time kept its turn when the relay started and the
+rules changed (no 401 of the egress).
+
+The Orchestra cutover to the shared sqliteless instance (the first product, ADR 0017):
+
+1. The active revision was deactivated, so that the last sync to Blob Storage ran.
+2. `litestream restore` gave the current file: `integrity_check` ok, 34 tables, 68 work items. The `_litestream_*`
+   tables were removed from the copy.
+3. `warden import --db orchestra` wrote it to the `orchestra` database. The row counts of all 34 tables through Hrana
+   are equal to the file.
+4. The secret `ORCHESTRA_DB_TOKEN` and `store.url` in `ORCHESTRA_DEPLOY_PROFILE` were set, then the tag `v5.8.0`
+   deployed. The new revision has no disk and no Litestream variables.
+5. The API gives the 68 work items. A write (a work item update) was acknowledged, the revision was restarted, and the
+   write was still there.
+
+Down time: about 10 minutes. To go back: deploy the profile without `store` and the image `v5.7.0`; the file store
+then restores the Blob copy from before step 1 (the writes made on sqliteless are not in it).
 
 ## The batch of 2026-12-14 (evening): deployed
 
