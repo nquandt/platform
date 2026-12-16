@@ -266,6 +266,7 @@ A copy of the titles on 2026-12-15. Orchestra is the source: the state there can
 | 30 | agentplane + sand: send the persona switchboardProfile (Stage 1 items 7 and 9) |
 | 30 | orchestra: deploy without private networking and without Bicep |
 | 25 | switchboard: standalone gaps SD-4 to SD-7 and the ADO sidecar |
+| 20 | orchestra web: Pop out a thread or work item to its own browser window (TanStack Query sync between windows through BroadcastChannel; Document Picture-in-Picture only as a Chrome extra); later, a thread as the second pane from My threads | open (backlog, owner idea 2026-12-16) |
 | 20 | sand: move the agent list of `sand identities` to Agent Plane (ADR 0007) |
 
 Done since the copy (2026-12-15, evening): parts 2 and 3 of the web UI and phase B (Orchestra 5.11.0); the Footing
