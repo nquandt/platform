@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orchestra inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f1013}
+a{color:#9fc1f5;text-decoration:none}a:hover{color:#c4d9fa}
+.it:hover{background:#1d1f23}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #0f1013; color: #e8e9ec; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+  <div style="flex: 1 1 232px; max-width: 248px"><dc-import name="Sidebar" active="inbox" hint-size="248px,900px"></dc-import></div>
+
+  <main style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; background: #17181c; border: 1px solid #25272c; border-radius: 10px; display: flex; flex-wrap: wrap; overflow: hidden">
+    <section aria-label="Inbox items" style="flex: 1 1 380px; max-width: 460px; border-right: 1px solid #222428; display: flex; flex-direction: column">
+      <header style="height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid #222428">
+        <span style="font-weight: 500; margin-right: 6px">Inbox</span>
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+          <button onClick="{{t.pick}}" style="border: 0; border-radius: 6px; padding: 2px 9px; font: inherit; font-size: 12px; background: {{t.bg}}; color: {{t.fg}}; cursor: pointer">{{t.name}}</button>
+        </sc-for>
+        <span style="flex: 1"></span>
+        <button style="border: 0; background: none; color: #9a9ca5; font: inherit; font-size: 12px">Filter</button>
+      </header>
+      <div style="display: flex; flex-direction: column; padding: 4px">
+        <sc-for list="{{items}}" as="i" hint-placeholder-count="6">
+          <button class="it" onClick="{{i.pick}}" style="text-align: left; display: flex; gap: 10px; padding: 10px; border: 0; border-radius: 8px; background: {{i.bg}}; color: #e8e9ec; font: inherit; cursor: pointer">
+            <span style="width: 26px; height: 26px; flex: none; border-radius: 7px; background: {{i.kindBg}}; color: {{i.kindFg}}; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{i.mark}}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+              <span style="display: flex; gap: 6px; font-size: 12px; color: #8b8e97"><span>{{i.kind}}</span><span>·</span><span>{{i.where}}</span><span style="flex: 1"></span><span>{{i.time}}</span></span>
+              <span style="font-weight: {{i.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{i.title}}</span>
+              <span style="font-size: 13px; color: #9a9ca5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{i.line}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-label="Preview" style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column">
+      <header style="height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #222428; font-size: 13px">
+        <span style="color: #8b8e97">{{sel.where}}</span>
+        <span style="flex: 1"></span>
+        <button style="height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid #2c2e33; background: none; color: #b9bbc2; font: inherit; font-size: 12px">Snooze <span style="color: #6b6e77">H</span></button>
+        <button style="height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid #2c2e33; background: none; color: #b9bbc2; font: inherit; font-size: 12px">Done <span style="color: #6b6e77">E</span></button>
+      </header>
+      <div style="padding: 24px; display: flex; flex-direction: column; gap: 16px; max-width: 680px">
+        <div style="font-size: 12px; color: {{sel.kindFg}}; font-weight: 500">{{sel.kind}}</div>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 600">{{sel.title}}</h2>
+        <p style="margin: 0; color: #d4d6db">{{sel.body}}</p>
+        <div style="border: 1px solid #2a2c31; background: #1a1b1f; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+          <div style="color: #8b8e97; font-size: 12px">Context</div>
+          <sc-for list="{{sel.context}}" as="c" hint-placeholder-count="3">
+            <div style="display: flex; gap: 8px"><span style="color: #8b8e97; width: 96px; flex: none">{{c.k}}</span><span>{{c.v}}</span></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button style="height: 34px; padding: 0 14px; border-radius: 8px; border: 0; background: #e8e9ec; color: #141518; font: inherit; font-weight: 500">{{sel.primary}}</button>
+          <button style="height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #3a3c42; background: none; color: #e8e9ec; font: inherit">{{sel.secondary}}</button>
+          <a href="Chat.dc.html" style="height: 34px; display: flex; align-items: center; padding: 0 6px; font-size: 13px">Open the thread →</a>
+        </div>
+        <label for="ans" style="font-size: 12px; color: #8b8e97">Or answer in your own words</label>
+        <textarea id="ans" rows="2" placeholder="The lead gets this as your answer" style="background: #1e2024; border: 1px solid #34363c; border-radius: 10px; padding: 10px 12px; color: #e8e9ec; font: inherit; resize: none"></textarea>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'needs', sel: 0 }; }
+  renderVals() {
+    const K = {
+      question: ['Question', '?', '#3a2f18', '#e9b44c'], approval: ['Approval', '!', '#3a2f18', '#e9b44c'],
+      review: ['Review', 'PR', '#22304a', '#9fc1f5'], failed: ['Run failed', '×', '#3a1f1c', '#f08a7a'],
+      done: ['Run done', '✓', '#1f3328', '#6fd39a'], mention: ['Mention', '@', '#2f2a45', '#c3aef5']
+    };
+    const all = [
+      { k: 'question', needs: true, where: 'Platform · Release Sand 0.41.0', time: '12 min', title: 'Push the tag v0.41.0?', line: 'The lead waits. This deploys Sand to the POC.',
+        body: 'The release pull request #113 is merged and CI is green. A tag push deploys Sand 0.41.0 to the POC. You cannot undo a tag push; a fix goes in the next release.',
+        context: [{ k: 'Thread', v: 'Release Sand 0.41.0 (work thread)' }, { k: 'Work item', v: 'PLT-40 Release Sand 0.41.0' }, { k: 'Pull request', v: 'sand #113 · merged' }], primary: 'Push the tag', secondary: 'Not now' },
+      { k: 'approval', needs: true, where: 'Platform · Automation', time: '40 min', title: 'Dependency sweep wants to open 3 pull requests', line: 'Repo automation on sand: weekly dependency sweep.',
+        body: 'The repo automation "Weekly dependency sweep" on sand found 3 updates. Its rule says: ask before it opens more than 2 pull requests.',
+        context: [{ k: 'Automation', v: 'Weekly dependency sweep (repo: sand)' }, { k: 'Updates', v: 'oh-my-pi 19.6.0, TanStack Query 5.109.0, Bun 1.4.6' }, { k: 'Run', v: 'Started 41 min ago by the schedule' }], primary: 'Open all 3', secondary: 'Open only the first' },
+      { k: 'review', needs: true, where: 'Platform · Agent Plane', time: '1 h', title: 'Pull request #44 is ready for review', line: 'Agent run on PLT-39 Agent Plane profile picker.',
+        body: 'The agent run finished PLT-39. The lead read the diff: the tests pass and the scope is the web app only.',
+        context: [{ k: 'Work item', v: 'PLT-39 Agent Plane profile picker' }, { k: 'Pull request', v: 'agentplane #44 · 6 files · CI green' }, { k: 'Lead verdict', v: 'Ready to merge' }], primary: 'Merge', secondary: 'Request changes' },
+      { k: 'failed', needs: false, where: 'Platform · Automation', time: '2 h', title: 'Pick up Ready items: the run failed', line: 'The clone of footing timed out after 60 s.',
+        body: 'The project automation "Agent picks up Ready + agent items" started a run on PLT-48. The run stopped: the clone of footing timed out.',
+        context: [{ k: 'Automation', v: 'Agent picks up Ready + agent items' }, { k: 'Work item', v: 'PLT-48 Footing loaders' }, { k: 'Failure', v: 'Clone timed out (60 s)' }], primary: 'Try again', secondary: 'Open the run log' },
+      { k: 'done', needs: false, where: 'Platform', time: '3 h', title: 'PLT-37 Rail marks in the sidebar is done', line: 'Pull request orchestra #63 merged.',
+        body: 'The agent run merged orchestra #63 and the automation moved PLT-37 to Done.',
+        context: [{ k: 'Work item', v: 'PLT-37 Rail marks in the sidebar' }, { k: 'Pull request', v: 'orchestra #63 · merged' }], primary: 'Open the work item', secondary: 'Mark done' }
+    ];
+    const tab = this.state.tab;
+    const shown = all.filter((x) => tab === 'all' || (tab === 'needs' ? x.needs : !x.needs));
+    const selIndex = Math.min(this.state.sel, shown.length - 1);
+    const items = shown.map((x, n) => ({ ...x, kind: K[x.k][0], mark: K[x.k][1], kindBg: K[x.k][2], kindFg: K[x.k][3],
+      bg: n === selIndex ? '#212328' : 'transparent', weight: x.needs ? '600' : '400', pick: () => this.setState({ sel: n }) }));
+    const tabs = [['needs', 'Needs you · 3'], ['updates', 'Updates'], ['all', 'All']].map(([id, name]) => ({
+      name, bg: tab === id ? '#2a2c32' : 'transparent', fg: tab === id ? '#e8e9ec' : '#9a9ca5', pick: () => this.setState({ tab: id, sel: 0 }) }));
+    return { tabs, items, sel: items[selIndex] || {} };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orchestra sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<nav aria-label="Main" style="width: 100%; min-height: 900px; box-sizing: border-box; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; background: #0f1013; color: #e8e9ec; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+  <div style="display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px">
+    <span style="width: 24px; height: 24px; border-radius: 6px; background: #e8e9ec; color: #141518; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center">O</span>
+    <span style="font-weight: 600; flex: 1">Orchestra</span>
+    <span style="font: 11px 'JetBrains Mono', monospace; color: #6b6e77">Ctrl K</span>
+  </div>
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 7px; background: #e8e9ec; color: #141518; font-weight: 500; text-decoration: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span style="flex: 1">New thread</span><kbd style="font: 11px 'JetBrains Mono', monospace; color: #55575e">N</kbd></a>
+  <div style="height: 6px"></div>
+  <sc-for list="{{top}}" as="r" hint-placeholder-count="2">
+    <a href="{{r.href}}" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 7px; color: {{r.fg}}; background: {{r.bg}}; text-decoration: none"><span style="flex: 1">{{r.name}}</span><span style="font-size: 12px; color: {{r.countFg}}; background: {{r.countBg}}; border-radius: 9px; padding: 0 7px; font-weight: 600">{{r.count}}</span></a>
+  </sc-for>
+
+  <div style="font-size: 12px; color: #8b8e97; padding: 14px 10px 4px">Projects</div>
+  <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; color: #e8e9ec"><span style="width: 18px; height: 18px; border-radius: 5px; background: #2a3550; color: #9fc1f5; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">P</span><span style="flex: 1">Platform</span><span style="width: 7px; height: 7px; border-radius: 50%; background: #e9b44c"></span></div>
+  <sc-for list="{{project}}" as="r" hint-placeholder-count="5">
+    <a href="{{r.href}}" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: {{r.fg}}; background: {{r.bg}}; text-decoration: none"><span style="flex: 1">{{r.name}}</span><span style="font-size: 12px; color: #8b8e97">{{r.count}}</span></a>
+  </sc-for>
+  <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; color: #e8e9ec"><span style="width: 18px; height: 18px; border-radius: 5px; background: #24382c; color: #8fd6a8; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">F</span>Footprint</div>
+  <div style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; color: #e8e9ec"><span style="width: 18px; height: 18px; border-radius: 5px; background: #2f2a45; color: #c3aef5; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">W</span>Workspace</div>
+  <span style="flex: 1"></span>
+  <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; color: #b9bbc2; font-size: 13px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #33353b; display: flex; align-items: center; justify-content: center; font-size: 10px">NQ</span>Preferences</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["inbox","mine","overview","threads","work","automations","settings"],"default":"inbox"},"$preview":{"width":248,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'inbox';
+    const style = (id) => ({ bg: active === id ? '#1f2125' : 'transparent', fg: active === id ? '#e8e9ec' : '#b9bbc2' });
+    const top = [
+      { id: 'inbox', name: 'Inbox', href: 'Inbox.dc.html', count: '3', countFg: '#141518', countBg: '#e9b44c' },
+      { id: 'mine', name: 'My threads', href: 'Main.dc.html', count: '12', countFg: '#8b8e97', countBg: 'transparent' }
+    ].map((r) => ({ ...r, ...style(r.id) }));
+    const project = [
+      { id: 'overview', name: 'Overview', href: 'Project.dc.html', count: '' },
+      { id: 'threads', name: 'Threads', href: 'Chat.dc.html', count: '8' },
+      { id: 'work', name: 'Work', href: 'Board.dc.html', count: '14' },
+      { id: 'automations', name: 'Automations', href: 'Automations.dc.html', count: '5' },
+      { id: 'settings', name: 'Settings', href: 'Settings.dc.html', count: '' }
+    ].map((r) => ({ ...r, ...style(r.id) }));
+    return { top, project };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orchestra board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f1013}
+a{color:#9fc1f5;text-decoration:none}a:hover{color:#c4d9fa}
+.nav:hover{background:#1c1d21}
+.card:hover{border-color:#3a3d44}
+.prop:hover{background:#1f2125}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #0f1013; color: #e8e9ec; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+  <nav aria-label="Main" style="flex: 1 1 232px; max-width: 248px; box-sizing: border-box; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px">
+      <span style="width: 24px; height: 24px; border-radius: 6px; background: #e8e9ec; color: #141518; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center">O</span>
+      <span style="font-weight: 600; flex: 1">Orchestra</span>
+    </div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 7px; background: #e8e9ec; color: #141518; font-weight: 500"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span style="flex: 1">New thread</span><kbd style="font: 11px 'JetBrains Mono', monospace; color: #55575e">N</kbd></a>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 7px; color: #e8e9ec; margin-top: 6px"><span style="flex: 1">Needs you</span><span style="font-size: 12px; color: #141518; background: #e9b44c; border-radius: 9px; padding: 0 7px; font-weight: 600">2</span></a>
+    <div style="font-size: 12px; color: #8b8e97; padding: 14px 10px 4px">Recent threads</div>
+    <a class="nav" href="Chat.dc.html" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 7px; height: 7px; border-radius: 50%; background: #e9b44c"></span>Release Sand 0.41.0</a>
+    <div style="font-size: 12px; color: #8b8e97; padding: 14px 10px 4px">Projects</div>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 18px; height: 18px; border-radius: 5px; background: #2a3550; color: #9fc1f5; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">P</span>Platform</a>
+    <a class="nav" href="Board.dc.html" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: #e8e9ec; background: #1f2125">Board</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: #b9bbc2">Threads</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: #b9bbc2">Memory</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: #b9bbc2">Settings</a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; background: #17181c; border: 1px solid #25272c; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden">
+    <header style="min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #222428">
+      <span style="color: #9a9ca5; font-size: 13px">Platform ›</span><span style="font-weight: 500">Board</span>
+      <span style="flex: 1"></span>
+      <button style="height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid #2c2e33; background: none; color: #b9bbc2; font: inherit; font-size: 13px">Filter</button>
+      <button style="height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid #2c2e33; background: none; color: #b9bbc2; font: inherit; font-size: 13px">Display</button>
+      <a href="Command.dc.html" style="height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 7px; background: #e8e9ec; color: #141518; font-size: 13px; font-weight: 500">New work item <kbd style="font: 11px 'JetBrains Mono', monospace; color: #55575e">C</kbd></a>
+    </header>
+
+    <div style="flex: 1; display: flex; min-height: 0">
+      <div style="flex: 1; min-width: 0; overflow-x: auto; padding: 12px; display: flex; gap: 10px; align-items: flex-start">
+        <sc-for list="{{columns}}" as="col" hint-placeholder-count="4">
+          <section aria-label="{{col.name}}" style="flex: 0 0 236px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 4px 4px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid {{col.color}}; box-sizing: border-box"></span><span style="font-weight: 500">{{col.name}}</span><span style="color: #8b8e97">{{col.count}}</span></div>
+            <sc-for list="{{col.items}}" as="it" hint-placeholder-count="2">
+              <button class="card" onClick="{{it.pick}}" style="text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 9px; border: 1px solid {{it.border}}; background: #1c1d21; color: #e8e9ec; font: inherit; cursor: pointer">
+                <span style="font-size: 12px; color: #8b8e97; font-family: 'JetBrains Mono', monospace">{{it.key}}</span>
+                <span style="font-size: 13px; font-weight: 500">{{it.title}}</span>
+                <span style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: #9a9ca5"><span style="border: 1px solid #2f3136; border-radius: 5px; padding: 0 6px">{{it.label}}</span><span style="flex: 1"></span><span style="color: {{it.runColor}}">{{it.run}}</span></span>
+              </button>
+            </sc-for>
+          </section>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+        <aside aria-label="Work item" style="flex: 0 0 440px; border-left: 1px solid #222428; background: #191a1e; display: flex; flex-direction: column; min-height: 0">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #222428; font-size: 13px; color: #8b8e97">
+            <span style="font-family: 'JetBrains Mono', monospace">{{sel.key}}</span>
+            <span style="flex: 1"></span>
+            <a href="#">Open full page</a>
+            <button onClick="{{close}}" aria-label="Close" style="width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: #9a9ca5; font: inherit">✕</button>
+          </div>
+          <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 600">{{sel.title}}</h2>
+            <div style="display: flex; gap: 8px">
+              <button style="height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: #e8e9ec; color: #141518; font: inherit; font-weight: 500; display: flex; align-items: center; gap: 6px">Start agent run <span style="color: #55575e">▾</span></button>
+              <button style="height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #3a3c42; background: none; color: #e8e9ec; font: inherit">Ask the lead</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 2px 8px; font-size: 13px; align-items: center">
+              <span style="color: #8b8e97">Status</span><span class="prop" style="padding: 4px 8px; border-radius: 6px">{{sel.status}}</span>
+              <span style="color: #8b8e97">Priority</span><span class="prop" style="padding: 4px 8px; border-radius: 6px">High</span>
+              <span style="color: #8b8e97">Assignee</span><span class="prop" style="padding: 4px 8px; border-radius: 6px">{{sel.assignee}}</span>
+              <span style="color: #8b8e97">Labels</span><span class="prop" style="padding: 4px 8px; border-radius: 6px">{{sel.label}}</span>
+              <span style="color: #8b8e97">Repos</span><span class="prop" style="padding: 4px 8px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{sel.repo}}</span>
+            </div>
+            <div style="border-top: 1px solid #25272c; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+              <div style="font-size: 12px; color: #8b8e97">Brief</div>
+              <p style="margin: 0; color: #d4d6db">{{sel.brief}}</p>
+              <ul style="margin: 0; padding-left: 18px; color: #d4d6db; font-size: 13px; display: flex; flex-direction: column; gap: 3px">
+                <li>A test shows the new behavior.</li>
+                <li>The CHANGELOG has an entry under Unreleased.</li>
+              </ul>
+            </div>
+            <div style="border-top: 1px solid #25272c; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+              <div style="font-size: 12px; color: #8b8e97">Activity</div>
+              <div style="display: flex; gap: 8px"><span style="color: {{sel.runColor}}">●</span><span style="flex: 1">Agent run · {{sel.run}}</span><span style="color: #8b8e97">4 min</span></div>
+              <div style="display: flex; gap: 8px"><span style="color: #8b8e97">●</span><span style="flex: 1">Created from the thread <a href="Chat.dc.html">Release Sand 0.41.0</a></span><span style="color: #8b8e97">1 h</span></div>
+            </div>
+          </div>
+        </aside>
+      </sc-if>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 'PLT-41' }; }
+  renderVals() {
+    const data = [
+      { name: 'Backlog', color: '#6b6e77', items: [
+        { key: 'PLT-48', title: 'Footing loaders and persisted cache', label: 'web', run: '', repo: 'footing' },
+        { key: 'PLT-47', title: 'Stop the sandbox when a thread settles', label: 'sand', run: '', repo: 'sand' } ] },
+      { name: 'Ready', color: '#9a9ca5', items: [
+        { key: 'PLT-44', title: 'Hide the role prompt in the thread', label: 'thread', run: '', repo: 'orchestra' },
+        { key: 'PLT-43', title: 'One word list in the UI', label: 'ux', run: '', repo: 'orchestra' } ] },
+      { name: 'In progress', color: '#e9b44c', items: [
+        { key: 'PLT-41', title: 'Start page with one composer', label: 'web', run: 'Running', repo: 'orchestra' },
+        { key: 'PLT-40', title: 'Release Sand 0.41.0', label: 'release', run: 'Waiting', repo: 'sand' } ] },
+      { name: 'In review', color: '#6ea8f0', items: [
+        { key: 'PLT-39', title: 'Agent Plane profile picker', label: 'web', run: 'PR #44', repo: 'agentplane' } ] },
+      { name: 'Done', color: '#4fc27f', items: [
+        { key: 'PLT-37', title: 'Rail marks in the sidebar', label: 'web', run: 'Merged', repo: 'orchestra' } ] }
+    ];
+    const runColor = (r) => r === 'Running' ? '#6ea8f0' : r === 'Waiting' ? '#e9b44c' : r === 'Merged' ? '#4fc27f' : '#9a9ca5';
+    let sel = null;
+    const columns = data.map((c) => ({
+      name: c.name, color: c.color, count: c.items.length,
+      items: c.items.map((it) => {
+        const full = { ...it, status: c.name, runColor: runColor(it.run), assignee: it.run ? 'Agent run (Copilot)' : 'Not assigned',
+          brief: 'Make the change in ' + it.repo + '. Keep the API additive, so that each product can deploy alone.' };
+        if (it.key === this.state.sel) sel = { ...full, run: it.run || 'not started' };
+        return { ...full, border: it.key === this.state.sel ? '#5b7bb5' : '#2a2c31', pick: () => this.setState({ sel: it.key }) };
+      })
+    }));
+    return { columns, sel: sel || {}, hasSel: !!sel, close: () => this.setState({ sel: null }) };
+  }
+}
+</script>
+</body>
+</html>
