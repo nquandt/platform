@@ -32,18 +32,18 @@ Sources: agentplane@0.11.0 `README.md` "Compatibility" and `src/api.ts` (`REQUIR
 `services/orchestra-control/src/app.ts` (`REQUIRES`); sand@0.35.0 `README.md` "Compatibility" and `src/version.ts`;
 switchboard@0.15.0 `README.md` "Compatibility".
 
-## Deployed in the POC (2026-12-15)
+## Deployed in the POC (2026-12-16)
 
 | Product | Version | Group | Container app | Store |
 |---|---|---|---|---|
-| Sand | 0.38.1 | `rg-sand` | `sand-control` | the shared sqliteless instance |
-| Switchboard | 0.16.2 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
-| Agent Plane | 0.13.2 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
-| Footing | 0.10.2 | `rg-footing` | `footing` | the shared sqliteless instance |
-| Orchestra | 5.9.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
+| Sand | 0.41.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
+| Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
+| Agent Plane | 0.14.0 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
+| Footing | 0.10.3 | `rg-footing` | `footing` | the shared sqliteless instance |
+| Orchestra | 5.13.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
-tag succeeded. Sand's image recipe is 41 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
+tag succeeded. Sand's image recipe is 45 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
 ([ADR 0017](adr/0017-sqliteless-cutover.md)) has one database for each product; all five products use it since 2026-12-15. Earlier: Switchboard
 0.14.0 failed at the release and was not deployed; 0.14.1 replaced it.
 
@@ -55,6 +55,22 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## Sand 0.41.0, Orchestra 5.13.0 and Agent Plane 0.14.0 (2026-12-16): deployed
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Sand 0.41.0 | `v0.41.0` | The deploy takes the sandbox base image from GHCR (`ghcr.io/nquandt/sand-base`, public) and does not build it; a sandbox waits for its network before the start. Web: TanStack Query. No API change |
+| Orchestra 5.13.0 | `v5.13.0` | Web: TanStack Query with a cache per person in IndexedDB; the rail marks have one size. No API change |
+| Agent Plane 0.14.0 | `v0.14.0` | Web: TanStack Query. No API change |
+
+The deploy job of Sand 0.41.0 took 9.5 minutes, the image job 6 minutes.
+
+The Orchestra agent tools are on in the POC since 2026-12-16 (owner approval). The app role `Orchestra.SandRelay` is
+on the Orchestra API registration and assigned to Sand's managed identity. The Orchestra profile (the `poc`
+environment secret) has `sand.relayAudience` and `sand.relayCaller`; `/sand-relay/mcp` answers 401 without a token.
+The Orchestra entry of Sand's `SAND_SERVICES` has the relay, set on the live app only: add it to the Sand profile
+secret `SAND_POC_PROFILE` (open item), else the next Sand deploy removes it.
 
 ## The batch of 2026-12-15 (evening): prepared, not tagged
 
