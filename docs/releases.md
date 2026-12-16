@@ -56,6 +56,18 @@ registers its deploy with it and answers its live status over iroh
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
 
+## Orchestra 5.17.0 and Sand 0.41.1 (2026-12-16): deployed
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Sand 0.41.1 | `v0.41.1` | The network check exec error no longer stops the prepare; the relays of Orchestra and Agent Plane are in the profile secret now. No API change |
+| Orchestra 5.17.0 | `v5.17.0` | Web: the locked screen design v4.4 (orchestra `docs/design/screens/2026-12-16-v4.4/`) on all pages. No API change |
+
+The v4.4 adoption ran as seven slices on Sand Docker sandboxes with the `omp` harness and a Copilot model; each slice
+opened its pull request, and the coordinator reviewed, rebased and merged them. Checked in Chrome on the POC at 1440
+px after the deploy: Inbox, the Work board and Overview with real data. The gaps that need API work (labels, person
+assignee, comments, thread kind on start, project defaults) and two Sand defects are on the platform board.
+
 ## Sand 0.41.0, Orchestra 5.13.0 and Agent Plane 0.14.0 (2026-12-16): deployed
 
 | Release | Tag | What changed for the other products |
