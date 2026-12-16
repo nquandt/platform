@@ -289,7 +289,7 @@ can come from that test:
 |---|---|---|
 | 60 | footing: one real Draft as the engineer in the POC | open |
 | 55 | sand: end the S7 window (APP_RUN_POLICY_REQUIRED = true) | open |
-| 45 | turn on the Orchestra agent tools in the POC | open |
+| 45 | turn on the Orchestra agent tools in the POC | done 2026-12-16; one step left: add the Orchestra `relay` to `SAND_POC_PROFILE` (releases.md) |
 | 40 | a ruleset require-ci on main of nquandt/platform | open |
 | 40 | sand: replace the polling of older tests (223 calls of until() in 20 files) | open |
 | 40 | sand: the GitHub App of the agent sandboxes has no workflows permission | closed: the owner keeps it off (2026-12-15) |
