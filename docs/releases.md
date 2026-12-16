@@ -40,7 +40,7 @@ switchboard@0.15.0 `README.md` "Compatibility".
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
 | Agent Plane | 0.14.0 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
 | Footing | 0.10.3 | `rg-footing` | `footing` | the shared sqliteless instance |
-| Orchestra | 5.13.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
+| Orchestra | 5.18.2 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
 tag succeeded. Sand's image recipe is 45 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
@@ -55,6 +55,22 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## Orchestra 5.18.0 to 5.18.2 (2026-12-16): deployed
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Orchestra 5.18.0 | `v5.18.0` | The v4.4 gaps. API (additive): project labels, a sponsor and an agent assignee on work items, person comments on work items (`POST .../work/{item}/comments`), thread kind and thinking on a new lead thread, and project lead defaults. Sand thinking is set only when Sand reports `config.thinking`. New SQLite tables, appended to the schema list |
+| Orchestra 5.18.1 | `v5.18.1` | Web: project settings use the list width (the controls were squeezed to about 250 px); the Start greeting takes no name from a one-word email handle. No API change |
+| Orchestra 5.18.2 | `v5.18.2` | Web: Reload on the new-version bar keeps the open route. No API change |
+
+The four gap slices ran on Sand Docker sandboxes (`omp`, a Copilot model); the coordinator reviewed, rebased (schema
+statements of three slices kept in merge order) and merged them. Checked in Chrome on the POC at 1440 px: the Work
+list with the Assignee and Label filters and "1 dependency", a full work item page with the project chrome and a person
+comment in Activity (posted through the new route), the Start greeting, Quick/Work selector and inset panel, and the
+project settings with the Save/Discard bar after 5.18.1. Not checked on the POC: the route fix of 5.18.2 (the Reload
+code that runs is the code of the old version, so it shows at the next update; tests cover it), light mode, 2560 px,
+and the thinking selector (the POC models report no thinking levels).
 
 ## Orchestra 5.17.0 and Sand 0.41.1 (2026-12-16): deployed
 
