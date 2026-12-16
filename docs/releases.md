@@ -39,7 +39,7 @@ switchboard@0.15.0 `README.md` "Compatibility".
 | Sand | 0.43.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
 | Agent Plane | 0.16.0 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
-| Footing | 0.12.0 | `rg-footing` | `footing` | the shared sqliteless instance |
+| Footing | 0.12.1 | `rg-footing` | `footing` | the shared sqliteless instance |
 | Orchestra | 5.18.2 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
@@ -56,7 +56,7 @@ registers its deploy with it and answers its live status over iroh
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
 
-## Sand 0.42.0 to 0.43.0, Agent Plane 0.15.0 to 0.16.0, Footing 0.11.0 to 0.12.0 (2026-12-16): deployed
+## Sand 0.42.0 to 0.43.0, Agent Plane 0.15.0 to 0.16.0, Footing 0.11.0 to 0.12.1 (2026-12-16): deployed
 
 | Release | Tag | What changed for the other products |
 |---|---|---|
@@ -66,6 +66,7 @@ is the source.
 | Agent Plane 0.16.0 | `v0.16.0` | Web: the run view shows the agent's questions and takes the answer. No API change |
 | Footing 0.11.0 | `v0.11.0` | A Draft from any finding, `noChange`, the check evidence in the author input, and the Draft verify before approval. Needs the author persona files of the agents registry as of this date |
 | Footing 0.12.0 | `v0.12.0` | The Draft agent can ask the engineer when Agent Plane advertises `questions.owner` (a capability check, no new lowest version); `POST /api/v1/proposals/{id}:answer` |
+| Footing 0.12.1 | `v0.12.1` | The Draft page links to the Sand session of its run, from Agent Plane's `session.url` (additive) |
 
 The agents registry got the Footing author files of Footing 0.11.0 and 0.12.0 (input `checks[].evidence`, output
 `noChange`, the "Questions" section of the instructions); its publish workflow put them on the POC. Before this, the
