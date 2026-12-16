@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orchestra thread</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f1013}
+a{color:#9fc1f5;text-decoration:none}a:hover{color:#c4d9fa}
+textarea::placeholder{color:#7d808a}
+.nav:hover{background:#1c1d21}
+.step:hover{background:#1d1f23}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #0f1013; color: #e8e9ec; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+  <nav aria-label="Main" style="flex: 1 1 232px; max-width: 248px; box-sizing: border-box; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px">
+      <span style="width: 24px; height: 24px; border-radius: 6px; background: #e8e9ec; color: #141518; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center">O</span>
+      <span style="font-weight: 600; flex: 1">Orchestra</span>
+    </div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 7px; background: #e8e9ec; color: #141518; font-weight: 500"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span style="flex: 1">New thread</span><kbd style="font: 11px 'JetBrains Mono', monospace; color: #55575e">N</kbd></a>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 7px; color: #e8e9ec; margin-top: 6px"><span style="flex: 1">Needs you</span><span style="font-size: 12px; color: #141518; background: #e9b44c; border-radius: 9px; padding: 0 7px; font-weight: 600">2</span></a>
+    <div style="font-size: 12px; color: #8b8e97; padding: 14px 10px 4px">Recent threads</div>
+    <a class="nav" href="Chat.dc.html" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec; background: #1f2125"><span style="width: 7px; height: 7px; border-radius: 50%; background: #e9b44c"></span>Release Sand 0.41.0</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 7px; height: 7px; border-radius: 50%; background: #6ea8f0"></span>Fix the rail padding</a>
+    <div style="font-size: 12px; color: #8b8e97; padding: 14px 10px 4px">Projects</div>
+    <a class="nav" href="Board.dc.html" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 18px; height: 18px; border-radius: 5px; background: #2a3550; color: #9fc1f5; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">P</span>Platform</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 18px; height: 18px; border-radius: 5px; background: #2f2a45; color: #c3aef5; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">W</span>Workspace</a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; background: #17181c; border: 1px solid #25272c; border-radius: 10px; display: flex; flex-direction: column">
+    <header style="min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #222428">
+      <span style="color: #9a9ca5; font-size: 13px">Platform ›</span>
+      <span style="font-weight: 500">Release Sand 0.41.0</span>
+      <span style="font-size: 12px; color: #e9b44c; background: #3a2f18; border-radius: 6px; padding: 1px 8px">Waiting for you</span>
+      <span style="flex: 1"></span>
+      <div role="radiogroup" aria-label="Detail level" style="display: flex; background: #1e2024; border: 1px solid #2c2e33; border-radius: 8px; padding: 2px">
+        <sc-for list="{{levels}}" as="l" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{l.on}}" onClick="{{l.pick}}" style="border: 0; border-radius: 6px; padding: 3px 10px; font: inherit; font-size: 12px; background: {{l.bg}}; color: {{l.fg}}; cursor: pointer">{{l.name}}</button>
+        </sc-for>
+      </div>
+    </header>
+
+    <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+      <div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column">
+        <div style="flex: 1; padding: 28px 24px 16px; display: flex; justify-content: center">
+          <div style="width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 16px">
+
+            <div style="align-self: flex-end; max-width: 80%; background: #23304a; border-radius: 12px; padding: 10px 14px">Release Sand with pull requests #109 to #112. Check the base image after the first push.</div>
+
+            <button class="step" onClick="{{toggleSetup}}" aria-expanded="{{setupOpen}}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; border: 0; background: none; color: #9a9ca5; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4fc27f" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>Sandbox ready · 7 repos in 41 s<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{setupChevron}}"></path></svg></button>
+            <sc-if value="{{setupOpen}}" hint-placeholder-val="{{ false }}">
+              <div style="margin: -10px 0 0 30px; font: 12px/1.7 'JetBrains Mono', monospace; color: #8b8e97">sand · agentplane · orchestra · footing · switchboard · drover · docs</div>
+            </sc-if>
+
+            <p style="margin: 0">I made the release pull request for Sand 0.41.0. The CI is green. The tag push deploys Sand to the POC.</p>
+
+            <sc-if value="{{compact}}" hint-placeholder-val="{{ false }}">
+              <button class="step" onClick="{{showDetailed}}" style="align-self: flex-start; border: 0; background: none; color: #9a9ca5; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; cursor: pointer">4 steps · 1 task · show</button>
+            </sc-if>
+            <sc-if value="{{steps}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 2px; border-left: 1px solid #2c2e33; margin-left: 8px; padding-left: 12px">
+                <sc-for list="{{toolRows}}" as="t" hint-placeholder-count="4">
+                  <div class="step" style="display: flex; flex-direction: column; padding: 5px 8px; border-radius: 6px">
+                    <div style="display: flex; gap: 8px; font-size: 13px"><span style="color: #8b8e97; width: 74px">{{t.tool}}</span><span>{{t.what}}</span><span style="flex: 1"></span><span style="color: {{t.color}}">{{t.result}}</span></div>
+                    <sc-if value="{{verbose}}" hint-placeholder-val="{{ false }}">
+                      <pre style="margin: 6px 0 2px 82px; padding: 8px 10px; background: #121316; border-radius: 6px; font: 12px/1.5 'JetBrains Mono', monospace; color: #9a9ca5; white-space: pre-wrap">{{t.out}}</pre>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #2a2c31; border-radius: 10px; background: #1a1b1f">
+                <span style="font-size: 11px; color: #c3aef5; background: #2f2a45; border-radius: 5px; padding: 1px 6px">Task</span>
+                <span style="flex: 1">Write the CHANGELOG entries</span>
+                <span style="font-size: 12px; color: #8b8e97">Agent run · 2 min</span>
+                <a href="#" style="font-size: 12px">PR #113</a>
+                <span style="font-size: 12px; color: #4fc27f">Done</span>
+              </div>
+            </sc-if>
+
+            <div style="border: 1px solid #5a4a24; background: #221d12; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="font-size: 12px; color: #e9b44c; font-weight: 500">The lead asks you</div>
+              <div>Push the tag <span style="font-family: 'JetBrains Mono', monospace">v0.41.0</span>? This deploys Sand 0.41.0 to the POC. You cannot undo a tag push; a fix goes in the next release.</div>
+              <div style="display: flex; gap: 8px">
+                <button style="height: 32px; padding: 0 14px; border-radius: 8px; border: 0; background: #e8e9ec; color: #141518; font: inherit; font-weight: 500">Push the tag</button>
+                <button style="height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid #3a3c42; background: none; color: #e8e9ec; font: inherit">Not now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding: 0 24px 20px; display: flex; justify-content: center">
+          <div style="width: 100%; max-width: 720px; background: #1e2024; border: 1px solid #34363c; border-radius: 14px; padding: 10px 12px">
+            <label for="reply" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Reply to the lead</label>
+            <textarea id="reply" rows="2" placeholder="Reply, or type / for commands" style="width: 100%; box-sizing: border-box; resize: none; border: 0; outline: none; background: transparent; color: #e8e9ec; font: inherit"></textarea>
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #b9bbc2">
+              <span>Opus 5.5</span><span style="color: #55575e">·</span><span>Thinking: medium</span>
+              <span style="flex: 1"></span>
+              <button style="height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #3a3c42; background: none; color: #e8e9ec; font: inherit; font-size: 13px">Stop</button>
+              <button aria-label="Send" style="width: 30px; height: 30px; border-radius: 8px; border: 0; background: #3a3c42; color: #141518">↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside aria-label="Thread context" style="flex: 1 1 240px; max-width: 280px; border-left: 1px solid #222428; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; font-size: 13px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="color: #8b8e97; font-size: 12px">Project</div>
+          <div>Platform</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="color: #8b8e97; font-size: 12px">Work items</div>
+          <a href="Board.dc.html">Release Sand 0.41.0</a>
+          <span style="color: #8b8e97">The lead links an item only when you ask for one.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="color: #8b8e97; font-size: 12px">Pull requests</div>
+          <a href="#">sand #113 · Release 0.41.0</a>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="color: #8b8e97; font-size: 12px">Agent runs</div>
+          <div style="display: flex; gap: 6px"><span style="color: #4fc27f">●</span>Write the CHANGELOG entries</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="color: #8b8e97; font-size: 12px">Sandbox</div>
+          <div>Running · stops 15 min after the thread settles</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { level: 'detailed', setupOpen: false }; }
+  renderVals() {
+    const level = this.state.level;
+    const levels = ['compact', 'detailed', 'verbose'].map((id) => ({
+      name: id[0].toUpperCase() + id.slice(1),
+      on: level === id ? 'true' : 'false',
+      bg: level === id ? '#33353b' : 'transparent',
+      fg: level === id ? '#e8e9ec' : '#9a9ca5',
+      pick: () => this.setState({ level: id, setupOpen: id === 'verbose' })
+    }));
+    const toolRows = [
+      { tool: 'Orchestra', what: 'Read the board: 12 work items', result: 'Done', color: '#8b8e97', out: 'list_work_items(project: "Platform", state: "open") → 12 items' },
+      { tool: 'GitHub', what: 'Merged pull requests #109 to #112', result: 'Done', color: '#8b8e97', out: 'gh pr view 109..112 --json state → MERGED ×4' },
+      { tool: 'Shell', what: 'bun test', result: '1961 pass', color: '#4fc27f', out: '1961 pass\n0 fail\nRan 1961 tests across 212 files. [48.2s]' },
+      { tool: 'GitHub', what: 'Opened pull request #113', result: 'CI green', color: '#4fc27f', out: 'gh pr create --title "Release 0.41.0" → #113' }
+    ];
+    return {
+      levels, toolRows,
+      compact: level === 'compact',
+      steps: level !== 'compact',
+      verbose: level === 'verbose',
+      showDetailed: () => this.setState({ level: 'detailed' }),
+      setupOpen: this.state.setupOpen,
+      setupChevron: this.state.setupOpen ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6',
+      toggleSetup: () => this.setState({ setupOpen: !this.state.setupOpen })
+    };
+  }
+}
+</script>
+</body>
+</html>

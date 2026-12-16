@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orchestra command menu and new work item</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f1013}
+a{color:#9fc1f5;text-decoration:none}a:hover{color:#c4d9fa}
+input::placeholder,textarea::placeholder{color:#7d808a}
+.opt:hover{background:#26282d}
+.chip:hover{border-color:#44474e}
+</style>
+</helmet>
+<div style="min-height: 900px; position: relative; background: #0f1013; color: #e8e9ec; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; align-items: center; padding: 24px 16px; box-sizing: border-box">
+
+  <div role="tablist" aria-label="Draft" style="display: flex; gap: 4px; background: #1e2024; border: 1px solid #2c2e33; border-radius: 9px; padding: 3px; margin-bottom: 80px">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+      <button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="border: 0; border-radius: 7px; padding: 5px 14px; font: inherit; font-size: 13px; background: {{t.bg}}; color: {{t.fg}}; cursor: pointer">{{t.name}}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{isCommand}}" hint-placeholder-val="{{ true }}">
+    <div role="dialog" aria-label="Command menu" style="width: 100%; max-width: 640px; background: #1c1d21; border: 1px solid #34363c; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 12px 14px 0">
+        <span style="font-size: 12px; border: 1px solid #34363c; border-radius: 6px; padding: 1px 8px; color: #b9bbc2"><span style="font-family: 'JetBrains Mono', monospace">PLT-41</span> Start page with one composer</span>
+      </div>
+      <label for="cmd" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Command</label>
+      <input id="cmd" placeholder="Type a command, or search threads and work items" style="width: 100%; box-sizing: border-box; padding: 12px 16px 14px; border: 0; border-bottom: 1px solid #2a2c31; outline: none; background: transparent; color: #e8e9ec; font: inherit; font-size: 16px">
+      <div style="padding: 6px; display: flex; flex-direction: column">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <div style="font-size: 12px; color: #8b8e97; padding: 8px 10px 4px">{{g.name}}</div>
+          <sc-for list="{{g.items}}" as="o" hint-placeholder-count="3">
+            <div class="opt" style="display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px; background: {{o.bg}}"><span style="flex: 1">{{o.text}}</span><span style="font: 11px 'JetBrains Mono', monospace; color: #8b8e97">{{o.key}}</span></div>
+          </sc-for>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid #2a2c31; font-size: 12px; color: #8b8e97"><span>↑↓ to move</span><span>Enter to run</span><span>Esc to close</span><span style="flex: 1"></span><span>Type ? for all keys</span></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isCreate}}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="New work item" style="width: 100%; max-width: 720px; background: #1c1d21; border: 1px solid #34363c; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; font-size: 13px; color: #9a9ca5">
+        <span style="width: 18px; height: 18px; border-radius: 5px; background: #2a3550; color: #9fc1f5; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">P</span>Platform<span>›</span><span style="color: #e8e9ec">New work item</span>
+      </div>
+      <div style="padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 6px">
+        <label for="t" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Title</label>
+        <input id="t" placeholder="Title" style="border: 0; outline: none; background: transparent; color: #e8e9ec; font: inherit; font-size: 20px; font-weight: 600">
+        <label for="d" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Brief</label>
+        <textarea id="d" rows="5" placeholder="Brief: what to change, and how to check it. Markdown works." style="border: 0; outline: none; resize: none; background: transparent; color: #d4d6db; font: inherit"></textarea>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 14px">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+          <button class="chip" style="height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 7px; border: 1px solid #34363c; background: #212328; color: #d4d6db; font: inherit; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{c.dot}}"></span>{{c.text}}</button>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid #2a2c31">
+        <button aria-label="Attach a file" style="width: 30px; height: 30px; border: 0; border-radius: 7px; background: none; color: #9a9ca5; font: inherit">+</button>
+        <span style="flex: 1"></span>
+        <button role="switch" aria-checked="{{more}}" onClick="{{toggleMore}}" style="display: flex; align-items: center; gap: 8px; border: 0; background: none; color: #b9bbc2; font: inherit; font-size: 13px; cursor: pointer"><span style="width: 28px; height: 16px; border-radius: 8px; background: {{moreTrack}}; position: relative; display: inline-block"><span style="position: absolute; top: 2px; left: {{moreKnob}}; width: 12px; height: 12px; border-radius: 50%; background: #e8e9ec"></span></span>Create more</button>
+        <button style="height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid #3a3c42; background: none; color: #e8e9ec; font: inherit; font-size: 13px">Create and start agent run</button>
+        <button style="height: 32px; padding: 0 14px; border-radius: 8px; border: 0; background: #e8e9ec; color: #141518; font: inherit; font-size: 13px; font-weight: 500">Create</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'command', more: false }; }
+  renderVals() {
+    const mode = this.state.mode;
+    const tabs = [['command', 'Ctrl+K command menu'], ['create', 'New work item (C)']].map(([id, name]) => ({
+      name, on: mode === id ? 'true' : 'false',
+      bg: mode === id ? '#33353b' : 'transparent', fg: mode === id ? '#e8e9ec' : '#9a9ca5',
+      pick: () => this.setState({ mode: id })
+    }));
+    let first = true;
+    const mark = (o) => { const bg = first ? '#2a2c32' : 'transparent'; first = false; return { ...o, bg }; };
+    const groups = [
+      { name: 'This work item', items: [
+        { text: 'Start agent run', key: 'R' }, { text: 'Ask the lead about it', key: 'L' },
+        { text: 'Change status', key: 'S' }, { text: 'Assign', key: 'A' }, { text: 'Copy link', key: 'Ctrl+Shift+C' } ] },
+      { name: 'Create, from any page', items: [
+        { text: 'New work item', key: 'C' }, { text: 'New thread with the lead', key: 'N' },
+        { text: 'New automation', key: 'Shift+A' }, { text: 'Save a note to project memory', key: 'M' } ] },
+      { name: 'Go to', items: [
+        { text: 'Inbox', key: 'G I' }, { text: 'Work', key: 'G W' }, { text: 'Automations', key: 'G A' } ] },
+      { name: 'Settings', items: [ { text: 'Detail level: compact, detailed, verbose', key: 'D' } ] }
+    ].map((g) => ({ ...g, items: g.items.map(mark) }));
+    const chips = [
+      { text: 'Backlog', dot: '#6b6e77' }, { text: 'Priority', dot: '#8b8e97' }, { text: 'Assignee', dot: '#8b8e97' },
+      { text: 'Labels', dot: '#8b8e97' }, { text: 'Repos: orchestra', dot: '#6ea8f0' }, { text: 'Base: main', dot: '#8b8e97' }
+    ];
+    const more = this.state.more;
+    return {
+      tabs, groups, chips, isCommand: mode === 'command', isCreate: mode === 'create',
+      more: more ? 'true' : 'false', moreTrack: more ? '#5b7bb5' : '#3a3c42', moreKnob: more ? '14px' : '2px',
+      toggleMore: () => this.setState({ more: !more })
+    };
+  }
+}
+</script>
+</body>
+</html>

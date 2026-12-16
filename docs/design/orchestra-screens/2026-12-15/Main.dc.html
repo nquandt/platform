@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orchestra start page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0f1013}
+a{color:#9fc1f5;text-decoration:none}a:hover{color:#c4d9fa}
+textarea::placeholder{color:#7d808a}
+.row:hover{background:#1f2125}
+.card:hover{border-color:#3a3d44;background:#1d1f23}
+.nav:hover{background:#1c1d21}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #0f1013; color: #e8e9ec; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+  <!-- Sidebar -->
+  <nav aria-label="Main" style="flex: 1 1 232px; max-width: 248px; box-sizing: border-box; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px">
+      <span style="width: 24px; height: 24px; border-radius: 6px; background: #e8e9ec; color: #141518; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center">O</span>
+      <span style="font-weight: 600; flex: 1">Orchestra</span>
+      <button aria-label="Search" style="background: none; border: 0; color: #9a9ca5; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>
+    </div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 7px; background: #e8e9ec; color: #141518; font-weight: 500"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span style="flex: 1">New thread</span><kbd style="font: 11px 'JetBrains Mono', monospace; color: #55575e">N</kbd></a>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 7px; color: #e8e9ec; margin-top: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9a9ca5" stroke-width="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"></path></svg><span style="flex: 1">Needs you</span><span style="font-size: 12px; color: #141518; background: #e9b44c; border-radius: 9px; padding: 0 7px; font-weight: 600">2</span></a>
+
+    <div style="font-size: 12px; color: #8b8e97; padding: 14px 10px 4px">Recent threads</div>
+    <a class="nav" href="Chat.dc.html" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 7px; height: 7px; border-radius: 50%; background: #e9b44c"></span><span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Release Sand 0.41.0</span></a>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 7px; height: 7px; border-radius: 50%; background: #6ea8f0"></span><span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Fix the rail padding</span></a>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #b9bbc2"><span style="width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #6b6e77; box-sizing: border-box"></span><span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">What is on the board now?</span></a>
+
+    <div style="font-size: 12px; color: #8b8e97; padding: 14px 10px 4px">Projects</div>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 18px; height: 18px; border-radius: 5px; background: #2a3550; color: #9fc1f5; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">P</span>Platform</a>
+    <a class="nav" href="Board.dc.html" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: #b9bbc2">Board</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: #b9bbc2">Threads</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: #b9bbc2">Memory</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; height: 28px; padding: 0 10px 0 36px; border-radius: 7px; color: #b9bbc2">Settings</a>
+    <a class="nav" href="#" style="display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 7px; color: #e8e9ec"><span style="width: 18px; height: 18px; border-radius: 5px; background: #2f2a45; color: #c3aef5; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">W</span>Workspace</a>
+  </nav>
+
+  <!-- Content panel -->
+  <main style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; background: #17181c; border: 1px solid #25272c; border-radius: 10px; display: flex; flex-direction: column">
+    <header style="height: 44px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid #222428; color: #9a9ca5; font-size: 13px">New thread</header>
+
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; padding: 120px 24px 48px">
+      <div style="width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 28px">
+        <h1 style="margin: 0; text-align: center; font-size: 28px; font-weight: 500; letter-spacing: -0.01em">What should we build next?</h1>
+
+        <div style="position: relative">
+          <div style="background: #1e2024; border: 1px solid #34363c; border-radius: 14px; padding: 14px 14px 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.35)">
+            <label for="ask" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message the lead</label>
+            <textarea id="ask" rows="3" value="{{draft}}" onChange="{{onDraft}}" placeholder="Ask the lead, or describe a task. Type / for commands, @ for context." style="width: 100%; box-sizing: border-box; resize: none; border: 0; outline: none; background: transparent; color: #e8e9ec; font: inherit; font-size: 15px"></textarea>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px">
+              <button style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #34363c; background: #23252a; color: #e8e9ec; font: inherit; font-size: 13px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #2a3550; color: #9fc1f5; font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center">P</span>Platform<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8b8e97" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent; background: none; color: #b9bbc2; font: inherit; font-size: 13px">Opus 5.5<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8b8e97" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button style="display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent; background: none; color: #b9bbc2; font: inherit; font-size: 13px">Thinking: medium<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8b8e97" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <span style="flex: 1"></span>
+              <button aria-label="Add context" style="width: 32px; height: 32px; border-radius: 8px; border: 0; background: none; color: #9a9ca5; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+              <button aria-label="Send" style="width: 32px; height: 32px; border-radius: 8px; border: 0; background: {{sendBg}}; color: #141518; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+            </div>
+          </div>
+          <div style="display: flex; gap: 14px; padding: 8px 6px 0; font-size: 12px; color: #8b8e97">
+            <span>Base branch <span style="font-family: 'JetBrains Mono', monospace; color: #b9bbc2">main</span></span>
+            <span>7 repos</span>
+            <span style="flex: 1"></span>
+            <span>Enter to send · Shift+Enter for a new line</span>
+          </div>
+
+          <sc-if value="{{showSlash}}" hint-placeholder-val="{{ false }}">
+            <div role="listbox" aria-label="Commands" style="position: absolute; left: 0; top: 100%; margin-top: -24px; width: 340px; background: #202226; border: 1px solid #34363c; border-radius: 10px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); z-index: 2">
+              <sc-for list="{{commands}}" as="c" hint-placeholder-count="5">
+                <div style="display: flex; gap: 10px; padding: 7px 10px; border-radius: 6px; background: {{c.bg}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; width: 76px">{{c.name}}</span><span style="color: #9a9ca5; font-size: 13px">{{c.text}}</span></div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{newUser}}" hint-placeholder-val="{{ false }}">
+          <section aria-label="Starters" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{starters}}" as="s" hint-placeholder-count="3">
+              <button class="card" onClick="{{s.pick}}" style="text-align: left; padding: 14px; border-radius: 10px; border: 1px solid #2a2c31; background: #1a1b1f; color: #e8e9ec; font: inherit; display: flex; flex-direction: column; gap: 4px; cursor: pointer"><span style="font-weight: 500">{{s.title}}</span><span style="font-size: 13px; color: #9a9ca5">{{s.text}}</span></button>
+            </sc-for>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{returning}}" hint-placeholder-val="{{ true }}">
+          <section aria-label="Your threads" style="display: flex; flex-direction: column; gap: 2px">
+            <div style="font-size: 12px; color: #8b8e97; padding: 0 10px 4px">Waiting for you</div>
+            <a class="row" href="Chat.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #e8e9ec"><span style="width: 8px; height: 8px; border-radius: 50%; background: #e9b44c"></span><span style="flex: 1">Release Sand 0.41.0 <span style="color: #9a9ca5">· The lead asks: push the tag v0.41.0?</span></span><span style="font-size: 12px; color: #e9b44c">Waiting 12 min</span></a>
+            <a class="row" href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #e8e9ec"><span style="width: 8px; height: 8px; border-radius: 50%; background: #e9b44c"></span><span style="flex: 1">Agent Plane profile picker <span style="color: #9a9ca5">· Pull request #44 is ready for review</span></span><span style="font-size: 12px; color: #e9b44c">Review</span></a>
+            <div style="font-size: 12px; color: #8b8e97; padding: 14px 10px 4px">Recent</div>
+            <a class="row" href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #e8e9ec"><span style="width: 8px; height: 8px; border-radius: 50%; background: #6ea8f0"></span><span style="flex: 1">Fix the rail padding <span style="color: #9a9ca5">· Platform</span></span><span style="font-size: 12px; color: #8b8e97">Working · 3 min</span></a>
+            <a class="row" href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #e8e9ec"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4fc27f"></span><span style="flex: 1">Explain the Sand deploy <span style="color: #9a9ca5">· Platform</span></span><span style="font-size: 12px; color: #8b8e97">1 h ago</span></a>
+            <a class="row" href="#" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #e8e9ec"><span style="width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #6b6e77; box-sizing: border-box"></span><span style="flex: 1">What is on the board now? <span style="color: #9a9ca5">· Workspace</span></span><span style="font-size: 12px; color: #8b8e97">Yesterday</span></a>
+          </section>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"newUser":{"editor":"boolean","default":false,"section":"State"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { draft: '' }; }
+  renderVals() {
+    const newUser = this.props.newUser ?? false;
+    const draft = this.state.draft;
+    const fill = (t) => () => this.setState({ draft: t });
+    const starters = [
+      { title: 'Plan a feature', text: 'The lead writes a brief and the work items.', fill: 'Plan this feature: ' },
+      { title: 'Ask about the board', text: 'What is open, what is blocked, what is next.', fill: 'What is blocked on the board, and why?' },
+      { title: 'Review open pull requests', text: 'The lead reads each diff and gives a verdict.', fill: 'Review the open pull requests in Platform.' }
+    ].map((s) => ({ ...s, pick: fill(s.fill) }));
+    const commands = [
+      { name: '/new', text: 'Start a new thread' },
+      { name: '/project', text: 'Move this thread to a project' },
+      { name: '/model', text: 'Change the model' },
+      { name: '/detail', text: 'Compact, detailed or verbose' },
+      { name: '/rename', text: 'Rename the thread' }
+    ].map((c, i) => ({ ...c, bg: i === 0 ? '#2a2c32' : 'transparent' }));
+    return {
+      draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      showSlash: draft.startsWith('/'),
+      sendBg: draft.trim() ? '#e8e9ec' : '#3a3c42',
+      newUser, returning: !newUser, starters, commands
+    };
+  }
+}
+</script>
+</body>
+</html>
