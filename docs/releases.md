@@ -36,7 +36,7 @@ switchboard@0.15.0 `README.md` "Compatibility".
 
 | Product | Version | Group | Container app | Store |
 |---|---|---|---|---|
-| Sand | 0.43.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
+| Sand | 0.44.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
 | Agent Plane | 0.16.1 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
 | Footing | 0.12.2 | `rg-footing` | `footing` | the shared sqliteless instance |
@@ -55,6 +55,26 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## Sand 0.44.0 (2026-12-16): deployed
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Sand 0.44.0 | `v0.44.0` | The release programs load the model catalog again (`models.yml` gets the context window limits); the Windows program runs; a Git push larger than 1 MiB goes through the Git proxy, and failed Git requests are recorded with a request ID (`x-sand-request-id`). No API change |
+
+The `sand` programs of 0.43.0 for macOS and Linux wrote `~/.omp/agent/models.yml` with no `modelOverrides`: the
+release build embedded the OMP native addon in the form of `pi-natives` 18.x, and the 19.x loader extracted nothing,
+so the model catalog did not load. The 0.43.0 program for Windows did not run at all. A source checkout and the
+control plane were not affected. Engineers on macOS and Linux run `sand update`; on Windows, they install again.
+
+Release gates, both passed (2026-12-16):
+
+- The workflow `cli models gate` on the release assets of `v0.44.0`: each of the five programs, on its own platform
+  (macOS arm64 and x64, Linux x64 and arm64, Windows x64), matches the SHA-256 of the manifest and writes
+  `# Written by sand 0.44.0 (cli)` with `github-copilot/gpt-6-luna` at `contextWindow` 272000.
+- On the POC: the distributed `sand-windows-x64.exe` of 0.44.0 made a fresh Azure sandbox. Its `models.yml` starts
+  with `# Written by sand 0.44.0 (cli)` (85 `contextWindow` entries), and the real OMP `get_state` after
+  `set_model github-copilot gpt-6-luna` gives `contextWindow` 272000. The test sandbox was deleted.
 
 ## Sand 0.42.0 to 0.43.0, Agent Plane 0.15.0 to 0.16.1, Footing 0.11.0 to 0.12.2 (2026-12-16): deployed
 
