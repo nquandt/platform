@@ -39,8 +39,8 @@ switchboard@0.15.0 `README.md` "Compatibility".
 | Sand | 0.44.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
 | Agent Plane | 0.16.1 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
-| Footing | 0.13.0 | `rg-footing` | `footing` | the shared sqliteless instance |
-| Orchestra | 5.19.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
+| Footing | 0.13.1 | `rg-footing` | `footing` | the shared sqliteless instance |
+| Orchestra | 5.19.1 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
 tag succeeded. Sand's image recipe is 47 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
@@ -55,6 +55,15 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## Footing 0.13.1 and Orchestra 5.19.1 (2026-12-17): deployed
+
+| Release | Tag | Change |
+|---|---|---|
+| Footing 0.13.1 | `v0.13.1` | Draft notes are optional in the web app and the API (the local CLI still needs `--notes`). The agent asks the engineer when it needs input; the answers are kept with the proposal (`answers`, additive) and count like the notes in the checks (a CODEOWNERS owner). `footing-core` 0.3.0-draft.4 (tag `rulepacks/footing-core/v0.3.0-draft.4`): `codeowners-author` asks for the default owner. No change for the other products |
+| Orchestra 5.19.1 | `v5.19.1` | Web: the add-repository form gives the repository search its own row; long names show in full on hover. No API change |
+
+Verified on the POC: `/v1/version` gives 0.13.1 and 5.19.1; both deploy runs passed. Tests only: the Draft answers path (server tests) and the form layout (not clicked; the web app needs a sign-in).
 
 ## Footing 0.13.0 and Orchestra 5.19.0 (2026-12-17): deployed
 
