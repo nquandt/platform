@@ -32,15 +32,15 @@ Sources: agentplane@0.11.0 `README.md` "Compatibility" and `src/api.ts` (`REQUIR
 `services/orchestra-control/src/app.ts` (`REQUIRES`); sand@0.35.0 `README.md` "Compatibility" and `src/version.ts`;
 switchboard@0.15.0 `README.md` "Compatibility".
 
-## Deployed in the POC (2026-12-16)
+## Deployed in the POC (2026-12-17)
 
 | Product | Version | Group | Container app | Store |
 |---|---|---|---|---|
 | Sand | 0.44.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
 | Agent Plane | 0.16.1 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
-| Footing | 0.12.2 | `rg-footing` | `footing` | the shared sqliteless instance |
-| Orchestra | 5.18.2 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
+| Footing | 0.13.0 | `rg-footing` | `footing` | the shared sqliteless instance |
+| Orchestra | 5.19.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
 tag succeeded. Sand's image recipe is 47 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
@@ -55,6 +55,18 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## Footing 0.13.0 and Orchestra 5.19.0 (2026-12-17): deployed
+
+| Release | Tag | What changed for the other products |
+|---|---|---|
+| Footing 0.13.0 | `v0.13.0` | Team rule packs: `teams[].packs`, a team pack evaluated only for the team's repositories as a `policy` assessment (the canonical score does not change), `teamViews` in `GET /api/v1/repos/{id}` (additive), `footing pack preview`. Engine 0.4 (`file-exists` with `expect: absent` and `minBytes`); `footing-core` 0.3.0-draft.3 (tag `rulepacks/footing-core/v0.3.0-draft.3`) has no check change. No change for the other products |
+| Orchestra 5.19.0 | `v5.19.0` | Web: a "+" button next to the sidebar "Projects" heading opens "New project". No API change |
+
+Each version is the answer of a live `GET /v1/version`. Footing's team packs are verified by tests only: the POC
+config names no team pack. Before the release, the example team pack ran with the local CLI on checkouts of two
+platform repositories (level 0 on both: no root `AGENTS.md` or `ARCHITECTURE.md`, which is correct). The Orchestra
+button is in the deployed bundle; it was not clicked on the POC (the web app needs a person's sign-in).
 
 ## Sand 0.44.0 (2026-12-16): deployed
 
