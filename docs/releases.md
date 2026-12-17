@@ -24,6 +24,7 @@ live `GET /v1/version` of each app on 2026-12-14.
 | Footing 0.8.x | Agent Plane (typed runs, `POST /v1/runs`), only when `agent.client.kind` is `http` | 0.8.0 | 1 |
 | Footing 0.8.x, a Draft as the engineer (`agent.propose.owner: on-behalf-of`, the default) | Agent Plane (the feature `identity.on-behalf-of`) | 0.10.0 | 1 |
 | Orchestra 5.5.x | Sand (session API with the S7 policy, service relay; `GET /healthz` wake pings). `questions: { route: "human" }` and `include=requests` need Sand 0.33.0; an older Sand ignores them | 0.32.0 | 1 |
+| Orchestra 5.21.x, the team agent of a project (only when `ORCHESTRA_AGENTPLANE_URL` is set) | Agent Plane (feature `orchestra.projects`, `GET /v1/services/orchestra/projects/{key}/agents`; app role `AgentPlane.Invoke` for Orchestra's identity) | 0.17.0 | 1 |
 | Sand 0.35.x | Switchboard (gateway), only when the profile has a gateway | 0.7.0 | 1 |
 | Switchboard 0.15.x | nothing | | |
 
@@ -38,9 +39,9 @@ switchboard@0.15.0 `README.md` "Compatibility".
 |---|---|---|---|---|
 | Sand | 0.44.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
-| Agent Plane | 0.16.1 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
+| Agent Plane | 0.17.0 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
 | Footing | 0.13.1 | `rg-footing` | `footing` | the shared sqliteless instance |
-| Orchestra | 5.19.1 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
+| Orchestra | 5.21.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
 tag succeeded. Sand's image recipe is 47 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
@@ -55,6 +56,21 @@ registers its deploy with it and answers its live status over iroh
 
 The README of each product has a "Compatibility" section (Footing since 0.8.0). This table is the summary; the README
 is the source.
+
+## Agent Plane 0.17.0 and Orchestra 5.20.1, 5.21.0 (2026-12-17): deployed
+
+| Release | Tag | Change |
+|---|---|---|
+| Agent Plane 0.17.0 | `v0.17.0` | Registry field `orchestra.projects` (project key, lead and worker persona) and the service route `GET /v1/services/orchestra/projects/{key}/agents` for Orchestra's identity (`AGENTPLANE_ORCHESTRA_APP_ID`); feature `orchestra.projects` in `GET /v1/version` |
+| Orchestra 5.20.0 | `v5.20.0` | Not deployed: the tag was pushed on the commit before the release files, and the release workflow refused it (the tag is not the version in `package.json`) |
+| Orchestra 5.20.1 | `v5.20.1` | The release files of 5.20.0: project keys (`Project.key`, unique in the deployment) and unique shared project names (409 `key_taken`, `name_taken`) |
+| Orchestra 5.21.0 | `v5.21.0` | The team agent of a project: `GET/PUT/DELETE /v1/projects/{id}/agent`, the Agent section in project settings, and the agent's persona instructions and MCP servers on new lead, child and dispatch sessions. Config `ORCHESTRA_AGENTPLANE_URL` and `_SCOPE` (profile field `agentPlane`); table `project_agents` |
+
+Setup in the POC: the app role `AgentPlane.Invoke` of the Agent Plane app is assigned to Orchestra's managed identity;
+Agent Plane's profile has `orchestraAppId`; Orchestra's profile has `agentPlane`. The registry (`nquandt/agents`)
+links `agent-sandbox` to the Orchestra project `platform` (persona `engineer` for lead and worker), and the owner of
+that project chose it. Verified on the POC: `GET /v1/projects/{id}/agent` lists `agent-sandbox` with
+`connected: true`, and a quick lead thread started with the agent layer (Sand accepted `instructions` and `mcp`).
 
 ## Footing 0.13.1 and Orchestra 5.19.1 (2026-12-17): deployed
 
