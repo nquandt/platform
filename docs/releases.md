@@ -81,7 +81,7 @@ that project chose it. Verified on the POC: `GET /v1/projects/{id}/agent` lists 
 Verified on the POC: `/v1/version` gives 0.14.0 and the deploy run passed. In the signed-in web app, the repository page
 shows "Health per rule pack" with the checks and their actions, and Improve shows the select-all box and the bulk bar.
 No bulk action was started on the POC. Tests only: the bulk plan (`bulk.test.ts`) and the pack views
-(`pack-health.test.ts`); a bulk Snooze and Draft were clicked only on the local demo data.
+(`pack-health.test.ts`). On the local demo data the bulk bar and its Draft confirm step opened; no bulk action ran.
 
 ## Footing 0.13.1 and Orchestra 5.19.1 (2026-12-17): deployed
 
