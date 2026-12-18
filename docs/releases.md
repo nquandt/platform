@@ -40,7 +40,7 @@ switchboard@0.15.0 `README.md` "Compatibility".
 | Sand | 0.44.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
 | Agent Plane | 0.17.0 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
-| Footing | 0.13.1 | `rg-footing` | `footing` | the shared sqliteless instance |
+| Footing | 0.14.0 | `rg-footing` | `footing` | the shared sqliteless instance |
 | Orchestra | 5.21.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
@@ -71,6 +71,17 @@ Agent Plane's profile has `orchestraAppId`; Orchestra's profile has `agentPlane`
 links `agent-sandbox` to the Orchestra project `platform` (persona `engineer` for lead and worker), and the owner of
 that project chose it. Verified on the POC: `GET /v1/projects/{id}/agent` lists `agent-sandbox` with
 `connected: true`, and a quick lead thread started with the agent layer (Sand accepted `instructions` and `mcp`).
+
+## Footing 0.14.0 (2026-12-17): deployed
+
+| Release | Tag | Change |
+|---|---|---|
+| Footing 0.14.0 | `v0.14.0` | Web, first steps of the Understand and Improve screens (footing `docs/design/screens/2026-12-17-understand-improve/`): the repository page shows the health per rule pack (main pack and team packs, checks with the filter Open, Pass or All, evidence, why it matters, Draft, Snooze, Won't adopt). Improve acts on many repositories at once (Draft, Snooze 30 days, Won't adopt). The Migration page is gone (`GET /api/v1/migration` stays). The dev server has no hot reload (a blank page from Bun's HMR bundle). No API change, no change for the other products |
+
+Verified on the POC: `/v1/version` gives 0.14.0 and the deploy run passed. In the signed-in web app, the repository page
+shows "Health per rule pack" with the checks and their actions, and Improve shows the select-all box and the bulk bar.
+No bulk action was started on the POC. Tests only: the bulk plan (`bulk.test.ts`) and the pack views
+(`pack-health.test.ts`). On the local demo data the bulk bar and its Draft confirm step opened; no bulk action ran.
 
 ## Footing 0.13.1 and Orchestra 5.19.1 (2026-12-17): deployed
 
