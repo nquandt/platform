@@ -41,7 +41,7 @@ switchboard@0.15.0 `README.md` "Compatibility".
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
 | Agent Plane | 0.17.0 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
 | Footing | 0.15.0 | `rg-footing` | `footing` | the shared sqliteless instance |
-| Orchestra | 5.21.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
+| Orchestra | 5.21.1 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
 tag succeeded. Sand's image recipe is 47 (`image` in `GET /v1/version`). The shared sqliteless instance of the POC
@@ -71,6 +71,15 @@ Agent Plane's profile has `orchestraAppId`; Orchestra's profile has `agentPlane`
 links `agent-sandbox` to the Orchestra project `platform` (persona `engineer` for lead and worker), and the owner of
 that project chose it. Verified on the POC: `GET /v1/projects/{id}/agent` lists `agent-sandbox` with
 `connected: true`, and a quick lead thread started with the agent layer (Sand accepted `instructions` and `mcp`).
+
+## Orchestra 5.21.1 (2026-12-18): deployed
+
+| Release | Tag | Change |
+|---|---|---|
+| Orchestra 5.21.1 | `v5.21.1` | Web: the canvas watchdog counts 10 seconds from the first unanswered ping, and a pause of the page itself (sleep, a hidden tab's slow timers) starts it again. Before, a canvas often showed "This canvas stopped" after the computer slept or the tab was hidden. No API change |
+
+Verified on the POC: `/v1/version` gives 5.21.1 and the deploy run passed. Tests only: the watchdog cases (sleep, slow
+hidden timers, a frame that loops) in `canvas-bridge.test.ts`.
 
 ## Footing 0.15.0 (2026-12-17): deployed
 
