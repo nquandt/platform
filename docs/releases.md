@@ -40,7 +40,7 @@ switchboard@0.15.0 `README.md` "Compatibility".
 | Sand | 0.44.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
 | Agent Plane | 0.17.0 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
-| Footing | 0.14.0 | `rg-footing` | `footing` | the shared sqliteless instance |
+| Footing | 0.15.0 | `rg-footing` | `footing` | the shared sqliteless instance |
 | Orchestra | 5.21.0 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
 Each version is the answer of a live `GET /v1/version` of the app after the release (Footing: deploy) workflow of its
@@ -71,6 +71,17 @@ Agent Plane's profile has `orchestraAppId`; Orchestra's profile has `agentPlane`
 links `agent-sandbox` to the Orchestra project `platform` (persona `engineer` for lead and worker), and the owner of
 that project chose it. Verified on the POC: `GET /v1/projects/{id}/agent` lists `agent-sandbox` with
 `connected: true`, and a quick lead thread started with the agent layer (Sand accepted `instructions` and `mcp`).
+
+## Footing 0.15.0 (2026-12-17): deployed
+
+| Release | Tag | Change |
+|---|---|---|
+| Footing 0.15.0 | `v0.15.0` | Web, the rest of the agreed Understand and Improve draft: the nav is Understand, Improve, Guide and CLI, with one search box for a repository, a team or a practice. The repository page has the breadcrumb Organization › Team › repository and the team's repositories on the left. Improve lists the practices on the left, most repos first. No API change, no change for the other products |
+
+Verified on the POC: `/v1/version` gives 0.15.0 and the deploy run passed. In the signed-in web app, the nav, the
+search (a repository found and opened with Enter), the breadcrumb and the Improve practice list work. The POC has
+no teams (`GET /api/v1/teams` is empty), so the team list on the repository page is verified on the local demo data and by tests
+(`understand.test.ts`, `site-search.test.ts`) only.
 
 ## Footing 0.14.0 (2026-12-17): deployed
 
