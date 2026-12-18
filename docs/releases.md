@@ -80,7 +80,7 @@ that project chose it. Verified on the POC: `GET /v1/projects/{id}/agent` lists 
 
 Verified on the POC: `/v1/version` gives 0.15.0 and the deploy run passed. In the signed-in web app, the nav, the
 search (a repository found and opened with Enter), the breadcrumb and the Improve practice list work. The POC has
-no team with repositories, so the team list on the repository page is verified on the local demo data and by tests
+no teams (`GET /api/v1/teams` is empty), so the team list on the repository page is verified on the local demo data and by tests
 (`understand.test.ts`, `site-search.test.ts`) only.
 
 ## Footing 0.14.0 (2026-12-17): deployed
