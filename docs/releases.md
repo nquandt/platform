@@ -39,7 +39,7 @@ switchboard@0.15.0 `README.md` "Compatibility".
 |---|---|---|---|---|
 | Sand | 0.44.0 | `rg-sand` | `sand-control` | the shared sqliteless instance |
 | Switchboard | 0.17.0 | `rg-switchboard` | `switchboard` | the shared sqliteless instance |
-| Agent Plane | 0.17.0 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
+| Agent Plane | 0.17.1 | `rg-agentplane` | `agentplane` | the shared sqliteless instance |
 | Footing | 0.15.0 | `rg-footing` | `footing` | the shared sqliteless instance |
 | Orchestra | 5.21.1 | `rg-orchestra` | `orchestra-control` | the shared sqliteless instance |
 
@@ -71,6 +71,15 @@ Agent Plane's profile has `orchestraAppId`; Orchestra's profile has `agentPlane`
 links `agent-sandbox` to the Orchestra project `platform` (persona `engineer` for lead and worker), and the owner of
 that project chose it. Verified on the POC: `GET /v1/projects/{id}/agent` lists `agent-sandbox` with
 `connected: true`, and a quick lead thread started with the agent layer (Sand accepted `instructions` and `mcp`).
+
+## Agent Plane 0.17.1 (2026-12-18): deployed
+
+| Release | Tag | Change |
+|---|---|---|
+| Agent Plane 0.17.1 | `v0.17.1` | Web: when the API refuses a token (401), the page gets a new token and tries again, then signs in again with a redirect. Each MSAL failure causes the redirect, except a network failure. Before, a page left open for a long time could keep a stale sign-in until the person signed out. No API change |
+
+Verified on the POC: `/v1/version` gives 0.17.1 and the deploy run passed. Tests only: the redirect rule and the 401
+retry in `web/src/lib/silent-token.test.ts`. Not verified: a real stale sign-in (it needs a page open for many hours).
 
 ## Orchestra 5.21.1 (2026-12-18): deployed
 
